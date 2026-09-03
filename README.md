@@ -1,8 +1,9 @@
 # Clay Space — website
 
 Marketing and commerce site for Clay Space, a ceramic center at 275 Calyer Street,
-Greenpoint, Brooklyn. Built on the the base theme Next.js template, progressively replaced
-with Clay Space content, brand and components.
+Greenpoint, Brooklyn. Originally built on a purchased Next.js theme, since stripped back to Clay Space
+content, brand and components. **No third-party theme or author references remain
+anywhere in this repo** — see the de-branding commit.
 
 ---
 
@@ -33,8 +34,15 @@ Inside `clayspace-web/`:
 | `public/assets/fonts/` | Apfel Grotezk (4 weights, SIL OFL) |
 | `STYLE-GUIDE.md` | Brand and component reference |
 
-Everything else under `src/app/` and `src/pages/` is **unconverted the base theme
-template** — 64 routes. See "Remaining" below.
+All 42 remaining pages are Clay Space pages. The theme's 75 demo routes were
+deleted; some of its unreferenced *components* still sit in `src/components`,
+`src/layouts` and `src/pages` — see "Remaining".
+
+## Version control
+
+This is the first repo for this site. `git init` on 3 Sep 2026; the initial
+commit captures the inherited state before any cleanup, so anything removed
+since is recoverable.
 
 ## Running it
 
@@ -106,12 +114,23 @@ at the repo root points the preview here.
 - 7.4 Team: verify 43 entries against the live page
 - 7.5 Resolve bench-time contradiction — live site says 3 hrs/week on Amenities, 4 hrs/week on Classes
 
-**8 · Template cleanup**
-- 8.1 Remove or redirect 64 unconverted template routes
-- 8.2 Convert or remove `/shop`, `/shop-details`, `/wishlist`, `/my-account`
-- 8.3 `/home-2` still serves the old horizontal showcase
-- 8.4 Decide: `/outside-firing-portal` vs `/firing-inquiry` — currently both exist
-- 8.5 Promote redirect stubs to real pages, or keep as anchors: `/amenities`, `/our-story`, `/services`, `/trynight`, `/private-lessons-events`
+**8 · Template cleanup** — *mostly done*
+- ✅ 8.1 75 theme demo routes deleted; 117 pages → 42
+- ✅ 8.2 `/shop-details` removed; `/shop`, `/wishlist`, `/my-account` retitled and kept
+- ✅ 8.3 `/home-2` removed
+- ⬜ 8.4 Decide: `/outside-firing-portal` vs `/firing-inquiry` — both still exist
+- ⬜ 8.5 Four redirect stubs remain, currently anchors into other pages:
+  `/amenities` → `/about#amenities`, `/our-story` → `/about#story`,
+  `/trynight` → `/classes`, `/private-lessons-events` → `/events`.
+  Promote to real pages or keep as-is. (`/services` was a theme route, now deleted.)
+- ⬜ 8.6 **~500 theme components in `src/components`, `src/layouts`, `src/pages` are
+  unreachable from any page.** Do not bulk-delete from a reachability script — a
+  first attempt produced false positives (`HomeMain`, `CartMain`, `CheckoutMain`).
+  Purge in small batches, building after each.
+- ⬜ 8.7 Three CTAs now point at deleted routes and 404: "Browse the shop" and
+  "Tools & Clay" → `/shop-with-slider-light`; six product links → `/shop-details`;
+  "Outside Firing" and "Register" → `/services`. They need real destinations.
+- ⬜ 8.8 **No product detail route** — six named products shared one template page.
 
 **9 · Pre-launch**
 - 9.1 Replace placeholder YouTube ID `VCPGMjCW0is` in the video section
@@ -127,11 +146,16 @@ at the repo root points the preview here.
 
 ## Before launch — the short list
 
+**Font licences are unresolved and block distribution.** The stylesheets declare
+Font Awesome *Pro* and Duotone families, and `Platform` is a Commercial Type
+face. Both arrived with the theme; neither is cleared for redistribution.
+See `docs/ATTRIBUTION.md` in the exported snapshot.
+
 Nothing on the site can currently be **bought, booked or submitted**. Every form
 shows a confirmation and posts nowhere. That's item 6 and it's the whole gate.
 
-After that, in order: template cleanup (8), so no one lands on an the base theme demo
-page; then the content gaps (7); then the polish in 9.
+After that: the content gaps (7), then the polish in 9. Template cleanup (8) is
+largely done.
 
 ---
 
