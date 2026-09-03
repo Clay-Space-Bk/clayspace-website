@@ -22,10 +22,10 @@ const wrap: React.CSSProperties = { maxWidth: 1080, margin: 0, padding: 0 };
 // Studio photos used as backgrounds for cards that have a Register CTA.
 const CLASS_IMGS = [
     "/assets/img/classes/class-wheel.jpg",
-    "/assets/img/classes/class-wheels.png",
+    "/assets/img/classes/class-wheels.jpg",
     "/assets/img/classes/class-handbuild.jpg",
-    "/assets/img/classes/class-studio.png",
-    "/assets/img/classes/class-glaze.png",
+    "/assets/img/classes/class-studio.jpg",
+    "/assets/img/classes/class-glaze.jpg",
 ];
 
 const ProgramMain = ({ data }: { data: ProgramData }) => {

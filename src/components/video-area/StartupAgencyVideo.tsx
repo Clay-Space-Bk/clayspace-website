@@ -1,5 +1,5 @@
 import StartupAgencyVideoTextSlider from '../text-slider/StartupAgencyVideoTextSlider';
-import videoThumb from '../../../public/assets/img/clayspace/home3.png';
+import videoThumb from '../../../public/assets/img/clayspace/home3.jpg';
 import avaterImg from '../../../public/assets/img/clayspace/products/product-02.jpg';
 import { useVideoModal } from '@/provider/VideoProvider';
 import { QuoteIconFour, VideoPlayIcon } from '@/svg';

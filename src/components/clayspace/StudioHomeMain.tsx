@@ -34,7 +34,7 @@ const StudioHomeMain = () => {
             <main style={{ background: "#FFFDFB" }}>
                 {/* hero */}
                 <section style={{ minHeight: "78vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: "linear-gradient(rgba(26,20,17,.30), rgba(26,20,17,.62)), url(/assets/img/home3.png)",
+                    backgroundImage: "linear-gradient(rgba(26,20,17,.30), rgba(26,20,17,.62)), url(/assets/img/home3.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ padding: "0 48px 72px clamp(24px, 8vw, 90px)" }}>
                         <span style={{ color: "#F98A5B", fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", fontSize: ".8rem" }}>Greenpoint, Brooklyn</span>

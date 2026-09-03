@@ -113,7 +113,7 @@ const PortfolioSlider = () => {
                         Text stays on screen like the other cards; Register CTA reveals on hover. */}
                     <div className="parallax-item clay-hero" style={{ width: 'calc(100vw - 170px)', flex: '0 0 calc(100vw - 170px)' }}>
                         <img
-                            src="/assets/img/home3.png"
+                            src="/assets/img/home3.jpg"
                             alt="Clay Space storefront in Greenpoint, Brooklyn"
                             style={{ position: 'absolute', inset: 0, height: '100%', width: '100%', maxWidth: 'none', objectFit: 'cover', objectPosition: 'center' }}
                         />

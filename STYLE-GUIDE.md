@@ -47,7 +47,7 @@ The deck carries no hex values — these were sampled from its artwork.
 |---|---|---|
 | `#6B5D54` | Nav rail ground, hero CTA | Taupe, predates the token set |
 | `#E9E0D6` | Classes section ground | Muted step down from cream |
-| `#F2EBE5` | Hero backing | Sampled from `homev3.png` so the art blends seamlessly |
+| `#F2EBE5` | Hero backing | Sampled from `homev3.jpg` so the art blends seamlessly |
 | `#FFFCF6` | Form field fill | |
 
 > Worth consolidating these into tokens before launch.

@@ -79,5 +79,13 @@ requires a server and the export fails without it.
 - **Font licences unresolved** — the stylesheets declare Font Awesome *Pro* and
   Duotone families, and `Platform` is a Commercial Type face. Neither is cleared
   for redistribution. See `docs/ATTRIBUTION.md` in the exported snapshot.
-- **171 MB of tracked assets**, including duplicate `.mov` alongside `.mp4`
-  (~47 MB) that browsers never use.
+- **Assets optimised 3 Sep 2026: 185 MB -> 70 MB.** Removed `cs-legecy-img/`
+  (33 MB of unreferenced duplicates of `img/classes/`) and both `.mov` files
+  (47 MB; the `.mp4` versions are the ones referenced). Large JPEGs were capped
+  at 2400px and re-encoded at q82 — two were untouched camera originals at
+  6000x4000. Five photographic PNGs carrying no real alpha became JPEGs, with
+  their references rewritten across `.tsx`/`.scss`.
+  **Keep new photography under ~2400px and use JPEG for photographs — a
+  photograph stored as PNG cost 3.9 MB where 0.35 MB was indistinguishable.**
+  The lossless masters (`clayspace-website/home3.png`, `homev3.png`) sit outside
+  this repo and stay PNG deliberately.
