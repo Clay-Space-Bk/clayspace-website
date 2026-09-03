@@ -3,7 +3,7 @@
 Derived from the running site (`localhost:3007`) and the route tree in `src/app`, on
 2 September 2026. Every route below was requested and returned 200.
 
-**Scale:** 117 exported pages, of which **43 are Clay Space** and **74 are Agntix template
+**Scale:** 117 exported pages, of which **43 are Clay Space** and **74 are the base theme template
 demos** left over from the theme. The template pages are reachable but unlinked from the
 Clay Space navigation.
 
@@ -77,7 +77,7 @@ architecture — five top-level branches plus three utility rows.
 ### Shop & services
 | Route | Title |
 | --- | --- |
-| `/shop` | **Agntix - Shop Main** — still on the template title |
+| `/shop` | **the base theme - Shop Main** — still on the template title |
 | `/ceramics` | Clay Space — Ceramics Shop |
 | `/gift-cards` | Clay Space — Gift Cards |
 | `/commissions` | Clay Space — Commission a Member Artist |
@@ -98,7 +98,7 @@ architecture — five top-level branches plus three utility rows.
 | `/checkout` | Clay Space — Checkout |
 | `/account` | Clay Space — Your Account |
 | `/my-account` | Clay Space — My Account |
-| `/wishlist` | **Agntix - Wishlist Main** — still on the template title |
+| `/wishlist` | **"Wishlist Main"** (base-theme title) — still on the template title |
 | `/login` | Clay Space — Login |
 | `/register` | Clay Space — Register |
 
@@ -113,7 +113,7 @@ architecture — five top-level branches plus three utility rows.
 ## 3 · Findings
 
 ### Dead CTAs pointing at template routes
-Live Clay Space pages link to Agntix demo routes that carry no Clay Space content. These
+Live Clay Space pages link to base-theme demo routes that carry no Clay Space content. These
 are real defects, not export artifacts — the links 404 for a visitor if those template
 pages are ever removed, and today they land on theme filler.
 
@@ -129,8 +129,8 @@ page on the site.
 **Product detail pages do not exist.** Six named products link to a single template route.
 A real `/shop/[product]` route is the missing piece.
 
-### Two pages still carry Agntix titles
-`/shop` and `/wishlist` render as "Agntix - Shop Main" and "Agntix - Wishlist Main". These
+### Two pages still carry the base theme titles
+`/shop` and `/wishlist` render as base-theme titles. These
 are the browser tab and search-result titles.
 
 ### 74 template pages remain in the build

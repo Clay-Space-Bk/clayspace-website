@@ -4,7 +4,7 @@ const FashionStudioVideo = () => {
     return (
         <div className="tp-video-15-area">
             <div className="tp-video-15-wrap">
-                <VideoPlayer videoUrl="https://html.aqlova.com/videos/diego/diego-video.mp4" />
+                <VideoPlayer videoUrl="/assets/img/hands.mp4" />
             </div>
         </div>
     );

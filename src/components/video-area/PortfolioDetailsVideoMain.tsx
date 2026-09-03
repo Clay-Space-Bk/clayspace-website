@@ -65,7 +65,7 @@ const PortfolioDetailsVideoMain = () => {
                 playsInline
               >
                 <source
-                  src="https://html.aqlova.com/videos/liko/liko.mp4"
+                  src="/assets/img/adult-member.mp4"
                   type="video/mp4"
                 />
               </video>
@@ -99,7 +99,7 @@ const PortfolioDetailsVideoMain = () => {
                 <div className="project-details-1-info-wrap mb-120 flex-wrap d-flex justify-content-between align-items-center">
                   <div className="project-details-1-info">
                     <span>Client</span>
-                    <h4>AgntixTheme</h4>
+                    <h4>clayspaceTheme</h4>
                   </div>
                   <div className="project-details-1-info">
                     <span>Agency</span>

@@ -109,7 +109,7 @@ export const portfolioAwardsData: awardDT[] = [
         year: '2025',
         recognition: 'Honors',
         platform: 'AWWWARDS',
-        project: 'Agntix',
+        project: 'Clay Space',
         image: awardImg7
     },
     {
@@ -149,7 +149,7 @@ export const portfolioAwardsData: awardDT[] = [
         year: '2020',
         recognition: 'Honors',
         platform: 'AWWWARDS',
-        project: 'Agntix Studio',
+        project: 'Clay Space Studio',
         image: awardImg12
     }
 ];

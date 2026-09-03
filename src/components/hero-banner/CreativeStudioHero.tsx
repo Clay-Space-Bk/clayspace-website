@@ -73,7 +73,7 @@ const CreativeStudioHero = () => {
                         <div className="col-xl-12">
                             <div className="creative-hero-banner-wrap">
                                 <div className="creative-hero-banner">
-                                    <VideoPlayer videoUrl="https://html.aqlova.com/videos/liko/liko.mp4" />
+                                    <VideoPlayer videoUrl="/assets/img/adult-member.mp4" />
                                 </div>
                             </div>
                         </div>

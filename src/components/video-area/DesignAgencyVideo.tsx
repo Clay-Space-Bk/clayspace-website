@@ -53,7 +53,7 @@ const DesignAgencyVideo:React.FC<DesignAgencyVideoProps> = ({className, spacing}
 
           {/* Main video player (always visible) */}
           <div className="tp-video-thumb mb-25">
-            <VideoPlayer videoUrl="https://html.aqlova.com/videos/liko/liko.mp4" />
+            <VideoPlayer videoUrl="/assets/img/adult-member.mp4" />
           </div>
 
           {/* Remaining images */}

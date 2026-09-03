@@ -31,8 +31,8 @@ const PortfolioCreativeThumbSlider: React.FC = () => {
                     </div>
 
                     <div className="tp-portfolio-slider__mail d-none d-sm-block">
-                        <Link href="mailto:agntix@gmail.com">
-                            agntix@gmail.com
+                        <Link href="mailto:clayspace@gmail.com">
+                            clayspace@gmail.com
                         </Link>
                     </div>
 
