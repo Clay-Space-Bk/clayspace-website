@@ -3,7 +3,6 @@ import ShopModernFooter from "@/layouts/footers/ShopModernFooter";
 import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
-import ProductQuickViewModal from "@/components/modals/ProductQuickViewModal";
 import useGlobalContext from "@/hooks/useContext";
 import Image from "next/image";
 import Link from "next/link";
@@ -53,7 +52,6 @@ const CheckoutPageMain = () => {
         <>
             <CartOffcanvas />
             <SearchArea />
-            <ProductQuickViewModal />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
             <main>

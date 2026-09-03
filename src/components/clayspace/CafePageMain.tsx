@@ -3,10 +3,12 @@ import ShopModernFooter from "@/layouts/footers/ShopModernFooter";
 import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
-import ProductQuickViewModal from "@/components/modals/ProductQuickViewModal";
 import Link from "next/link";
 
-const U = (id: string) => `https://images.unsplash.com/photo-${id}?w=600&h=600&fit=crop&q=75`;
+// Café photography is not shot yet. One local brand placeholder stands in for every item
+// so the menu reads as intentional rather than broken. Swap this for real photos per item
+// when they exist; the `id` argument is kept so call sites do not have to change.
+const U = (_id: string) => "/assets/img/clayspace/cafe-placeholder.jpg";
 
 type CafeItem = { id: number; title: string; price: number; img: string; desc?: string };
 type CafeSection = { key: string; heading: string; emoji: string; tint?: boolean; items: CafeItem[] };
@@ -55,7 +57,6 @@ const CafePageMain = () => {
         <>
             <CartOffcanvas />
             <SearchArea />
-            <ProductQuickViewModal />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
             <main style={{ background: "#F4F0EA" }}>

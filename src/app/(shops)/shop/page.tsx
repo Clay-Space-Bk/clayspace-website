@@ -1,4 +1,4 @@
-import ShopMain from '@/pages/shops/shop/ShopMain';
+import ShopMain from '@/page-components/shops/shop/ShopMain';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

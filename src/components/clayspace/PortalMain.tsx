@@ -3,7 +3,6 @@ import ShopModernFooter from "@/layouts/footers/ShopModernFooter";
 import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
-import ProductQuickViewModal from "@/components/modals/ProductQuickViewModal";
 import Link from "next/link";
 
 export interface PortalProps {
@@ -19,7 +18,6 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", heroImg = "/
         <>
             <CartOffcanvas />
             <SearchArea />
-            <ProductQuickViewModal />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
             <main style={{ background: "#FFFDFB" }}>

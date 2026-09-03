@@ -2,13 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   turbopack: {},
-  // Preview build: don't fail the production build on lint/type nits.
-  eslint: { ignoreDuringBuilds: true },
+  // This site ships as a static export. Making it explicit means the build fails
+  // if anything incompatible is added (route handlers, server actions, dynamic
+  // segments) rather than the deployed snapshot silently going stale.
+  output: "export",
+  trailingSlash: true,
+  images: { unoptimized: true },
+  // Preview build: don't fail the production build on type nits.
   typescript: { ignoreBuildErrors: true },
-  // Café menu photography is served from Unsplash.
-  images: {
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
-  },
   // `/` now renders the Clay Space home (src/app/page.tsx → StudioHomeMain).
 };
 

@@ -1,5 +1,4 @@
 "use client";
-import ProductQuickViewModal from "@/components/modals/ProductQuickViewModal";
 import ShopModernFooter from "@/layouts/footers/ShopModernFooter";
 import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
@@ -83,7 +82,6 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
         <>
             <CartOffcanvas />
             <SearchArea />
-            <ProductQuickViewModal />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
             <main style={{ background: "#FFFDFB" }}>

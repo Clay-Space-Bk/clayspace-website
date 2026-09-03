@@ -85,9 +85,37 @@ const onest = Onest({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
+const SITE = "https://www.clayspacebk.com";
+const BLURB =
+  "Clay Space is a community ceramic center in Greenpoint, Brooklyn — pottery classes, workshops, kids camps, memberships, a shop, and a café.";
+
 export const metadata: Metadata = {
+  // metadataBase resolves every relative og/twitter image to an absolute URL.
+  // www is canonical: the apex 301-redirects here.
+  metadataBase: new URL(SITE),
   title: "Brooklyn Community Ceramic Studio: Classes, Camps & Workshops",
-  description: "Clay Space is a community ceramic center in Greenpoint, Brooklyn — pottery classes, workshops, kids camps, memberships, a shop, and a café.",
+  description: BLURB,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Clay Space",
+    locale: "en_US",
+    url: SITE,
+    title: "Clay Space — ceramic center in Greenpoint, Brooklyn",
+    description: BLURB,
+    images: [{
+      url: "/assets/img/clayspace/og-default.jpg",
+      width: 1200,
+      height: 630,
+      alt: "The Clay Space storefront on Calyer Street at dusk",
+    }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Clay Space — ceramic center in Greenpoint, Brooklyn",
+    description: BLURB,
+    images: ["/assets/img/clayspace/og-default.jpg"],
+  },
 };
 
 export default function RootLayout({
