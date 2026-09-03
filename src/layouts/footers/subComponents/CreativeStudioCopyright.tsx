@@ -16,7 +16,7 @@ const CreativeStudioCopyright = () => {
                     <div className="row">
                         <div className="col-lg-5">
                             <div className="tp-copyright-left text-center text-lg-start">
-                                <span>©{getCurrentYear()} Clay Space Design Studio.</span>
+                                <span>©{getCurrentYear()} Clay Space Ceramic Center.</span>
                             </div>
                         </div>
                         <div className="col-lg-7">

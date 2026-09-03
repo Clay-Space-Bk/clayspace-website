@@ -30,8 +30,8 @@ const BlogSidebarAuthorInfo = () => {
                 <div className="sidebar-widget-author-btn">
                     <Link className="tp-btn-yellow-green sidebar-btn w-100" href="#">
                         <span>
-                            <span className="text-1">Clay Space Theme</span>
-                            <span className="text-2">Clay Space Theme</span>
+                            <span className="text-1">Clay Space</span>
+                            <span className="text-2">Clay Space</span>
                         </span>
                     </Link>
                 </div>

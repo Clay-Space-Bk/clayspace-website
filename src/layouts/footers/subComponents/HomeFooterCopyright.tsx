@@ -21,7 +21,7 @@ const HomeFooterCopyright = ({ bgColor }: { bgColor?: string }) => {
                     <div className="row">
                         <div className="col-md-6">
                             <div className="tp-copyright-left text-center text-md-start">
-                                <span>©{getCurrentYear()} Clay Space Design Studio.</span>
+                                <span>©{getCurrentYear()} Clay Space Ceramic Center.</span>
                             </div>
                         </div>
                         <div className="col-md-6">
