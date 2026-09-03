@@ -2,7 +2,7 @@ import WishlistMain from '@/pages/shops/wishlist/WishlistMain';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: "Agntix - Wishlist Main",
+    title: "Clay Space — Wishlist",
 };
 
 const page = () => {

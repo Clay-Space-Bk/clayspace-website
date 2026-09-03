@@ -1,7 +1,7 @@
 # Clay Space — website
 
 Marketing and commerce site for Clay Space, a ceramic center at 275 Calyer Street,
-Greenpoint, Brooklyn. Built on the Agntix Next.js template, progressively replaced
+Greenpoint, Brooklyn. Built on the the base theme Next.js template, progressively replaced
 with Clay Space content, brand and components.
 
 ---
@@ -11,7 +11,7 @@ with Clay Space content, brand and components.
 ```
 Clay-Space-Platform/
 ├── clayspace-website/
-│   ├── agntix-nextjs/            ← this project
+│   ├── clayspace-web/            ← this project
 │   ├── homev3.png                 hero illustration (source)
 │   ├── home3.png                  storefront photo (source)
 │   ├── Clay Space Website Content.pdf      live-site content export, 243pp
@@ -20,7 +20,7 @@ Clay-Space-Platform/
 └── data-private/
 ```
 
-Inside `agntix-nextjs/`:
+Inside `clayspace-web/`:
 
 | Path | What's there |
 |---|---|
@@ -33,7 +33,7 @@ Inside `agntix-nextjs/`:
 | `public/assets/fonts/` | Apfel Grotezk (4 weights, SIL OFL) |
 | `STYLE-GUIDE.md` | Brand and component reference |
 
-Everything else under `src/app/` and `src/pages/` is **unconverted Agntix
+Everything else under `src/app/` and `src/pages/` is **unconverted the base theme
 template** — 64 routes. See "Remaining" below.
 
 ## Running it
@@ -130,7 +130,7 @@ at the repo root points the preview here.
 Nothing on the site can currently be **bought, booked or submitted**. Every form
 shows a confirmation and posts nowhere. That's item 6 and it's the whole gate.
 
-After that, in order: template cleanup (8), so no one lands on an Agntix demo
+After that, in order: template cleanup (8), so no one lands on an the base theme demo
 page; then the content gaps (7); then the polish in 9.
 
 ---
