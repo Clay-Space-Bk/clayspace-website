@@ -1,0 +1,11 @@
+<svg width="88" height="88" viewBox="6 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Clay Space icon language: flat, chunky, single-colour cut-out.
+       Two-handled amphora. -->
+  <g stroke="#EE552B" stroke-width="7" fill="none" stroke-linecap="round">
+    <path d="M28 33c-8 3-12 8-12 15 0 6 3 11 8 14"/>
+    <path d="M60 33c8 3 12 8 12 15 0 6-3 11-8 14"/>
+  </g>
+  <rect x="31" y="11" width="26" height="9" rx="4.5" fill="#EE552B"/>
+  <rect x="37" y="17" width="14" height="18" fill="#EE552B"/>
+  <circle cx="44" cy="53" r="23" fill="#EE552B"/>
+</svg>
