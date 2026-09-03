@@ -3,7 +3,6 @@ import ShopModernFooter from "@/layouts/footers/ShopModernFooter";
 import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
-import ProductQuickViewModal from "@/components/modals/ProductQuickViewModal";
 import { useState } from "react";
 
 const wrap: React.CSSProperties = { maxWidth: 1080, margin: 0, padding: 0 };
@@ -57,7 +56,6 @@ const StyleGuideMain = () => {
         <>
             <CartOffcanvas />
             <SearchArea />
-            <ProductQuickViewModal />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
             <main>

@@ -1,23 +1,34 @@
-import ModernProductRelatedArea from '@/components/product/ModernProductRelatedArea';
-import CursorAndBackgroundProvider from '@/components/provider/CustomCursorProvider';
-import ShopModernTestimonial from '@/components/testimonial/ShopModernTestimonial';
-import ShopModernNewsletter from '@/components/newsletter/ShopModernNewsletter';
-import ProductQuickViewModal from '@/components/modals/ProductQuickViewModal';
-import ScrollSmoothProvider from '@/components/provider/ScrollSmoothProvider';
-import AnimationWrapper from '@/components/shared/Animation/AnimationWrapper';
-import ShopWithSliderHero from '@/components/hero-banner/ShopWithSliderHero';
-import ShopModernInstagram from '@/components/instagram/ShopModernInstagram';
-import ShopModernProductTwo from '@/components/product/ShopModernProductTwo';
-import ShopModernFeature from '@/components/features/ShopModernFeature';
-import ShopModernBanner from '@/components/banner/ShopModernBanner';
-import ShopModernFooter from '@/layouts/footers/ShopModernFooter';
+// Layout Components
 import ShopModernHeader from '@/layouts/headers/ShopModernHeader';
-import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
+import ShopModernFooter from '@/layouts/footers/ShopModernFooter';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
-import ShopCategory from '@/components/category/ShopCategory';
+
+// UI Components
+import ShopModernSubscribePopup from '@/components/Popup/ShopModernSubscribePopup';
+import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
 import SearchArea from '@/components/search-area/SearchArea';
 
-const ShopWithSliderMain = () => {
+// Page Sections
+import ShopModernFeature from '@/components/features/ShopModernFeature';
+import ShopModernHero from '@/components/hero-banner/ShopModernHero';
+import ShopModernBanner from '@/components/banner/ShopModernBanner';
+import ShopModernAbout from '@/components/about/ShopModernAbout';
+
+// Product Sections
+import ModernProductRelatedArea from '@/components/product/ModernProductRelatedArea';
+import ShopModernProductTwo from '@/components/product/ShopModernProductTwo';
+import ShopModernProduct from '@/components/product/ShopModernProduct';
+
+// Marketing Sections
+import CursorAndBackgroundProvider from '@/components/provider/CustomCursorProvider';
+import ShopModernTestimonial from '@/components/testimonial/ShopModernTestimonial';
+import ShopModernTextSlider from '@/components/text-slider/ShopModernTextSlider';
+import ShopModernNewsletter from '@/components/newsletter/ShopModernNewsletter';
+import ShopModernInstagram from '@/components/instagram/ShopModernInstagram';
+import ScrollSmoothProvider from '@/components/provider/ScrollSmoothProvider';
+import AnimationWrapper from '@/components/shared/Animation/AnimationWrapper';
+
+const ShopModernMain = () => {
     return (
         <ScrollSmoothProvider>
             <CursorAndBackgroundProvider bgColor='#F4F0EA'>
@@ -30,19 +41,18 @@ const ShopWithSliderMain = () => {
                     <BackToTop />
                     <CartOffcanvas />
                     <SearchArea />
-                    <ProductQuickViewModal />
-                    <ShopModernHeader variantClass='shop-white-header' useWhiteLogo />
+                    <ShopModernSubscribePopup />
+                    <ShopModernHeader />
 
                     <div id="smooth-wrapper">
                         <div id="smooth-content">
                             {/* Main Content Sections */}
                             <main>
-                                <h1 style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap", border: 0 }}>
-                                    Clay Space is a ceramics center offering studio memberships, pottery classes for artists &amp; kids in Greenpoint Brooklyn.
-                                </h1>
-                                <ShopWithSliderHero />
-                                <ShopCategory />
-                                <ModernProductRelatedArea spacingCls='pt-40' />
+                                <ShopModernHero />
+                                <ShopModernTextSlider />
+                                <ShopModernProduct />
+                                <ModernProductRelatedArea />
+                                <ShopModernAbout />
                                 <ShopModernProductTwo />
                                 <ShopModernBanner />
                                 <ShopModernNewsletter />
@@ -59,4 +69,4 @@ const ShopWithSliderMain = () => {
     );
 };
 
-export default ShopWithSliderMain;
+export default ShopModernMain;

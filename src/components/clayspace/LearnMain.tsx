@@ -3,7 +3,6 @@ import ShopModernFooter from "@/layouts/footers/ShopModernFooter";
 import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
-import ProductQuickViewModal from "@/components/modals/ProductQuickViewModal";
 
 interface Sec { num: string; title: string; techniques: string[]; tools: string[]; }
 
@@ -83,7 +82,6 @@ const LearnMain = () => {
         <>
             <CartOffcanvas />
             <SearchArea />
-            <ProductQuickViewModal />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
             <main style={{ background: "#FFFDFB" }}>

@@ -16,7 +16,6 @@ import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import SearchArea from '@/components/search-area/SearchArea';
 
 // Site chrome — the same header rail, cart and footer every other Clay Space page uses.
-import ProductQuickViewModal from '@/components/modals/ProductQuickViewModal';
 import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
 import ShopModernHeader from '@/layouts/headers/ShopModernHeader';
 import ShopModernFooter from '@/layouts/footers/ShopModernFooter';
@@ -35,7 +34,6 @@ const StartupagencyMain = () => {
                     <BackToTop />
                     <SearchArea />
                     <CartOffcanvas />
-                    <ProductQuickViewModal />
                     <ShopModernHeader />
 
                     <div id="smooth-wrapper">

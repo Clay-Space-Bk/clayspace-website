@@ -1,4 +1,4 @@
-import RegisterMain from '@/pages/register/RegisterMain';
+import RegisterMain from '@/page-components/register/RegisterMain';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
