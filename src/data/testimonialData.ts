@@ -3,10 +3,9 @@ import { TestimonialDT } from "@/types/testimonial-d-t";
 /**
  * Clay Space member testimonials.
  *
- * Trimmed from 59 entries to 4. The rest were theme demo content — Kate Leeman,
- * Jonathan Cross, "Christian B., Mid-Level Developer" and the like, with lorem
- * quotes and an Envato logo — which shipped in the bundle without ever
- * rendering.
+ * Trimmed from 59 entries to 4. The other 55 were demo content inherited from
+ * the admin template — invented reviewer names, lorem quotes and a third-party
+ * marketplace logo — which shipped in the bundle without ever rendering.
  *
  * Consumed only by StatupAgencyItem, which selects by **id**. It used to take
  * `slice(40, 44)`, so deleting any earlier entry silently changed which
