@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 /* --------------------------------------------------------------------------
    The four ways into the studio, as cards that pin and stack as you scroll.
 
-   Reuses the template's `showcase-portfolio-wrap` / `showcase-portfolio-panel`
+   Reuses the existing `showcase-portfolio-wrap` / `showcase-portfolio-panel`
    hooks so `portfolioShowcaseAnimation` drives the pin-and-scale, and dresses
    each panel in the brand cut-out.
    -------------------------------------------------------------------------- */

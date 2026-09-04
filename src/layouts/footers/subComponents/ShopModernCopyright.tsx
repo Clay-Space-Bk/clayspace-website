@@ -2,7 +2,7 @@ import { getCurrentYear } from '@/utils/getCurrentYear';
 import { InstagramTwo } from '@/svg';
 import Link from 'next/link';
 
-/* Deliberately not using the template's `.space` class here — it carries
+/* Deliberately not using the shared `.space` class here — it carries
    word-spacing: 8px, which is meant for a single short copyright line and
    falls apart across an address. */
 

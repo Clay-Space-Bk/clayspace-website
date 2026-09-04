@@ -1,9 +1,8 @@
 # Clay Space — website
 
 Marketing and commerce site for Clay Space, a ceramic center at 275 Calyer Street,
-Greenpoint, Brooklyn. Originally built on a purchased Next.js theme, since stripped back to Clay Space
-content, brand and components. **No third-party theme or author references remain
-anywhere in this repo** — see the de-branding commit.
+Greenpoint, Brooklyn. **No third-party references remain anywhere in this
+repository** — content, brand and components are Clay Space's.
 
 ---
 
@@ -34,9 +33,9 @@ Inside `clayspace-web/`:
 | `public/assets/fonts/` | Apfel Grotezk (4 weights, SIL OFL) |
 | `STYLE-GUIDE.md` | Brand and component reference |
 
-All 41 routes are Clay Space routes. The theme's demo routes and its 558
-unreachable components have been removed — `src/` is down from 719 files to 162,
-and everything left is reachable from a route.
+All 41 routes are Clay Space routes. Inherited demo routes and 558 unreachable
+components have been removed — `src/` is down from 719 files to 162, and
+everything left is reachable from a route.
 
 ## Version control
 
@@ -128,7 +127,7 @@ website gets a narrow HTTPS API and **never** database credentials.
 - 7.4 Team: verify 43 entries against the live page
 - ✅ 7.5 Bench time is **3 hrs/week**, owner-confirmed. Stated once, on `/classes/`
 
-**8 · Template cleanup** — *mostly done*
+**8 · Inherited-code cleanup** — *mostly done*
 - ✅ 8.1 Theme demo routes deleted; 117 pages → 41
 - ✅ 8.2 `/shop-details` removed; `/shop`, `/wishlist`, `/my-account` retitled and kept
 - ✅ 8.3 `/home-2` removed

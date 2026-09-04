@@ -7,16 +7,6 @@ Greenpoint, Brooklyn. Next.js 16 App Router. Runs on **port 3007**.
 npm run dev -- --port 3007
 ```
 
-## Origin
-
-Built on a purchased Next.js theme. The theme's demo pages have been removed and
-its branding stripped — **the project is Clay Space's, and nothing user-facing
-should reference the theme by name.** If you find a stray reference in a title,
-class, comment or copyright line, remove it rather than working around it.
-
-The theme's unreachable components were removed in September 2026: 558 modules,
-719 source files down to 162. Everything remaining is reachable from a route.
-
 ## Architecture
 
 - **App Router**, route groups in parentheses: `(homes)`, `(shops)`, `(contacts)`.

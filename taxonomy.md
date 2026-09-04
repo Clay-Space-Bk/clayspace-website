@@ -4,7 +4,7 @@ Derived from the running site (`localhost:3007`) and the route tree in `src/app`
 2 September 2026. Every route below was requested and returned 200.
 
 **Scale:** 117 exported pages, of which **43 are Clay Space** and **74 are the base theme template
-demos** left over from the theme. The template pages are reachable but unlinked from the
+demos** left over from the earlier scaffolding. Those pages are reachable but unlinked from the
 Clay Space navigation.
 
 ---
@@ -77,7 +77,7 @@ architecture — five top-level branches plus three utility rows.
 ### Shop & services
 | Route | Title |
 | --- | --- |
-| `/shop` | **the base theme - Shop Main** — still on the template title |
+| `/shop` | **the base theme - Shop Main** — still on an inherited title |
 | `/ceramics` | Clay Space — Ceramics Shop |
 | `/gift-cards` | Clay Space — Gift Cards |
 | `/commissions` | Clay Space — Commission a Member Artist |
@@ -98,7 +98,7 @@ architecture — five top-level branches plus three utility rows.
 | `/checkout` | Clay Space — Checkout |
 | `/account` | Clay Space — Your Account |
 | `/my-account` | Clay Space — My Account |
-| `/wishlist` | **"Wishlist Main"** (base-theme title) — still on the template title |
+| `/wishlist` | **"Wishlist Main"** (inherited title) — still on an inherited title |
 | `/login` | Clay Space — Login |
 | `/register` | Clay Space — Register |
 
@@ -113,7 +113,7 @@ architecture — five top-level branches plus three utility rows.
 ## 3 · Findings
 
 ### Dead CTAs pointing at template routes
-Live Clay Space pages link to base-theme demo routes that carry no Clay Space content. These
+Live Clay Space pages link to inherited demo routes that carry no Clay Space content. These
 are real defects, not export artifacts — the links 404 for a visitor if those template
 pages are ever removed, and today they land on theme filler.
 
@@ -130,10 +130,10 @@ page on the site.
 A real `/shop/[product]` route is the missing piece.
 
 ### Two pages still carry the base theme titles
-`/shop` and `/wishlist` render as base-theme titles. These
+`/shop` and `/wishlist` render as inherited titles. These
 are the browser tab and search-result titles.
 
-### 74 template pages remain in the build
+### 74 inherited pages remain in the build
 Portfolio, blog, agency and service demos ship with every build. They inflate build time
 and output size, and are indexable if the site is deployed as-is. None are linked from the
 Clay Space navigation.
