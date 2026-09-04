@@ -72,10 +72,10 @@ Self-hosted, `public/assets/fonts/`, licence alongside.
 
 **One family throughout.** R2 feedback: *"prefers this font over serif."* The
 template's Playfair Display is overridden — `--tp-ff-playfair` and every other
-`--tp-ff-*` point at `--cs-ff`. Where the template used serif italics for
+`--tp-ff-*` point at `--cs-ff`. Where the inherited styles used serif italics for
 emphasis, we use upright type in orange instead.
 
-There is no 600 cut. The template asks for it in ~30 places; CSS resolves those
+There is no 600 cut. The stylesheets ask for it in ~30 places; CSS resolves those
 upward to Fett — a real weight, not synthesised.
 
 ### Scale
@@ -104,7 +104,7 @@ The brand layer is scoped, not global:
 }
 ```
 
-Applying `.cs-brand` to a page re-points the template's own custom properties at
+Applying `.cs-brand` to a page re-points the inherited custom properties at
 brand values, restyling everything inside without touching other routes.
 
 **Gotcha:** descendants that don't reference a `--tp-ff-*` var inherit their

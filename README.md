@@ -70,7 +70,7 @@ at the repo root points the preview here.
 **2 · Brand system** — *Brand Exploration R3, direction locked*
 - 2.1 Palette extracted from the deck (15 colours sampled from artwork — the deck carries no hex list)
 - 2.2 Apfel Grotezk installed, 4 weights, licence included
-- 2.3 `.cs-brand` scope layer re-pointing the template's own custom properties
+- 2.3 `.cs-brand` scope layer re-pointing the inherited custom properties
 - 2.4 Serif removed site-wide; one grotesk throughout
 - 2.5 `ClayCutout` — SVG-mask vessel windows over photography
 - 2.6 Icon set recoloured from the existing ceramic line-art
@@ -180,7 +180,7 @@ largely done.
 - **Global-but-branded** styles (cart drawer, footer, mailing list) live in
   `globals.scss` deliberately outside `.cs-brand` — those components render on
   pages that don't carry the scope class.
-- Some overrides need `!important`. The template's rules load from `main.scss`,
+- Some overrides need `!important`. The inherited rules load from `main.scss`,
   forwarded first, and are equally specific.
 - `ProgramMain` drives most content pages. Pass `href` on an item for a card that
   links out instead of adding to cart.

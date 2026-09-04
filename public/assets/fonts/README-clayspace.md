@@ -19,7 +19,7 @@ The guide's four cuts, mapped to CSS weights:
 
 Each ships as `.woff2` with a `.woff` fallback.
 
-The template also asks for weight 600 in places. With no 600 file, CSS matching
+The stylesheets also ask for weight 600 in places. With no 600 file, CSS matching
 resolves it upward to Fett — a real cut, not a synthesised one. Satt is
 installed but nothing currently calls for 800–900; it's there when a heavier
 display treatment is wanted.

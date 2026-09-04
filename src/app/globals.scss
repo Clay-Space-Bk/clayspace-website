@@ -77,7 +77,7 @@ a.cs-btn:hover {
 }
 
 
-/* Footer contact strip — overrides the template's 18px / word-spaced
+/* Footer contact strip — overrides the inherited 18px / word-spaced
    copyright type, which was only ever sized for one short line.
    Not scoped to .cs-brand: this footer is on every Clay Space page. */
 .cs-footer-meta {
@@ -168,7 +168,7 @@ a.cs-btn:hover {
   padding: 22px 0;
 }
 
-/* The template pins the thumb to `height: auto`, so a 3:2 photo left a band of
+/* The inherited CSS pins the thumb to `height: auto`, so a 3:2 photo left a band of
    empty box below it. Fix the frame and let the image cover it instead. */
 .cartmini__thumb {
   flex: 0 0 auto;

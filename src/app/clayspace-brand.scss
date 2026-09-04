@@ -50,7 +50,7 @@
    Defined on :root, not .cs-brand: the rail, cart drawer and other global
    chrome render on pages that never enter the .cs-brand subtree, and an
    unresolved var() computes to unset rather than falling back.
-   The --tp-* re-pointing below stays scoped — it restyles the template. */
+   The --tp-* re-pointing below stays scoped — it restyles the inherited styles. */
 :root {
   /* ---- palette ---------------------------------------------------------- */
   --cs-orange: #EE552B;        /* primary — the logo blob */
@@ -74,7 +74,7 @@
 
 .cs-brand {
 
-  /* ---- re-point the template's tokens ----------------------------------- */
+  /* ---- re-point the inherited tokens ----------------------------------- */
   /* One family throughout: the guide prefers the grotesk over a serif. */
   --tp-ff-playfair: var(--cs-ff);
   --tp-ff-poppins: var(--cs-ff);
@@ -101,7 +101,7 @@
   color: var(--cs-oxblood);
 
   /* ---- navigation ------------------------------------------------------- */
-  /* The template hard-codes #616161 here; brand ink is oxblood. */
+  /* The inherited CSS hard-codes #616161 here; brand ink is oxblood. */
   .tp-header-12-menu > nav > ul > li > a,
   .tp-header-12-menu.tp-header-dropdown nav ul li.has-dropdown::after {
     color: var(--cs-oxblood);
@@ -125,7 +125,7 @@
   }
 }
 
-/* A vessel shouldn't spin — the template rotates this card's thumbnail. */
+/* A vessel shouldn't spin — the inherited CSS rotates this card's thumbnail. */
 .cs-brand .st-about-card-thumb img {
   animation: none;
 }
@@ -249,7 +249,7 @@
 
 /* --------------------------------------------------------------------------
    Hero — flat vessel silhouettes, sized to sit as a composition rather than
-   the template's small decorative squares.
+   the inherited small decorative squares.
    -------------------------------------------------------------------------- */
 .cs-brand .clay-hero-forms img {
   width: clamp(150px, 20vw, 280px);
