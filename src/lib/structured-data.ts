@@ -8,7 +8,10 @@
  *
  * Every value below is verified against the site's own published copy. Fields
  * we cannot verify are deliberately absent rather than guessed:
- *   - telephone: Clay Space does not publish one
+ *   - telephone: the contact page carries a placeholder (XXX-XXX-XXXX)
+ *     until a studio line exists. A placeholder must NOT go in structured
+ *     data — it is machine-read, and a fake number is worse than none.
+ *     Add `telephone` here at the same time the real number goes live.
  *   - geo coordinates: not surveyed; the postal address is unambiguous
  *   - priceRange: varies by programme
  */

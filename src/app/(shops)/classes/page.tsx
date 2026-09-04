@@ -39,7 +39,7 @@ const data: ProgramData = {
             cta: { label: "Request a private lesson", href: "/contact" },
         },
         {
-            body: "Class fees include clay and glaze. Registered students get 4 hours/week of bench time; firings are 7¢ per cubic inch. Open Mon–Sat 10am–9:30pm, Sun 10am–9pm.",
+            body: "Class fees include clay and glaze. Registered students get 3 hours/week of bench time; firings are 7¢ per cubic inch. Open Mon–Sat 10am–9:30pm, Sun 10am–9pm.",
         },
     ],
 };

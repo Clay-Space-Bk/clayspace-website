@@ -3,6 +3,7 @@ import popupImg from '../../../public/assets/img/shop-home/newsletter/window-pop
 import logo from '../../../public/assets/img/logo/logo-shop.png';
 import React, { useEffect } from 'react';
 import Image from 'next/image';
+import { CloseIcon } from '@/components/clayspace/Icons';
 
 const ShopModernSubscribePopup = () => {
   const [showPopup, setShowPopup] = React.useState(false);
@@ -32,7 +33,7 @@ const ShopModernSubscribePopup = () => {
         </div>
         <div className="tp-shop-popup-content text-center">
           <div className="close" onClick={handleClose}>
-            <i className="fa-light fa-xmark"></i>
+            <CloseIcon title="Close" />
           </div>
           <div className="tp-shop-popup-logo">
             <Image src={logo} alt="Logo" />

@@ -54,6 +54,13 @@ const ContactMain = () => {
                                 <a href="mailto:education@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: 600 }}>education@clayspacebk.com</a> — classes<br />
                                 <a href="mailto:support@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: 600 }}>support@clayspacebk.com</a> — firing & shop
                             </p>
+                            <p style={{ color: "#1F1A17", fontWeight: 700, margin: "0 0 6px" }}>Phone</p>
+                            <p style={{ margin: "0 0 26px", lineHeight: 1.9 }}>
+                                {/* Placeholder until a studio line exists. Replace here and in
+                                    src/lib/structured-data.ts, which deliberately omits telephone
+                                    while this is not a real number. */}
+                                <a href="tel:XXX-XXX-XXXX" style={{ color: "var(--cs-orange)", fontWeight: 600 }}>XXX-XXX-XXXX</a>
+                            </p>
                             <p style={{ color: "#1F1A17", fontWeight: 700, margin: "0 0 8px" }}>Who to reach</p>
                             {routing.map(([t, d]) => (
                                 <div key={t} style={{ padding: "9px 0", borderBottom: "1px solid #ece7e2" }}>

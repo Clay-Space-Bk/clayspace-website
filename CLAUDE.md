@@ -86,13 +86,22 @@ Verified clean as of the September 2026 handoff:
   prerender without `generateStaticParams` — feasible, but it is real work.
 - **Nothing can be bought, booked or submitted.** Every form shows a
   confirmation and posts nowhere. This is the launch gate, not a bug to find.
-- **Font licences unresolved** — Font Awesome *Pro* and *Platform* (Commercial
-  Type) came in with the theme and are not cleared for redistribution. This is
-  why the deployment repo is private. See `docs/ATTRIBUTION.md` in the snapshot.
+- **Font licences are resolved.** Font Awesome, Platform, Mango Grotesque,
+  Clash Display and Dirtyline were removed — 96 font files and a 456 KB
+  stylesheet. Only **Apfel Grotezk** is self-hosted (SIL OFL, licence text
+  alongside); everything else is Google Fonts via `next/font`. Every removed
+  family now resolves to **Space Grotesk** through the `$font-family` map in
+  `public/assets/scss/utils/_typography.scss`.
+  The site rendered exactly **three** Font Awesome icons; they are now inline
+  SVG in `src/components/clayspace/Icons.tsx`. Do not reintroduce an icon font
+  for a handful of glyphs.
 - **Café photography is a placeholder.** The menu copy is real; the pictures are
   one brand placeholder standing in until the café is shot.
-- **No telephone number** anywhere, by choice. It is deliberately absent from
-  the structured data rather than invented.
+- **The phone number is a placeholder** — `XXX-XXX-XXXX` on the contact page,
+  pending a real studio line. It is deliberately **not** in the structured data:
+  that is machine-read, and a fake number there is worse than none. Add
+  `telephone` to `structured-data.ts` when the real number exists.
+- **Bench time is 3 hours/week** (owner-confirmed). Stated once, on `/classes/`.
 
 ## Traps that have already cost time
 

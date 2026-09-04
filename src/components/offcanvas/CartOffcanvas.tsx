@@ -2,6 +2,7 @@
 import useGlobalContext from '@/hooks/useContext';
 import Image from 'next/image';
 import Link from 'next/link';
+import { CloseIcon } from '@/components/clayspace/Icons';
 
 const CartOffcanvas = () => {
     const { openCartOffcanvas, toggleCartOffcanvas, cartItems, removeFromCart, incQty, decQty, cartTotal } = useGlobalContext();
@@ -17,7 +18,7 @@ const CartOffcanvas = () => {
                             </div>
                             <div className="cartmini__close">
                                 <button onClick={toggleCartOffcanvas} type="button" className="cartmini__close-btn cartmini-close-btn">
-                                    <i className="fal fa-times"></i>
+                                    <CloseIcon title="Close cart" />
                                 </button>
                             </div>
                         </div>
@@ -53,7 +54,7 @@ const CartOffcanvas = () => {
                                             </div>
                                         </div>
                                         <button onClick={() => removeFromCart(item.id)} className="cartmini__del" type="button" aria-label="Remove">
-                                            <i className="fa-regular fa-xmark"></i>
+                                            <CloseIcon size={13} title="Remove item" />
                                         </button>
                                     </div>
                                 ))}

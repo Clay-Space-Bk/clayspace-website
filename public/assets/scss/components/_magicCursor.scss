@@ -114,18 +114,20 @@ body.tp-magic-cursor #magic-cursor {
 	font-variant: normal;
 	text-rendering: auto;
 	color: var(--tp-common-white);
-	font-family: "Font Awesome 6 Pro";
+	/* Was "Font Awesome 6 Pro". Font Awesome has been removed — the drag
+	   arrows are Unicode chevrons in the brand face instead. */
+	font-family: var(--cs-ff, inherit);
 	-webkit-font-smoothing: antialiased;
 }
 
 #ball .ball-drag::before {
-	content: "\f104"; /* Font Awesome */
+	content: "\2039"; /* ‹ single left-pointing angle quotation */
 	left: 0;
 	transform: translate3d(-30px, 0, 0);
 	transition: all 0.25s;
 }
 #ball .ball-drag::after {
-	content: "\f105"; /* Font Awesome */
+	content: "\203A"; /* › single right-pointing angle quotation */
 	right: 0;
 	transform: translate3d(30px, 0, 0);
 	transition: all 0.25s;

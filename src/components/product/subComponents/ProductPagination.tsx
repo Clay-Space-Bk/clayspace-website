@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/clayspace/Icons';
 
 const ProductPagination = () => {
     return (
@@ -12,7 +13,7 @@ const ProductPagination = () => {
                                     <ul>
                                         <li>
                                             <Link href="/shop">
-                                                <i className="fa-regular fa-angle-left"></i>
+                                                <ChevronLeftIcon title="Previous page" />
                                             </Link>
                                         </li>
                                         <li>
@@ -23,7 +24,7 @@ const ProductPagination = () => {
                                         </li>
                                         <li>
                                             <Link href="/shop">
-                                                <i className="fa-regular fa-angle-right"></i>
+                                                <ChevronRightIcon title="Next page" />
                                             </Link>
                                         </li>
                                     </ul>
