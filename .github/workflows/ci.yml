@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [source]
+  pull_request:
+    branches: [source]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Type errors are not suppressed here: ignoreBuildErrors was removed once
+      # the underlying errors were fixed. Keep it that way.
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
