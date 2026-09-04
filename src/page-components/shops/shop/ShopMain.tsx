@@ -30,6 +30,18 @@ const ShopMain = () => {
                         <div id="smooth-content">
                             {/* Main Content Sections */}
                             <main>
+                                {/* The page had no <h1>. Search and answer engines use the
+                                    top-level heading to work out what a page is about, and
+                                    this one is listed in the sitemap. */}
+                                <div style={{ padding: "48px clamp(24px, 8vw, 90px) 0" }}>
+                                    <h1 style={{ fontSize: "clamp(2rem, 5vw, 3.25rem)", margin: "0 0 12px" }}>
+                                        Shop
+                                    </h1>
+                                    <p style={{ margin: 0, maxWidth: "58ch" }}>
+                                        Clay, tools and finished ceramics from the Clay Space studio
+                                        in Greenpoint, Brooklyn.
+                                    </p>
+                                </div>
                                 <ShopProductArea />
                                 <ProductPagination />
                             </main>

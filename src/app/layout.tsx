@@ -89,6 +89,9 @@ const SITE = "https://www.clayspacebk.com";
 const BLURB =
   "Clay Space is a community ceramic center in Greenpoint, Brooklyn — pottery classes, workshops, kids camps, memberships, a shop, and a café.";
 
+import JsonLd from "@/components/seo/JsonLd";
+import { organizationSchema } from "@/lib/structured-data";
+
 export const metadata: Metadata = {
   // metadataBase resolves every relative og/twitter image to an absolute URL.
   // www is canonical: the apex 301-redirects here.
@@ -129,6 +132,7 @@ export default function RootLayout({
      ${besley.variable} ${spaceGrotesk.variable} ${playfairDisplay.variable}
       ${satisfy.variable} ${teko.variable} ${phudu.variable} ${poppins.variable}
        ${onest.variable}`}>
+        <JsonLd data={organizationSchema()} />
         <AppProvider>
           <Wrapper>
             <HashScroll />

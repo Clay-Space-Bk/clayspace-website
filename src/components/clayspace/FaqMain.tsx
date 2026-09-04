@@ -4,6 +4,8 @@ import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
 import Link from "next/link";
+import JsonLd from "@/components/seo/JsonLd";
+import { faqSchema } from "@/lib/structured-data";
 
 const faqs: { q: string; a: string }[] = [
     { q: "What is Clay Space?", a: "A community ceramic center in Greenpoint, Brooklyn offering studio memberships, classes for adults and kids, workshops, firing services, and community events \u2014 planting seeds since 2006." },
@@ -36,6 +38,7 @@ const faqs: { q: string; a: string }[] = [
 const FaqMain = () => {
     return (
         <>
+            <JsonLd data={faqSchema(faqs)} />
             <CartOffcanvas />
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />

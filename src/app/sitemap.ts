@@ -23,15 +23,14 @@ const PAGES: Array<{ path: string; priority: number }> = [
     { path: "/clay-camp", priority: 0.7 },
     { path: "/after-school-program", priority: 0.7 },
     { path: "/trydays", priority: 0.7 },
-    { path: "/trynight", priority: 0.7 },
     { path: "/clay-date", priority: 0.7 },
-    { path: "/private-lessons-events", priority: 0.7 },
     { path: "/private-lessons-events-kids", priority: 0.7 },
 
     // studio & services
+    // (the legacy URLs /amenities, /our-story, /trynight and
+    //  /private-lessons-events are redirect signposts: noindex, not listed)
     { path: "/ceramics", priority: 0.7 },
     { path: "/learn", priority: 0.7 },
-    { path: "/amenities", priority: 0.6 },
     { path: "/firing-inquiry", priority: 0.6 },
     { path: "/outside-firing-portal", priority: 0.6 },
     { path: "/commissions", priority: 0.6 },
@@ -40,7 +39,6 @@ const PAGES: Array<{ path: string; priority: number }> = [
 
     // about & community
     { path: "/about", priority: 0.7 },
-    { path: "/our-story", priority: 0.6 },
     { path: "/team", priority: 0.6 },
     { path: "/centered-in-equity", priority: 0.6 },
     { path: "/careers", priority: 0.6 },
