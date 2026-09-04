@@ -8,7 +8,13 @@ import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 const StatupTestimonialSlideItem = () => {
-    const displayedTestimonial: TestimonialDT[] = testimonialsData.slice(40, 44);
+    // The four Clay Space member testimonials, chosen by id rather than by
+    // position. This was `slice(40, 44)` — deleting any earlier entry in the
+    // shared 62-item array silently swapped what the home page showed.
+    const HOME_TESTIMONIAL_IDS = [41, 42, 43, 44];
+    const displayedTestimonial: TestimonialDT[] = HOME_TESTIMONIAL_IDS
+        .map((id) => testimonialsData.find((t) => t.id === id))
+        .filter(Boolean) as TestimonialDT[];
     
     return (
         <div className="st-testimonial-wrapper">
