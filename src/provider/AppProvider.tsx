@@ -1,6 +1,6 @@
 "use client";
 import React, { createContext, useEffect, useState } from "react";
-import { AppContextType, CartItem } from "@/types/custom-d-t";
+import { AppContextType, CartItem, CartItemId } from "@/types/custom-d-t";
 
 const defaultContextValue: AppContextType = {
     openOffcanvas: false,
@@ -60,9 +60,9 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
         });
         setOpenCartOffcanvas(true);
     };
-    const removeFromCart = (id: number) => persist(cartItems.filter((p) => p.id !== id));
-    const incQty = (id: number) => persist(cartItems.map((p) => p.id === id ? { ...p, quantity: p.quantity + 1 } : p));
-    const decQty = (id: number) => persist(cartItems.flatMap((p) => p.id === id ? (p.quantity > 1 ? [{ ...p, quantity: p.quantity - 1 }] : []) : [p]));
+    const removeFromCart = (id: CartItemId) => persist(cartItems.filter((p) => p.id !== id));
+    const incQty = (id: CartItemId) => persist(cartItems.map((p) => p.id === id ? { ...p, quantity: p.quantity + 1 } : p));
+    const decQty = (id: CartItemId) => persist(cartItems.flatMap((p) => p.id === id ? (p.quantity > 1 ? [{ ...p, quantity: p.quantity - 1 }] : []) : [p]));
     const clearCart = () => persist([]);
 
     const cartCount = cartItems.reduce((s, i) => s + i.quantity, 0);

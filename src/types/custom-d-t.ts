@@ -1,7 +1,12 @@
 import { StaticImageData } from "next/image";
 
+/** Cart ids come from two sources: numeric ids on catalogue products, and
+ *  synthetic string ids such as `ceramics-0` for items built from page data.
+ *  The cart only ever compares ids for equality, never arithmetic. */
+export type CartItemId = string | number;
+
 export interface CartItem {
-  id: number;
+  id: CartItemId;
   title: string;
   price: number;
   image: import("next/image").StaticImageData | string;
@@ -24,9 +29,9 @@ export interface AppContextType {
   // --- cart ---
   cartItems: CartItem[];
   addToCart: (item: CartItem) => void;
-  removeFromCart: (id: number) => void;
-  incQty: (id: number) => void;
-  decQty: (id: number) => void;
+  removeFromCart: (id: CartItemId) => void;
+  incQty: (id: CartItemId) => void;
+  decQty: (id: CartItemId) => void;
   clearCart: () => void;
   cartCount: number;
   cartTotal: number;

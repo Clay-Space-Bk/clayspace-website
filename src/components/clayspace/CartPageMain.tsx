@@ -33,7 +33,7 @@ const CartPageMain = () => {
                         {cartItems.length === 0 ? (
                             <div style={{ padding: "40px 0", color: "#5a524c" }}>
                                 <p style={{ fontSize: "1.05rem", margin: "0 0 22px" }}>Your cart is empty — let&rsquo;s fix that.</p>
-                                <Link href="/shop-with-slider-light" className="cs-btn" style={cta}>Browse the shop</Link>
+                                <Link href="/shop" className="cs-btn" style={cta}>Browse the shop</Link>
                             </div>
                         ) : (
                             <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 340px", gap: 40, alignItems: "start" }} className="cs-cart-grid">
@@ -57,7 +57,7 @@ const CartPageMain = () => {
                                             <div style={{ fontWeight: 700, fontSize: "1.05rem", whiteSpace: "nowrap" }}>${(item.price * item.quantity).toFixed(2)}</div>
                                         </div>
                                     ))}
-                                    <Link href="/shop-with-slider-light" style={{ display: "inline-block", marginTop: 22, color: "var(--cs-orange)", fontWeight: 700 }}>&larr; Continue shopping</Link>
+                                    <Link href="/shop" style={{ display: "inline-block", marginTop: 22, color: "var(--cs-orange)", fontWeight: 700 }}>&larr; Continue shopping</Link>
                                 </div>
 
                                 {/* summary */}

@@ -1,4 +1,4 @@
-import WishlistMain from '@/page-components/shops/wishlist/WishlistMain';
+import WishlistMain from '@/components/pages/WishlistMain';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

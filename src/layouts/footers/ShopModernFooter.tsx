@@ -41,7 +41,7 @@ const ShopModernFooter = () => {
                                         <li><Link className="tp-line-white" href="/ceramics">Ceramics</Link></li>
                                         <li><Link className="tp-line-white" href="/cafe">Café</Link></li>
                                         <li><Link className="tp-line-white" href="/gift-cards">Gift Cards</Link></li>
-                                        <li><Link className="tp-line-white" href="/shop-with-slider-light">Tools & Clay</Link></li>
+                                        <li><Link className="tp-line-white" href="/shop">Tools & Clay</Link></li>
                                     </ul>
                                 </div>
                             </div>

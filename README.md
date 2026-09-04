@@ -29,14 +29,14 @@ Inside `clayspace-web/`:
 | `src/app/(shops)/` | All Clay Space routes |
 | `src/app/clayspace-brand.scss` | **Brand layer** — palette, type, `.cs-brand` scope |
 | `src/components/clayspace/` | All Clay Space components |
-| `src/pages/homes/startup-agency/` | Home page composition |
+| `src/components/pages/ClaySpaceHome.tsx` | The home page composition rendered at `/` |
 | `public/assets/img/clayspace/` | Photography, illustrations, icons |
 | `public/assets/fonts/` | Apfel Grotezk (4 weights, SIL OFL) |
 | `STYLE-GUIDE.md` | Brand and component reference |
 
-All 42 remaining pages are Clay Space pages. The theme's 75 demo routes were
-deleted; some of its unreferenced *components* still sit in `src/components`,
-`src/layouts` and `src/pages` — see "Remaining".
+All 41 routes are Clay Space routes. The theme's demo routes and its 558
+unreachable components have been removed — `src/` is down from 719 files to 162,
+and everything left is reachable from a route.
 
 ## Version control
 
@@ -115,27 +115,26 @@ at the repo root points the preview here.
 - 7.5 Resolve bench-time contradiction — live site says 3 hrs/week on Amenities, 4 hrs/week on Classes
 
 **8 · Template cleanup** — *mostly done*
-- ✅ 8.1 75 theme demo routes deleted; 117 pages → 42
+- ✅ 8.1 Theme demo routes deleted; 117 pages → 41
 - ✅ 8.2 `/shop-details` removed; `/shop`, `/wishlist`, `/my-account` retitled and kept
 - ✅ 8.3 `/home-2` removed
 - ⬜ 8.4 Decide: `/outside-firing-portal` vs `/firing-inquiry` — both still exist
-- ⬜ 8.5 Four redirect stubs remain, currently anchors into other pages:
-  `/amenities` → `/about#amenities`, `/our-story` → `/about#story`,
-  `/trynight` → `/classes`, `/private-lessons-events` → `/events`.
-  Promote to real pages or keep as-is. (`/services` was a theme route, now deleted.)
-- ⬜ 8.6 **~500 theme components in `src/components`, `src/layouts`, `src/pages` are
-  unreachable from any page.** Do not bulk-delete from a reachability script — a
-  first attempt produced false positives (`HomeMain`, `CartMain`, `CheckoutMain`).
-  Purge in small batches, building after each.
-- ⬜ 8.7 Three CTAs now point at deleted routes and 404: "Browse the shop" and
-  "Tools & Clay" → `/shop-with-slider-light`; six product links → `/shop-details`;
-  "Outside Firing" and "Register" → `/services`. They need real destinations.
+- ✅ 8.5 The four redirect stubs (`/amenities`, `/our-story`, `/trynight`,
+  `/private-lessons-events`) now render a heading, a visible link and a
+  `meta refresh`, carry `noindex, follow`, and are excluded from the sitemap.
+- ✅ 8.6 **558 unreachable modules deleted** — `src/` 719 files → 162. Computed
+  from an import graph rooted at the route entry points, not a name heuristic;
+  validated by a clean build and a 41/41 route sweep.
+- ✅ 8.7 The three dangling CTAs are repointed: `/shop-with-slider-light` and
+  `/shop-details` → `/shop`, `/services` → `/firing-inquiry`. No internal link
+  404s remain.
 - ⬜ 8.8 **No product detail route** — six named products shared one template page.
 
 **9 · Pre-launch**
 - 9.1 Replace placeholder YouTube ID `VCPGMjCW0is` in the video section
-- 9.2 Fix `next.config.ts` — deprecated `eslint` key, rejected by Next 16.3
-- 9.3 Pre-existing type errors in `CeramicsMain.tsx` and `MainMobileMenu.tsx`
+- ✅ 9.2 `next.config.ts` cleaned — deprecated `eslint` key removed, and
+  `typescript.ignoreBuildErrors` removed so type errors now fail the build
+- ✅ 9.3 All type errors fixed — `tsc --noEmit` is clean
 - 9.4 Accessibility pass: focus states, contrast, keyboard nav on all three drawers
 - 9.5 Real metadata and OG images per route
 - 9.6 Analytics

@@ -79,7 +79,7 @@ const CARDS: Card[] = [
             "3-week turnaround · rush at 2× the fee",
             "Clays and glazes need approval first",
         ],
-        href: "/services",
+        href: "/firing-inquiry",
         color: "#3E2B59",
         shape: "jug",
         img: "/assets/img/clayspace/products/product-12.jpg",

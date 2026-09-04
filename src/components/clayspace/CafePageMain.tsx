@@ -50,7 +50,7 @@ const wrap: React.CSSProperties = { maxWidth: 1500, margin: 0, padding: 0 };
 const secPad = (bg: string): React.CSSProperties => ({ padding: "60px clamp(24px, 8vw, 90px)", background: bg, scrollMarginTop: 84 });
 
 // Clicking a product opens the product detail page, where you add to cart & check out.
-const DETAIL = "/shop-details";
+const DETAIL = "/shop";
 
 const CafePageMain = () => {
     return (

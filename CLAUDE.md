@@ -14,8 +14,8 @@ its branding stripped — **the project is Clay Space's, and nothing user-facing
 should reference the theme by name.** If you find a stray reference in a title,
 class, comment or copyright line, remove it rather than working around it.
 
-Some theme components remain in `src/components`, `src/layouts` and `src/pages`
-that no page imports. See *Known state* below.
+The theme's unreachable components were removed in September 2026: 558 modules,
+719 source files down to 162. Everything remaining is reachable from a route.
 
 ## Architecture
 
@@ -29,6 +29,22 @@ that no page imports. See *Known state* below.
   `src/app/clayspace-brand.scss`.
 - The root `<html>` carries `clayspace-light`, which `public/assets/scss/layout/pages/_light.scss`
   keys off. **Rename it in both places or neither** — they must match.
+
+### Where things live
+
+| Path | What's there |
+| --- | --- |
+| `src/app/` | Routes. One directory per URL; groups in parentheses do not appear in the URL |
+| `src/app/layout.tsx` | Root layout, site metadata, site-wide JSON-LD |
+| `src/app/robots.ts` · `sitemap.ts` | Generated `/robots.txt` and `/sitemap.xml` |
+| `src/components/clayspace/` | Clay Space page and section components |
+| `src/components/pages/` | Whole-page compositions — `ClaySpaceHome` is `/` |
+| `src/components/seo/JsonLd.tsx` | Renders a schema.org block |
+| `src/lib/structured-data.ts` | The business as machine-readable data |
+| `src/layouts/` | Header and footer |
+| `src/provider/AppProvider.tsx` | Cart state |
+| `src/data/` | Product and content arrays |
+| `public/assets/` | Images, fonts, Sass |
 
 ## Brand
 
@@ -50,42 +66,50 @@ Source of truth is the R3 style guide at
 pinned cart row. Studio ONE's admin nav is deliberately matched to its 460px
 width — change one and consider the other.
 
-## Traps
-
-**Never rewrite paths inside `self.__next_f.push(...)`.** That inline flight data
-carries absolute `/_next/` URLs. Rewriting them silently kills hydration: the
-page still renders, the console stays clean, and interactive components such as
-the nav rail simply stop responding. This has already cost a rebuild once.
-
-**`next build` and `next dev` share `.next`.** Stop the dev server before
-building or the directory is corrupted.
-
-**Static export needs `images.unoptimized: true`.** `next/image` optimisation
-requires a server and the export fails without it.
-
 ## Known state
 
-- **`next.config.ts` has an `eslint` key this Next version rejects** — two
-  warnings on every boot. Harmless, worth removing.
-- **~500 source files are not reachable from any page** — leftovers from the
-  removed theme demos. A first pass at automated orphan detection produced false
-  positives (it flagged `HomeMain`, `CartMain`, `CheckoutMain` as unused when
-  they are not), so **do not bulk-delete based on a reachability script.** Purge
-  in small batches, building after each.
-- **Three CTAs point at deleted theme routes** and now 404: "Browse the shop" and
-  "Tools & Clay" → `/shop-with-slider-light`; six product links → `/shop-details`;
-  "Outside Firing" and "Register" → `/services`. These need real destinations.
-- **No product detail route.** Six named products all linked to one template page.
-- **Font licences unresolved** — the stylesheets declare Font Awesome *Pro* and
-  Duotone families, and `Platform` is a Commercial Type face. Neither is cleared
-  for redistribution. See `docs/ATTRIBUTION.md` in the exported snapshot.
-- **Assets optimised 3 Sep 2026: 185 MB -> 70 MB.** Removed `cs-legecy-img/`
-  (33 MB of unreferenced duplicates of `img/classes/`) and both `.mov` files
-  (47 MB; the `.mp4` versions are the ones referenced). Large JPEGs were capped
-  at 2400px and re-encoded at q82 — two were untouched camera originals at
-  6000x4000. Five photographic PNGs carrying no real alpha became JPEGs, with
-  their references rewritten across `.tsx`/`.scss`.
-  **Keep new photography under ~2400px and use JPEG for photographs — a
-  photograph stored as PNG cost 3.9 MB where 0.35 MB was indistinguishable.**
-  The lossless masters (`clayspace-website/home3.png`, `homev3.png`) sit outside
-  this repo and stay PNG deliberately.
+Verified clean as of the September 2026 handoff:
+
+- **No dead code.** Every module under `src/` is reachable from a route entry
+  point. Reachability was computed from an import graph rooted at `page.tsx`,
+  `layout.tsx`, `robots.ts` and `sitemap.ts` — not a name heuristic, which
+  produced false positives on an earlier attempt.
+- **No type errors.** `typescript.ignoreBuildErrors` has been removed from
+  `next.config.ts`, so type failures now break the build. Keep it that way.
+- **No dead internal links.** The three CTAs that used to 404
+  (`/shop-with-slider-light`, `/shop-details`, `/services`) are repointed.
+
+### Open, and deliberate
+
+- **No product detail route.** Six named products all link to `/shop`. Building
+  `/shop/[slug]` would need a dynamic segment, which `output: "export"` cannot
+  prerender without `generateStaticParams` — feasible, but it is real work.
+- **Nothing can be bought, booked or submitted.** Every form shows a
+  confirmation and posts nowhere. This is the launch gate, not a bug to find.
+- **Font licences unresolved** — Font Awesome *Pro* and *Platform* (Commercial
+  Type) came in with the theme and are not cleared for redistribution. This is
+  why the deployment repo is private. See `docs/ATTRIBUTION.md` in the snapshot.
+- **Café photography is a placeholder.** The menu copy is real; the pictures are
+  one brand placeholder standing in until the café is shot.
+- **No telephone number** anywhere, by choice. It is deliberately absent from
+  the structured data rather than invented.
+
+## Traps that have already cost time
+
+- **Never rewrite paths inside `self.__next_f.push(...)`.** That inline flight
+  data carries absolute `/_next/` URLs. Rewriting them silently kills hydration:
+  the page still renders, the console stays clean, and interactive components
+  such as the nav rail simply stop responding.
+- **The nav rail is the hydration canary.** After any change to the export or
+  its paths, open and close it. Nothing else fails as quietly.
+- **Five nav icons are built at runtime** from a template literal,
+  `/assets/img/ceramic-icons/${slug}.svg`. No static analysis sees them. Exclude
+  `ceramic-icons/` from any unused-asset sweep or they get deleted.
+- **`next build` and `next dev` share `.next`.** Stop the dev server before
+  building or the directory is corrupted.
+- **Static export needs `images.unoptimized: true`.** `next/image` optimisation
+  requires a server, and the export fails without it.
+- **`main` and `gh-pages` are different builds.** `main` is root-relative for
+  `www.clayspacebk.com`; `gh-pages` is prefixed `/clayspace-website/` for the
+  Pages preview. Each is broken in the other's context. `basePath` does not
+  rewrite hardcoded `/assets/` strings — those are prefixed in a post-build pass.

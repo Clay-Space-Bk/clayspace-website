@@ -30,7 +30,7 @@ export const productData: ProductDT[] = [
     image: product1,
     alt: 'Center & Throw wheel-throwing semester class',
     delay: '.3',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 2,
@@ -40,7 +40,7 @@ export const productData: ProductDT[] = [
     image: product2,
     alt: 'Wheel Throwing TryNight two-hour class',
     delay: '.5',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 3,
@@ -50,7 +50,7 @@ export const productData: ProductDT[] = [
     image: product3,
     alt: 'Handbuilding Tableware semester class',
     delay: '.7',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 4,
@@ -60,7 +60,7 @@ export const productData: ProductDT[] = [
     image: product4,
     alt: 'Exploring Ceramic Techniques foundation class',
     delay: '.8',
-    link: "/shop-details",
+    link: "/shop",
   },
   //shop modern product end
   //shop modern product two data
@@ -72,7 +72,7 @@ export const productData: ProductDT[] = [
     image: product5,
     alt: 'Kids Clay Play private party',
     delay: '.3',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 6,
@@ -82,7 +82,7 @@ export const productData: ProductDT[] = [
     image: product6,
     alt: 'ClayDate 1.5-hour lesson for two',
     delay: '.5',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 7,
@@ -92,7 +92,7 @@ export const productData: ProductDT[] = [
     image: product7,
     alt: 'Coil & Slab handbuilding semester class',
     delay: '.7',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 8,
@@ -102,7 +102,7 @@ export const productData: ProductDT[] = [
     image: product8,
     alt: 'Independent Study Ceramics semester',
     delay: '.8',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 9,
@@ -112,7 +112,7 @@ export const productData: ProductDT[] = [
     image: product9,
     alt: 'Next Level advanced wheel-throwing semester',
     delay: '.3',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 10,
@@ -122,7 +122,7 @@ export const productData: ProductDT[] = [
     image: product10,
     alt: 'Handbuilding TryNight two-hour class',
     delay: '.5',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 11,
@@ -132,7 +132,7 @@ export const productData: ProductDT[] = [
     image: product11,
     alt: 'Outside kiln rental, EZ kiln bisque firing',
     delay: '.7',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 12,
@@ -142,7 +142,7 @@ export const productData: ProductDT[] = [
     image: product12,
     alt: 'Communal work-table studio membership, monthly',
     delay: '.8',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 13,
@@ -151,7 +151,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product13,
     alt: 'Handmade speckled serving bowl',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 14,
@@ -160,7 +160,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product14,
     alt: 'Café matcha latte',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 15,
@@ -169,7 +169,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product15,
     alt: '25 pound bag of stoneware clay',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 16,
@@ -178,7 +178,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product16,
     alt: 'Two-hour private pottery lesson',
-    link: "/shop-details",
+    link: "/shop",
   },
 
   //shop modern product two data end
@@ -189,7 +189,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product17,
     alt: 'Handmade stoneware mug',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 18,
@@ -198,7 +198,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product18,
     alt: 'Café drip coffee',
-    link: "/shop-details",
+    link: "/shop",
   },
   {
     id: 19,
@@ -207,6 +207,6 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product19,
     alt: 'Clay Space studio tote bag',
-    link: "/shop-details",
+    link: "/shop",
   }
 ];

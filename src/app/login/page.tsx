@@ -1,4 +1,4 @@
-import LoginMain from '@/page-components/login/LoginMain';
+import LoginMain from '@/components/pages/LoginMain';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {

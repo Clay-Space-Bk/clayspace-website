@@ -25,7 +25,7 @@ const CartOffcanvas = () => {
                         {cartItems.length === 0 ? (
                             <div style={{ padding: "56px 8px", textAlign: "center", color: "rgba(93,21,9,.6)" }}>
                                 <p style={{ margin: "0 0 20px" }}>Your cart is empty.</p>
-                                <Link href="/shop-with-slider-light" onClick={toggleCartOffcanvas} className="cartmini__empty-btn" style={{ display: "inline-block", padding: "14px 26px" }}>
+                                <Link href="/shop" onClick={toggleCartOffcanvas} className="cartmini__empty-btn" style={{ display: "inline-block", padding: "14px 26px" }}>
                                     Browse the shop
                                 </Link>
                             </div>

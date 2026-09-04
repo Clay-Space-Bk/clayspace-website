@@ -63,13 +63,13 @@ const CheckoutPageMain = () => {
                                 <p style={{ color: "#413a34", fontSize: "1.05rem", lineHeight: 1.6, margin: "0 0 26px" }}>
                                     Your order is placed. A confirmation is on its way to your inbox, and we&rsquo;ll email you when it&rsquo;s ready for pickup at 275 Calyer Street, Greenpoint.
                                 </p>
-                                <Link href="/shop-with-slider-light" className="cs-btn" style={{ ...cta, display: "inline-block", width: "auto", textDecoration: "none" }}>Continue shopping</Link>
+                                <Link href="/shop" className="cs-btn" style={{ ...cta, display: "inline-block", width: "auto", textDecoration: "none" }}>Continue shopping</Link>
                             </div>
                         ) : cartItems.length === 0 ? (
                             <div>
                                 <h1 style={{ fontSize: "clamp(2rem,5vw,3.2rem)", letterSpacing: "-.02em", margin: "0 0 16px" }}>Your cart is empty</h1>
                                 <p style={{ color: "#5a524c", margin: "0 0 22px" }}>Add something you love before checking out.</p>
-                                <Link href="/shop-with-slider-light" className="cs-btn" style={{ ...cta, display: "inline-block", width: "auto", textDecoration: "none" }}>Browse the shop</Link>
+                                <Link href="/shop" className="cs-btn" style={{ ...cta, display: "inline-block", width: "auto", textDecoration: "none" }}>Browse the shop</Link>
                             </div>
                         ) : (
                             <>

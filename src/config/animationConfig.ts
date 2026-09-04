@@ -130,7 +130,7 @@ export const animationConfig: Record<string, (() => void)[]> = {
     //portfolio details video page
     "/portfolio-details-video-light": [projectDetailsAnim],
     //shop with slider page
-    "/shop-with-slider-light": [productBannerAnimation],
+    "/shop": [productBannerAnimation],
     //contact me page
     "/contact-me-light": [setupTextHoverEffect, animationParagraph],
     //contact me page

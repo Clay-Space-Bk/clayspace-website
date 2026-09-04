@@ -15,9 +15,6 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  // Preview build: don't fail the production build on type nits.
-  typescript: { ignoreBuildErrors: true },
-  // `/` now renders the Clay Space home (src/app/page.tsx → StudioHomeMain).
 };
 
 export default nextConfig;
