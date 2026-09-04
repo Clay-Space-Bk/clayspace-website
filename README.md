@@ -100,19 +100,33 @@ at the repo root points the preview here.
 ### ⬜ Remaining
 
 **6 · Backend — blocks launch**
-- 6.1 Wire the 3 request forms to an endpoint or inbox
+
+Most of this is integration, not construction. **Studio ONE already owns the
+data and the logic**: 44 Postgres tables with live members, sessions,
+enrollments (capacity-checked, Cal.com-fed), membership plans, support tickets,
+firings, waivers and a general ledger. The website's job is to call it, not to
+rebuild it. See the platform architecture document for the boundary — the
+website gets a narrow HTTPS API and **never** database credentials.
+
+- 6.1 Request forms → `support_tickets` · firing enquiries → `firings`
 - 6.2 Mailing list → EmailOctopus (what the live site uses)
-- 6.3 Auth: sign in / sign up / password reset. Google, Apple and Facebook buttons are UI only
-- 6.4 Checkout → payment processor
-- 6.5 Class registration — live site uses Sawyer for kids' programmes
-- 6.6 Contact form delivery
+- 6.3 Auth — member login already exists in Studio ONE as a signed cookie.
+      Scope it to `.clayspacebk.com` for SSO. The Google/Apple/Facebook buttons
+      are UI only: wire them or remove them, but a sign-in that cannot sign
+      anyone in is worse than none
+- 6.4 Checkout → Stripe. The webhook belongs to the API, not the website: it
+      writes to `enrollments`, `members` and `ledger_entries`
+- 6.5 Class registration → the existing `/api/studio/portal/enroll`.
+      **Sawyer is not needed** — enrollment with capacity checking already works
+- 6.6 Contact form delivery — `support_tickets` has a `reply` column and the
+      studio manager owns the queue
 
 **7 · Content gaps**
 - 7.1 Events: 8 built vs 20 live
 - 7.2 Member Gallery (20 images) on Our Story
 - 7.3 COVID-19 protocols page — in the live global footer
 - 7.4 Team: verify 43 entries against the live page
-- 7.5 Resolve bench-time contradiction — live site says 3 hrs/week on Amenities, 4 hrs/week on Classes
+- ✅ 7.5 Bench time is **3 hrs/week**, owner-confirmed. Stated once, on `/classes/`
 
 **8 · Template cleanup** — *mostly done*
 - ✅ 8.1 Theme demo routes deleted; 117 pages → 41
@@ -145,10 +159,12 @@ at the repo root points the preview here.
 
 ## Before launch — the short list
 
-**Font licences are unresolved and block distribution.** The stylesheets declare
-Font Awesome *Pro* and Duotone families, and `Platform` is a Commercial Type
-face. Both arrived with the theme; neither is cleared for redistribution.
-See `docs/ATTRIBUTION.md` in the exported snapshot.
+**Font licences are resolved.** Font Awesome, Platform, Mango Grotesque, Clash
+Display and Dirtyline were removed — 96 font files and a 456 KB stylesheet. Only
+Apfel Grotezk is self-hosted (SIL OFL, licence alongside); everything else is
+Google Fonts via `next/font`, with Space Grotesk substituting for the removed
+families. The three Font Awesome icons the site actually used are now inline SVG.
+See `ATTRIBUTION.md` in the exported snapshot.
 
 Nothing on the site can currently be **bought, booked or submitted**. Every form
 shows a confirmation and posts nowhere. That's item 6 and it's the whole gate.
