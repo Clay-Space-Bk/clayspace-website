@@ -9,10 +9,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check:tokens": "bash scripts/check-tokens.sh",
-    "clean": "rm -rf node_modules package-lock.json yarn.lock"
+    "clean": "rm -rf node_modules package-lock.json yarn.lock",
+    "tokens:sync": "bash scripts/sync-tokens.sh"
   },
   "dependencies": {
-    "@clayspace/tokens": "github:Clay-Space-Bk/clayspace-tokens#v0.3.2",
+    "@clayspace/tokens": "file:vendor/clayspace-tokens",
     "@gsap/react": "^2.1.2",
     "@types/jquery": "^3.5.32",
     "atropos": "^2.0.2",

@@ -36,12 +36,10 @@ source of truth and are worth opening before non-trivial work:
 
 ## Traps that have already cost time
 
-- **Builds need `CLAY`.** `@clayspace/tokens` is a private repo pinned
-  over SSH in the lockfile. CI (`ci.yml`) and Vercel (`vercel.json` installCommand)
-  run `scripts/git-auth.sh`, which fetches it over HTTPS with a read-only
-  fine-grained token. It is a GitHub
-  Actions secret and a Vercel environment variable; when it expires, `npm ci` fails
-  with `Permission denied (publickey)`.
+- **The token package is vendored.** `@clayspace/tokens` installs from
+  `vendor/clayspace-tokens` (`file:`), so CI and Vercel need no access to the
+  private tokens repo. Never edit it there: release a tag in clayspace-tokens,
+  then `npm run tokens:sync -- <tag>`. The admin app should pin the same tag.
 
 - **`next build` and `next dev` share `.next/`.** Stop the dev server before
   building or the directory is corrupted.
@@ -73,7 +71,7 @@ source of truth and are worth opening before non-trivial work:
 | --- | --- |
 | `src/app/` | Routes. One directory per URL; groups in parentheses do not appear in the URL |
 | `src/app/layout.tsx` | Root layout, site metadata, site-wide JSON-LD |
-| `@clayspace/tokens` | **The palette.** Shared with the admin app; edit `tokens.json` there, not here |
+| `@clayspace/tokens` | **The palette.** Shared with the admin app; edit `tokens.json` there, then `npm run tokens:sync`. Vendored in `vendor/clayspace-tokens` |
 | `src/app/clayspace-brand.scss` | `@font-face`, the `.cs-brand` scope, the site-wide `--tp-*` re-pointing and corner overrides |
 | `src/app/globals.scss` | Globals + branded components that render outside `.cs-brand` |
 | `src/app/robots.ts` · `sitemap.ts` | Generated `/robots.txt` and `/sitemap.xml`. Keep them in step |

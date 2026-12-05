@@ -1,0 +1,71 @@
+/* Generated from tokens.json by build.mjs — do not edit.
+   Brand Exploration R3 (direction locked). Hex values sampled from the deck artwork — the deck itself carries no hex list. */
+export const tokens = {
+	orange: "#EE552B",
+	cream: "#FAF1E0",
+	oxblood: "#5D1509",
+	ochre: "#805D1B",
+	green: "#404E41",
+	brown: "#614338",
+	aubergine: "#3E2B59",
+	orangeLight: "#FE8441",
+	butter: "#FFE890",
+	pink: "#F9B5C0",
+	lavender: "#CFB5FF",
+	blue: "#ADC8CF",
+	olive: "#C0BA62",
+	wine: "#85233C",
+	navy: "#263866",
+	taupe: "#6B5D54",
+	classesGround: "#E9E0D6",
+	heroBacking: "#F2EBE5",
+	formFill: "#FFFCF6",
+	ok: "#404E41",
+	warn: "#805D1B",
+	bad: "#85233C",
+	okFill: "rgba(64, 78, 65, 0.11)",
+	warnFill: "rgba(128, 93, 27, 0.12)",
+	badFill: "rgba(133, 35, 60, 0.10)",
+	accentFill: "rgba(238, 85, 43, 0.08)",
+	okEdge: "rgba(64, 78, 65, 0.32)",
+	warnEdge: "rgba(128, 93, 27, 0.34)",
+	badEdge: "rgba(133, 35, 60, 0.32)",
+	accentEdge: "rgba(238, 85, 43, 0.35)",
+	ff: "'ApfelGrotezk', 'Apfel Grotezk', 'Helvetica Neue', Arial, sans-serif",
+	trackLabel: "0.12em",
+	radiusCard: "18px",
+	radiusInteractive: "2px",
+	oxbloodA12: "rgba(93, 21, 9, 0.12)",
+	oxbloodA15: "rgba(93, 21, 9, 0.15)",
+	oxbloodA18: "rgba(93, 21, 9, 0.18)",
+	oxbloodA22: "rgba(93, 21, 9, 0.22)",
+	oxbloodA28: "rgba(93, 21, 9, 0.28)",
+	oxbloodA35: "rgba(93, 21, 9, 0.35)",
+	oxbloodA45: "rgba(93, 21, 9, 0.45)",
+	oxbloodA50: "rgba(93, 21, 9, 0.5)",
+	oxbloodA58: "rgba(93, 21, 9, 0.58)",
+	oxbloodA60: "rgba(93, 21, 9, 0.6)",
+	creamA72: "rgba(250, 241, 224, 0.72)",
+	creamA90: "rgba(250, 241, 224, 0.9)",
+	heroBackingA75: "rgba(242, 235, 229, 0.75)",
+} as const;
+
+export const tokensDark = {
+	ok: "#7E9A82",
+	warn: "#C79A4B",
+	bad: "#D4798C",
+	okFill: "rgba(126, 154, 130, 0.14)",
+	warnFill: "rgba(199, 154, 75, 0.14)",
+	badFill: "rgba(212, 121, 140, 0.14)",
+	accentFill: "rgba(238, 85, 43, 0.14)",
+	okEdge: "rgba(126, 154, 130, 0.40)",
+	warnEdge: "rgba(199, 154, 75, 0.40)",
+	badEdge: "rgba(212, 121, 140, 0.40)",
+	accentEdge: "rgba(238, 85, 43, 0.45)",
+} as const;
+
+export type TokenName = keyof typeof tokens;
+
+/** The same values as CSS custom property names, for `var()` call sites. */
+export const cssVar = (name: TokenName): string =>
+	`var(--cs-${String(name).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())})`;
