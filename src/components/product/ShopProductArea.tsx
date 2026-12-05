@@ -59,7 +59,7 @@ const ShopProductArea = () => {
                             <div className="tp-shop-category-title-box">
                                 <span className="tp-shop-section-subtitle mb-10">[ Shop ]</span>
                                 <h4 className="tp-shop-section-title">Our products</h4>
-                                <p style={{ margin: "14px 0 0", maxWidth: 620, color: "rgba(93,21,9,.7)" }}>
+                                <p style={{ margin: "14px 0 0", maxWidth: 620, color: "color-mix(in srgb, var(--cs-oxblood) 70%, transparent)" }}>
                                     Clay, firing, finished work and café, for pickup at 275 Calyer Street. Looking for classes or gift cards?{" "}
                                     <Link href="/classes" style={{ fontWeight: 700, textDecoration: "underline" }}>Book a class</Link> or{" "}
                                     <Link href="/gift-cards" style={{ fontWeight: 700, textDecoration: "underline" }}>buy a gift card</Link>.

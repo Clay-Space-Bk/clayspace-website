@@ -3,13 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 3007",
     "build": "next build",
-    "start": "next start",
-    "clean": "rm -rf node_modules package-lock.json yarn.lock",
-    "lint": "eslint ."
+    "start": "npx --yes serve@latest out -l 3008",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "check:tokens": "bash scripts/check-tokens.sh",
+    "clean": "rm -rf node_modules package-lock.json yarn.lock"
   },
   "dependencies": {
+    "@clayspace/tokens": "github:Clay-Space-Bk/clayspace-tokens#v0.3.2",
     "@gsap/react": "^2.1.2",
     "@types/jquery": "^3.5.32",
     "atropos": "^2.0.2",
@@ -29,7 +32,7 @@
     "react-slick": "^0.30.3",
     "sass": "^1.89.0",
     "slick-carousel": "^1.8.1",
-    "swiper": "^11.2.8",
+    "swiper": "^12.2.0",
     "three": "^0.179.1"
   },
   "resolutions": {
@@ -50,5 +53,9 @@
     "eslint-config-next": "16.0.0",
     "typescript": "^5"
   },
-  "description": "Marketing and commerce site for Clay Space Ceramic Center, Greenpoint, Brooklyn."
+  "description": "Marketing and commerce site for Clay Space Ceramic Center, Greenpoint, Brooklyn.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  }
 }

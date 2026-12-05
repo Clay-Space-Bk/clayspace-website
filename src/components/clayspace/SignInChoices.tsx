@@ -5,9 +5,9 @@ import { portals, sawyerUrl } from "@/lib/integrations";
 /* Where each kind of account lives. Shared by the sign-in panel and the
    /login and /register pages — the site has no accounts of its own. */
 
-const INK = "#5D1509";
-const LINE = "rgba(93,21,9,.22)";
-const MUTED = "rgba(93,21,9,.62)";
+const INK = "var(--cs-oxblood)";
+const LINE = "var(--cs-oxblood-a22)";
+const MUTED = "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)";
 
 interface Door { title: string; body: string; href: string; cta: string; external?: boolean }
 
@@ -57,7 +57,7 @@ const SignInChoices = ({ onNavigate }: { onNavigate?: () => void }) => (
 
 const btn: React.CSSProperties = {
     display: "inline-flex", alignItems: "center", gap: 8, height: 46, padding: "0 20px",
-    background: INK, color: "#FAF1E0", textDecoration: "none",
+    background: INK, color: "var(--cs-cream)", textDecoration: "none",
     fontSize: ".92rem", fontWeight: 700, letterSpacing: ".01em",
 };
 

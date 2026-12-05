@@ -21,7 +21,7 @@ const SingleProductCard = ({ product }: { product: ProductDT }) => {
                 <Link href={product.link} style={{ display: "block", aspectRatio: "415 / 460", overflow: "hidden", borderRadius: 18 }}>
                     {product.cafeIcon || product.logoTile ? (
                         <div role="img" aria-label={product.alt}
-                            style={{ width: "100%", height: "100%", background: "#F7DFCE", color: "#5D1509", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            style={{ width: "100%", height: "100%", background: "#F7DFCE", color: "var(--cs-oxblood)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                             {product.cafeIcon
                                 ? <CafeIcon name={product.cafeIcon} size="46%" />
                                 : <Image src="/assets/img/logo/clayspace-logo.webp" alt="" width={240} height={176} style={{ width: "46%", height: "auto" }} />}

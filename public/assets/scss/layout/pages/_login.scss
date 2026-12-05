@@ -89,7 +89,7 @@
                 }
 
                 &:hover{
-                    border-color: rgba($color: #EE552B, $alpha: 0.2);
+                    border-color: rgba($color: var(--cs-orange), $alpha: 0.2);
                 }
             }
         }
@@ -187,8 +187,8 @@
             &:checked{
                 & ~ label{
                     &::after{
-                        border-color: #EE552B;
-                        background-color: #EE552B;
+                        border-color: var(--cs-orange);
+                        background-color: var(--cs-orange);
                     }
                     &::before{
                         visibility: visible;
@@ -282,11 +282,11 @@
         border-radius: 8px;
         display: inline-block;
         color: var(--tp-common-white);
-        border: 1px solid #EE552B;
-        background-color: #EE552B;
+        border: 1px solid var(--cs-orange);
+        background-color: var(--cs-orange);
 
         &:hover{
-            color: #EE552B;
+            color: var(--cs-orange);
             background-color: #fff;
         }
     }

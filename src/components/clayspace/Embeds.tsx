@@ -19,7 +19,7 @@ function useScript(host: React.RefObject<HTMLDivElement | null>, src: string, at
     }, [host, src, attrs]);
 }
 
-const fallbackStyle: React.CSSProperties = { fontSize: ".9rem", color: "rgba(93,21,9,.62)", margin: "12px 0 0" };
+const fallbackStyle: React.CSSProperties = { fontSize: ".9rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: "12px 0 0" };
 
 /** A live Sawyer schedule with booking built in. */
 export function SawyerSchedule({ widget }: { widget: SawyerEmbedKey }) {

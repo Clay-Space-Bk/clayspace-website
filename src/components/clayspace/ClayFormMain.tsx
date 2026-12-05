@@ -51,12 +51,12 @@ export interface FormData {
     formKey?: string;
 }
 
-const INK = "#5D1509";
+const INK = "var(--cs-oxblood)";
 /** Field names are human-readable (they label the emailed answers); ids can't hold spaces. */
 const fid = (name: string) => "f-" + name.replace(/\s+/g, "-");
-const LINE = "rgba(93,21,9,.18)";
+const LINE = "var(--cs-oxblood-a18)";
 
-const sec = (bg = "#FAF1E0"): React.CSSProperties => ({
+const sec = (bg = "var(--cs-cream)"): React.CSSProperties => ({
     padding: "64px 48px 64px clamp(24px, 14vw, 140px)",
     background: bg,
 });
@@ -73,7 +73,7 @@ const controlStyle: React.CSSProperties = {
     width: "100%",
     border: `1px solid ${LINE}`,
     borderRadius: 0,
-    background: "#FFFCF6",
+    background: "var(--cs-form-fill)",
     padding: "13px 14px",
     fontSize: ".95rem",
     fontFamily: "inherit",
@@ -101,7 +101,7 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FAF1E0" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{
                     minHeight: "46vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: `linear-gradient(rgba(26,20,17,.34), rgba(26,20,17,.58)), url(${data.heroImg})`,
@@ -119,12 +119,12 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
 
                 <section style={sec()}>
                     <div style={{ maxWidth: 820 }}>
-                        <p style={{ fontSize: "1.08rem", lineHeight: 1.65, color: "rgba(93,21,9,.86)", margin: 0 }}>{data.lede}</p>
+                        <p style={{ fontSize: "1.08rem", lineHeight: 1.65, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: 0 }}>{data.lede}</p>
                     </div>
                 </section>
 
                 {data.steps && (
-                    <section style={sec("#E9E0D6")}>
+                    <section style={sec("var(--cs-classes-ground)")}>
                         <div style={{ maxWidth: 1000 }}>
                             <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", letterSpacing: "-.02em", margin: "0 0 26px" }}>
                                 How it works
@@ -132,11 +132,11 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                             <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: 24 }}>
                                 {data.steps.map((s, i) => (
                                     <li key={s.heading} style={{ borderTop: `2px solid ${INK}`, paddingTop: 14 }}>
-                                        <span style={{ display: "block", fontSize: ".78rem", fontWeight: 700, color: "#EE552B", marginBottom: 6 }}>
+                                        <span style={{ display: "block", fontSize: ".78rem", fontWeight: 700, color: "var(--cs-orange)", marginBottom: 6 }}>
                                             {String(i + 1).padStart(2, "0")}
                                         </span>
                                         <h3 style={{ fontSize: "1.02rem", margin: "0 0 6px" }}>{s.heading}</h3>
-                                        <p style={{ fontSize: ".92rem", lineHeight: 1.6, color: "rgba(93,21,9,.86)", margin: 0 }}>{s.body}</p>
+                                        <p style={{ fontSize: ".92rem", lineHeight: 1.6, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: 0 }}>{s.body}</p>
                                     </li>
                                 ))}
                             </ol>
@@ -147,11 +147,11 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                 <section style={sec()}>
                     <div style={{ maxWidth: 820 }}>
                         {sent ? (
-                            <div style={{ border: `1px solid ${LINE}`, borderRadius: 18, padding: "34px 32px", background: "#FFFCF6" }}>
+                            <div style={{ border: `1px solid ${LINE}`, borderRadius: 18, padding: "34px 32px", background: "var(--cs-form-fill)" }}>
                                 <h2 style={{ fontSize: "1.4rem", margin: "0 0 10px" }}>
                                     {sent === "email" ? "Your email is ready to send." : "Thanks — we have your request."}
                                 </h2>
-                                <p style={{ color: "rgba(93,21,9,.86)", lineHeight: 1.65, margin: "0 0 6px" }}>
+                                <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", lineHeight: 1.65, margin: "0 0 6px" }}>
                                     {sent === "email"
                                         ? <>We&rsquo;ve opened your mail app with your answers filled in — just press send. If nothing opened, write to </>
                                         : <>We read everything that comes in and reply by email. If it&rsquo;s urgent, write to </>}
@@ -185,14 +185,14 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                                             )}
 
                                             {f.help && (
-                                                <span style={{ display: "block", fontSize: ".8rem", color: "rgba(93,21,9,.62)", marginTop: 5 }}>{f.help}</span>
+                                                <span style={{ display: "block", fontSize: ".8rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 5 }}>{f.help}</span>
                                             )}
                                         </div>
                                     ))}
                                 </div>
 
                                 {error && (
-                                    <p role="alert" style={{ color: "#EE552B", fontWeight: 700, margin: "20px 0 0" }}>
+                                    <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: 700, margin: "20px 0 0" }}>
                                         {error} Please try again, or email us directly.
                                     </p>
                                 )}
@@ -200,7 +200,7 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                                     {busy ? "Sending…" : data.submitLabel}
                                 </button>
 
-                                <p style={{ fontSize: ".84rem", color: "rgba(93,21,9,.62)", marginTop: 14 }}>
+                                <p style={{ fontSize: ".84rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 14 }}>
                                     Prefer email? Write to <a href={`mailto:${data.email}`} style={{ color: "var(--cs-orange)", fontWeight: 700 }}>{data.email}</a>.
                                 </p>
                             </form>
@@ -209,12 +209,12 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                 </section>
 
                 {data.notes && (
-                    <section style={sec("#E9E0D6")}>
+                    <section style={sec("var(--cs-classes-ground)")}>
                         <div style={{ maxWidth: 820 }}>
                             <h2 style={{ fontSize: "1.25rem", margin: "0 0 14px" }}>Before you send</h2>
                             <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                                 {data.notes.map((n) => (
-                                    <li key={n} style={{ padding: "10px 0", borderBottom: "1px solid rgba(93,21,9,.18)", color: "rgba(93,21,9,.86)", fontSize: ".94rem", lineHeight: 1.6 }}>
+                                    <li key={n} style={{ padding: "10px 0", borderBottom: "1px solid var(--cs-oxblood-a18)", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".94rem", lineHeight: 1.6 }}>
                                         {n}
                                     </li>
                                 ))}

@@ -35,8 +35,8 @@ export const MEMBER_ROOMS: MemberRoom[] = [
       desc: "A members' kitchenette for breaks and long sessions.", x: 680, y: 330, w: 300, h: 250 },
 ];
 
-const INK = "#5D1509";
-const ORANGE = "#EE552B";
+const INK = "var(--cs-oxblood)";
+const ORANGE = "var(--cs-orange)";
 const FILL: Partial<Record<Access, string>> = { Members: "#E9A98F", "Members & students": "#F2C9B0" };
 
 export default function MembersMap({ active, onSelect }: { active: string | null; onSelect: (id: string) => void }) {
@@ -45,7 +45,7 @@ export default function MembersMap({ active, onSelect }: { active: string | null
 
     return (
         <svg viewBox="0 0 1000 640" role="group" aria-label="Members' studio map, schematic. Select a room for details."
-            style={{ width: "100%", height: "auto", display: "block", background: "#FAF1E0", fontFamily: "inherit" }}>
+            style={{ width: "100%", height: "auto", display: "block", background: "var(--cs-cream)", fontFamily: "inherit" }}>
             <title>Members&rsquo; studio map</title>
 
             {/* hall */}
@@ -76,7 +76,7 @@ export default function MembersMap({ active, onSelect }: { active: string | null
                 <path d="M150 600 l15 -18 l15 18 z" />
                 <text x="190" y="598" fontSize="15" fontWeight="700">Members&rsquo; entrance · 24/7</text>
             </g>
-            <text x="980" y="630" fontSize="12" fill="rgba(93,21,9,.62)" textAnchor="end">Schematic — layout approximate, not to scale.</text>
+            <text x="980" y="630" fontSize="12" fill="color-mix(in srgb, var(--cs-oxblood) 62%, transparent)" textAnchor="end">Schematic — layout approximate, not to scale.</text>
         </svg>
     );
 }

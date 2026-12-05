@@ -2,17 +2,17 @@ name: ci
 
 on:
   push:
-    branches: [source]
+    branches: [main]
   pull_request:
-    branches: [source]
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -27,4 +27,12 @@ jobs:
         run: npm run build
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # Brand colours must reach the page as --cs-* from @clayspace/tokens.
+      # A hex typed into a component is invisible to a palette change.
+      - name: Token compliance
+        run: npm run check:tokens

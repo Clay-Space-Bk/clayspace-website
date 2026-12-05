@@ -82,9 +82,9 @@ const STAFF = [
     "1204,608 1204,101 1307,101 1307,283 1417,616 1204,608",
 ];
 
-const INK = "#5D1509";
-const MUTED = "rgba(93,21,9,.62)";
-const ORANGE = "#EE552B";
+const INK = "var(--cs-oxblood)";
+const MUTED = "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)";
+const ORANGE = "var(--cs-orange)";
 const ROOM = "#F7DFCE";
 const FEATURE = "#F2C9B0";
 const STAFF_FILL = "#E4D9CF";
@@ -108,8 +108,8 @@ export default function StudioMap({ active, onSelect }: { active: string | null;
             <text x="1136" y="66" fontSize="13" fill={INK}>Staff only</text>
 
             {/* hallways */}
-            <polygon points="947,608 947,221 972,221 972,608" fill="#FFFCF6" />
-            <polygon points="320,268 320,226 402,226 402,268" fill="#FFFCF6" stroke={INK} strokeWidth="1.5" />
+            <polygon points="947,608 947,221 972,221 972,608" fill="var(--cs-form-fill)" />
+            <polygon points="320,268 320,226 402,226 402,268" fill="var(--cs-form-fill)" stroke={INK} strokeWidth="1.5" />
             {STAFF.map((p) => <polygon key={p} points={p} fill={STAFF_FILL} stroke={INK} strokeWidth="1.5" />)}
 
             {ROOMS.map((r) => {

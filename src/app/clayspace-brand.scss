@@ -1,3 +1,7 @@
+/* Shared with Studio ONE — see the brand-tokens note further down.
+   Sass requires @use before any other rule, so it has to sit up here. */
+@use '@clayspace/tokens/dist/tokens.scss';
+
 /* ==========================================================================
    Clay Space brand layer — "Brand Exploration R3", direction locked.
 
@@ -47,30 +51,19 @@
 }
 
 /* ---- brand tokens ------------------------------------------------------
-   Defined on :root, not .cs-brand: the rail, cart drawer and other global
-   chrome render on pages that never enter the .cs-brand subtree, and an
-   unresolved var() computes to unset rather than falling back.
-   The --tp-* re-pointing below stays scoped — it restyles the inherited styles. */
-:root {
-  /* ---- palette ---------------------------------------------------------- */
-  --cs-orange: #EE552B;        /* primary — the logo blob */
-  --cs-orange-light: #FE8441;
-  --cs-cream: #FAF1E0;         /* primary background */
-  --cs-butter: #FFE890;        /* Clay Play yellow */
-  --cs-pink: #F9B5C0;
-  --cs-lavender: #CFB5FF;
-  --cs-blue: #ADC8CF;
-  --cs-olive: #C0BA62;
-  --cs-ochre: #805D1B;
-  --cs-green: #404E41;
-  --cs-brown: #614338;
-  --cs-oxblood: #5D1509;       /* ink + dark grounds */
-  --cs-wine: #85233C;
-  --cs-aubergine: #3E2B59;
-  --cs-navy: #263866;
+   The palette is NOT defined here any more. `@clayspace/tokens` is the single
+   source of truth, shared with Studio ONE, and it emits every --cs-* on :root
+   — not on .cs-brand, because the rail, cart drawer and other global chrome
+   render on pages that never enter the .cs-brand subtree, and an unresolved
+   var() computes to unset rather than falling back.
 
-  --cs-ff: 'ApfelGrotezk', 'Helvetica Neue', Arial, sans-serif;
-}
+   To change a colour, edit tokens.json in that package and rebuild. Adding a
+   --cs-* here instead is how the site and the admin drifted apart before.
+   The --tp-* re-pointing below stays scoped — it restyles the base layer.
+
+   The `@use` itself lives at the top of this file: Sass requires @use rules
+   before any other rule, and the @font-face blocks below would otherwise
+   come first. */
 
 /* ---- one family, every page ------------------------------------------------
    The inherited theme picks a family per component through --tp-ff-* (Inter,
@@ -176,7 +169,7 @@ body {
 /* Dark grounds are oxblood, not near-black — see the deck's Gift Card and
    "Wheel Throwing" applications. */
 .cs-brand .st-service-area {
-  background-color: #E9E0D6 !important;
+  background-color: var(--cs-classes-ground) !important;
 }
 .cs-brand .st-service-area .tp-section-title-playfair {
   color: var(--cs-brown);
@@ -223,7 +216,7 @@ body {
   font-size: clamp(.86rem, 1.1vw, 1rem);
   line-height: 1.6;
   margin: 0 0 14px;
-  color: rgba(250, 241, 224, .9);
+  color: var(--cs-cream-a90);
 }
 
 /* the facts someone needs before they'd commit */
@@ -237,7 +230,7 @@ body {
   padding-left: 18px;
   font-size: clamp(.8rem, 1vw, .94rem);
   line-height: 1.55;
-  color: rgba(250, 241, 224, .72);
+  color: var(--cs-cream-a72);
 }
 .cs-brand .clay-class-card-points li::before {
   content: "";
@@ -265,14 +258,14 @@ body {
   border-radius: 0;
   white-space: nowrap;
   background: var(--cs-cream);
-  color: var(--card-color, #5D1509);
+  color: var(--card-color, var(--cs-oxblood));
   border: 1px solid var(--cs-cream);
   transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
 .cs-brand .clay-class-cta:hover {
   background: var(--cs-butter);
   border-color: var(--cs-butter);
-  color: var(--card-color, #5D1509);
+  color: var(--card-color, var(--cs-oxblood));
 }
 
 /* Below the pin breakpoint the cards simply stack; give the type room. */
@@ -387,7 +380,7 @@ body {
   height: clamp(150px, 16vw, 210px);
   /* a thrown-and-squashed blob rather than a circle, echoing the logo mark */
   border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%;
-  background-color: #6B5D54; /* matches the nav rail */
+  background-color: var(--cs-taupe); /* matches the nav rail */
   color: var(--cs-cream);
 }
 .cs-brand .clay-hero-cta a .st-hero-btn-text {
@@ -431,7 +424,7 @@ body {
   align-items: center;
   gap: 2px;
   padding: 4px;
-  background: rgba(250, 241, 224, .94);
+  background: color-mix(in srgb, var(--cs-cream) 94%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 4px 18px rgba(26, 20, 17, .14);
@@ -465,7 +458,7 @@ body {
 .clay-top-nav-link:hover,
 .clay-top-nav-link:focus-visible,
 .clay-top-nav-link.is-open {
-  background: rgba(93, 21, 9, .08);
+  background: color-mix(in srgb, var(--cs-oxblood) 8%, transparent);
 }
 .clay-top-nav-link.is-open .clay-top-nav-caret {
   transform: rotate(180deg);
@@ -474,7 +467,7 @@ body {
   width: 1px;
   height: 22px;
   margin: 0 6px;
-  background: rgba(93, 21, 9, .18);
+  background: var(--cs-oxblood-a18);
 }
 .clay-top-nav-icon {
   position: relative;
@@ -490,7 +483,7 @@ body {
 }
 .clay-top-nav-icon:hover,
 .clay-top-nav-icon:focus-visible {
-  background: rgba(93, 21, 9, .08);
+  background: color-mix(in srgb, var(--cs-oxblood) 8%, transparent);
 }
 .clay-top-nav-count {
   position: absolute;
@@ -595,7 +588,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 8px 36px;
-  border-left: 1px solid rgba(93, 21, 9, .14);
+  border-left: 1px solid color-mix(in srgb, var(--cs-oxblood) 14%, transparent);
   padding-left: clamp(28px, 4vw, 56px);
 }
 .clay-mega-group h3 {

@@ -13,7 +13,7 @@ import MembersMap, { MEMBER_ROOMS } from "./MembersMap";
    selectable, with the selected room described alongside and every room
    listed underneath (so it works without the map, too). */
 
-const INK = "#5D1509";
+const INK = "var(--cs-oxblood)";
 const pad = "clamp(24px, 6vw, 80px)";
 
 type RoomInfo = { id: string; name: string; sub?: string; access: Access; desc: string };
@@ -28,24 +28,24 @@ function MapBlock({ id, kicker, title, intro, rooms, first, tint, renderMap }: {
     const top = useRef<HTMLElement>(null);
 
     return (
-        <section id={id} ref={top} style={{ padding: `56px ${pad} 64px`, background: tint ? "#E9E0D6" : "transparent", scrollMarginTop: 90 }}>
-            <div style={{ fontSize: ".78rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#EE552B" }}>{kicker}</div>
+        <section id={id} ref={top} style={{ padding: `56px ${pad} 64px`, background: tint ? "var(--cs-classes-ground)" : "transparent", scrollMarginTop: 90 }}>
+            <div style={{ fontSize: ".78rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>{kicker}</div>
             <h2 style={{ fontSize: "clamp(1.8rem,3.4vw,2.6rem)", letterSpacing: "-.02em", margin: "6px 0 8px" }}>{title}</h2>
-            <p style={{ fontSize: "1.02rem", lineHeight: 1.6, margin: "0 0 26px", maxWidth: 720, color: "rgba(93,21,9,.86)" }}>{intro}</p>
+            <p style={{ fontSize: "1.02rem", lineHeight: 1.6, margin: "0 0 26px", maxWidth: 720, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)" }}>{intro}</p>
 
             <div className="cs-map-grid">
-                <div style={{ background: "#FFFCF6", border: "1px solid rgba(93,21,9,.18)", borderRadius: 18, padding: "clamp(8px,1.5vw,20px)", overflow: "hidden" }}>
+                <div style={{ background: "var(--cs-form-fill)", border: "1px solid var(--cs-oxblood-a18)", borderRadius: 18, padding: "clamp(8px,1.5vw,20px)", overflow: "hidden" }}>
                     {renderMap(active, setActive)}
                 </div>
 
                 <aside aria-live="polite" className="cs-map-detail">
-                    <div style={{ fontSize: ".78rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "#EE552B" }}>
+                    <div style={{ fontSize: ".78rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>
                         {accessLabel(room.access)}
                     </div>
                     <h3 style={{ fontSize: "clamp(1.5rem,2.4vw,2rem)", letterSpacing: "-.02em", margin: "8px 0 4px" }}>{room.name}</h3>
-                    {room.sub && <div style={{ fontSize: ".92rem", color: "rgba(93,21,9,.62)", marginBottom: 12 }}>{room.sub}</div>}
-                    <p style={{ fontSize: "1.02rem", lineHeight: 1.6, margin: "0 0 18px", color: "rgba(93,21,9,.86)" }}>{room.desc}</p>
-                    <p style={{ fontSize: ".86rem", color: "rgba(93,21,9,.62)", margin: 0 }}>Select any room on the map, or pick from the list below.</p>
+                    {room.sub && <div style={{ fontSize: ".92rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginBottom: 12 }}>{room.sub}</div>}
+                    <p style={{ fontSize: "1.02rem", lineHeight: 1.6, margin: "0 0 18px", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)" }}>{room.desc}</p>
+                    <p style={{ fontSize: ".86rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: 0 }}>Select any room on the map, or pick from the list below.</p>
                 </aside>
             </div>
 
@@ -56,7 +56,7 @@ function MapBlock({ id, kicker, title, intro, rooms, first, tint, renderMap }: {
                         <button key={r.id} type="button" aria-pressed={on}
                             onClick={() => { setActive(r.id); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
                             className="cs-map-room"
-                            style={{ textAlign: "left", padding: "16px 18px", background: on ? "#EE552B" : "#F7DFCE", color: on ? "#fff" : INK, border: 0, borderRadius: 0, font: "inherit", cursor: "pointer" }}>
+                            style={{ textAlign: "left", padding: "16px 18px", background: on ? "var(--cs-orange)" : "#F7DFCE", color: on ? "#fff" : INK, border: 0, borderRadius: 0, font: "inherit", cursor: "pointer" }}>
                             <div style={{ fontWeight: 700, fontSize: "1.02rem" }}>{r.name}</div>
                             <div style={{ fontSize: ".8rem", opacity: .75, marginTop: 4 }}>{accessLabel(r.access)}</div>
                         </button>
@@ -74,7 +74,7 @@ const StudioMapMain = () => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FAF1E0", color: INK }}>
+            <main style={{ background: "var(--cs-cream)", color: INK }}>
                 {/* hero */}
                 <section style={{ minHeight: "44vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: "linear-gradient(rgba(26,20,17,.30), rgba(26,20,17,.58)), url(/assets/img/clayspace/studio/studio-wheel-room-overhead.jpg)",
@@ -114,8 +114,8 @@ const StudioMapMain = () => {
                 ".cs-map-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}" +
                 ".cs-map-detail{position:sticky;top:110px}" +
                 "@media(max-width:1100px){.cs-map-grid{grid-template-columns:1fr;gap:22px}.cs-map-detail{position:static}}" +
-                ".cs-map-room:hover{outline:2px solid #5D1509;outline-offset:-2px}" +
-                ".cs-map-grid polygon[role=button]:focus-visible,.cs-map-grid g[role=button]:focus-visible rect{stroke:#EE552B;stroke-width:4}",
+                ".cs-map-room:hover{outline:2px solid var(--cs-oxblood);outline-offset:-2px}" +
+                ".cs-map-grid polygon[role=button]:focus-visible,.cs-map-grid g[role=button]:focus-visible rect{stroke:var(--cs-orange);stroke-width:4}",
             }} />
             <ShopModernFooter />
         </>

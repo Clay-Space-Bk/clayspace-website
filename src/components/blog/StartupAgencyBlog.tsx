@@ -16,7 +16,7 @@ const StartupAgencyBlog = () => {
                                 {`// FROM THE STUDIO`}
                             </span>
                             <h3 className="tp-section-title-playfair mb-20 tp_fade_anim" data-delay=".5">
-                                WHAT'S HAPPENING <br />
+                                WHAT&rsquo;S HAPPENING <br />
                                 AT <span>275 CALYER</span>
                             </h3>
                         </div>

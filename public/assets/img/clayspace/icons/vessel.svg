@@ -1,8 +1,0 @@
-<svg width="206" height="206" viewBox="0 0 206 206" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Flat cut-out jug and mug, per the guide's icon language. -->
-  <circle cx="78" cy="62" r="25" fill="#EE552B"/>
-  <circle cx="78" cy="112" r="45" fill="#EE552B"/>
-  <path d="M120 78c13 3 20 13 20 27s-7 24-20 27" stroke="#EE552B" stroke-width="13" fill="none" stroke-linecap="round"/>
-  <path d="M138 136h40v28c0 11-9 20-20 20s-20-9-20-20v-28Z" fill="#5D1509"/>
-  <path d="M182 145c8 0 13 5 13 12s-5 12-13 12" stroke="#5D1509" stroke-width="9" fill="none" stroke-linecap="round"/>
-</svg>

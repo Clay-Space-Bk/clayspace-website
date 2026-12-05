@@ -19,10 +19,10 @@ import { submitForm, formFields } from "@/lib/integrations/submitForm";
    request, to be paid at pickup. */
 
 const wrap: React.CSSProperties = { maxWidth: 1120, margin: 0, padding: 0 };
-const sec: React.CSSProperties = { padding: "150px 48px 90px clamp(24px, 14vw, 140px)", background: "#FAF1E0", minHeight: "70vh" };
+const sec: React.CSSProperties = { padding: "150px 48px 90px clamp(24px, 14vw, 140px)", background: "var(--cs-cream)", minHeight: "70vh" };
 const kicker: React.CSSProperties = { color: "var(--cs-orange)", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", fontSize: ".72rem" };
-const label: React.CSSProperties = { display: "block", fontSize: ".78rem", fontWeight: 700, color: "rgba(93,21,9,.86)", letterSpacing: ".04em", textTransform: "uppercase", margin: "0 0 6px" };
-const input: React.CSSProperties = { width: "100%", padding: "12px 14px", borderRadius: 0, border: "1px solid rgba(93,21,9,.18)", background: "#FFFCF6", fontSize: ".95rem", outline: "none" };
+const label: React.CSSProperties = { display: "block", fontSize: ".78rem", fontWeight: 700, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", letterSpacing: ".04em", textTransform: "uppercase", margin: "0 0 6px" };
+const input: React.CSSProperties = { width: "100%", padding: "12px 14px", borderRadius: 0, border: "1px solid var(--cs-oxblood-a18)", background: "var(--cs-form-fill)", fontSize: ".95rem", outline: "none" };
 const cta: React.CSSProperties = { background: "var(--cs-orange)", color: "#fff", fontWeight: 700, padding: "14px 26px", borderRadius: 0, border: "none", cursor: "pointer", width: "100%", fontSize: "1rem" };
 
 const CheckoutPageMain = () => {
@@ -83,7 +83,7 @@ const CheckoutPageMain = () => {
                                 <h1 style={{ fontSize: "clamp(2rem,5vw,3.2rem)", letterSpacing: "-.02em", margin: "0 0 16px" }}>
                                     {placed === "email" ? "Almost there" : "Thank you!"}
                                 </h1>
-                                <p style={{ color: "rgba(93,21,9,.86)", fontSize: "1.05rem", lineHeight: 1.6, margin: "0 0 26px" }}>
+                                <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "1.05rem", lineHeight: 1.6, margin: "0 0 26px" }}>
                                     {placed === "email"
                                         ? "Your mail app has opened with your order filled in — press send and we'll confirm by email. You pay at pickup."
                                         : "We have your order request. We'll email you to confirm, and you pay at pickup at 275 Calyer Street, Greenpoint."}
@@ -93,7 +93,7 @@ const CheckoutPageMain = () => {
                         ) : cartItems.length === 0 ? (
                             <div>
                                 <h1 style={{ fontSize: "clamp(2rem,5vw,3.2rem)", letterSpacing: "-.02em", margin: "0 0 16px" }}>Your cart is empty</h1>
-                                <p style={{ color: "rgba(93,21,9,.86)", margin: "0 0 22px" }}>Add something you love before checking out.</p>
+                                <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: "0 0 22px" }}>Add something you love before checking out.</p>
                                 <Link href="/shop" className="cs-btn" style={{ ...cta, display: "inline-block", width: "auto", textDecoration: "none" }}>Browse the shop</Link>
                             </div>
                         ) : (
@@ -110,19 +110,19 @@ const CheckoutPageMain = () => {
                                             <Field label="Email" name="Email" type="email" />
                                             <Field label="Phone" name="Phone" type="tel" />
                                         </div>
-                                        <p style={{ fontSize: ".82rem", color: "rgba(93,21,9,.62)", margin: "12px 0 0", maxWidth: 480 }}>Pickup at the studio — 275 Calyer Street, Greenpoint. We&rsquo;ll text you when it&rsquo;s ready.</p>
+                                        <p style={{ fontSize: ".82rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: "12px 0 0", maxWidth: 480 }}>Pickup at the studio — 275 Calyer Street, Greenpoint. We&rsquo;ll text you when it&rsquo;s ready.</p>
 
                                         <h4 style={{ fontSize: "1.1rem", margin: "28px 0 10px" }}>Payment</h4>
-                                        <p style={{ fontSize: ".9rem", color: "rgba(93,21,9,.86)", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
+                                        <p style={{ fontSize: ".9rem", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: 0, maxWidth: 480, lineHeight: 1.6 }}>
                                             {shopifyUrl
                                                 ? "You'll pay on our secure checkout page in the next step."
                                                 : "Online payment isn't open yet. Send your order and we'll confirm by email — you pay at pickup."}
                                         </p>
-                                        {error && <p role="alert" style={{ color: "#EE552B", fontWeight: 700, margin: "14px 0 0" }}>{error} Please try again, or email info@clayspacebk.com.</p>}
+                                        {error && <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: 700, margin: "14px 0 0" }}>{error} Please try again, or email info@clayspacebk.com.</p>}
                                     </div>
 
                                     {/* summary */}
-                                    <aside style={{ background: "#E9E0D6", borderRadius: 18, padding: "26px 24px", position: "sticky", top: 100 }}>
+                                    <aside style={{ background: "var(--cs-classes-ground)", borderRadius: 18, padding: "26px 24px", position: "sticky", top: 100 }}>
                                         <h4 style={{ fontSize: "1.15rem", margin: "0 0 16px" }}>Your order</h4>
                                         {cartItems.map((item) => (
                                             <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 0" }}>
@@ -130,23 +130,23 @@ const CheckoutPageMain = () => {
                                                     <Image src={item.image} alt={item.title} fill sizes="46px" style={{ objectFit: "cover" }} />
                                                 </div>
                                                 <div style={{ flex: 1, fontSize: ".85rem" }}>
-                                                    <div style={{ fontWeight: 700, color: "#5D1509" }}>{item.title}</div>
-                                                    <div style={{ color: "rgba(93,21,9,.62)" }}>Qty {item.quantity}</div>
+                                                    <div style={{ fontWeight: 700, color: "var(--cs-oxblood)" }}>{item.title}</div>
+                                                    <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)" }}>Qty {item.quantity}</div>
                                                 </div>
                                                 <div style={{ fontWeight: 700, fontSize: ".9rem" }}>${(item.price * item.quantity).toFixed(2)}</div>
                                             </div>
                                         ))}
                                         {/* Tip */}
-                                        <div style={{ borderTop: "1px solid rgba(93,21,9,.18)", margin: "14px 0 0", paddingTop: 14 }}>
-                                            <div style={{ fontSize: ".78rem", fontWeight: 700, color: "rgba(93,21,9,.86)", letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 8 }}>Add a tip</div>
+                                        <div style={{ borderTop: "1px solid var(--cs-oxblood-a18)", margin: "14px 0 0", paddingTop: 14 }}>
+                                            <div style={{ fontSize: ".78rem", fontWeight: 700, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", letterSpacing: ".04em", textTransform: "uppercase", marginBottom: 8 }}>Add a tip</div>
                                             <div style={{ display: "flex", gap: 8 }}>
                                                 {tipOptions.map((pct) => {
                                                     const active = tipPct === pct;
                                                     return (
                                                         <button key={pct} type="button" onClick={() => setTipPct(pct)}
                                                             style={{ flex: 1, padding: "9px 0", borderRadius: 0, cursor: "pointer", fontWeight: 700, fontSize: ".85rem",
-                                                                border: active ? "1px solid var(--cs-orange)" : "1px solid rgba(93,21,9,.18)",
-                                                                background: active ? "var(--cs-orange)" : "#fff", color: active ? "#fff" : "#5D1509" }}>
+                                                                border: active ? "1px solid var(--cs-orange)" : "1px solid var(--cs-oxblood-a18)",
+                                                                background: active ? "var(--cs-orange)" : "#fff", color: active ? "#fff" : "var(--cs-oxblood)" }}>
                                                             {pct === 0 ? "None" : `${pct}%`}
                                                         </button>
                                                     );
@@ -154,7 +154,7 @@ const CheckoutPageMain = () => {
                                             </div>
                                         </div>
 
-                                        <div style={{ borderTop: "1px solid rgba(93,21,9,.18)", margin: "14px 0 0", paddingTop: 14 }}>
+                                        <div style={{ borderTop: "1px solid var(--cs-oxblood-a18)", margin: "14px 0 0", paddingTop: 14 }}>
                                             <Row label="Subtotal" value={`$${cartTotal.toFixed(2)}`} />
                                             <Row label="Est. sales tax (NY · 8.875%)" value={`$${tax.toFixed(2)}`} />
                                             {tipPct > 0 && <Row label={`Tip (${tipPct}%)`} value={`$${tip.toFixed(2)}`} />}
@@ -188,7 +188,7 @@ const Field = ({ label: l, name, type = "text", placeholder }: { label: string; 
 );
 
 const Row = ({ label: l, value }: { label: string; value: string }) => (
-    <div style={{ display: "flex", justifyContent: "space-between", color: "rgba(93,21,9,.86)", padding: "5px 0" }}>
+    <div style={{ display: "flex", justifyContent: "space-between", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", padding: "5px 0" }}>
         <span>{l}</span><span style={{ fontWeight: 700 }}>{value}</span>
     </div>
 );

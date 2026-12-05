@@ -22,7 +22,7 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", loginHref = 
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FAF1E0" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 {/* hero */}
                 <section
                     style={{
@@ -44,14 +44,14 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", loginHref = 
                 {/* intro + login */}
                 <section style={{ padding: "80px 48px 40px clamp(24px, 14vw, 140px)" }}>
                     <div style={{ maxWidth: 820, margin: 0 }}>
-                        <p style={{ fontSize: "1.25rem", lineHeight: 1.6, color: "#5D1509", margin: 0 }}>{intro}</p>
+                        <p style={{ fontSize: "1.25rem", lineHeight: 1.6, color: "var(--cs-oxblood)", margin: 0 }}>{intro}</p>
 
                         {bullets && bullets.length > 0 && (
                             <ul style={{ listStyle: "none", padding: 0, margin: "36px 0 0" }}>
                                 {bullets.map((b, i) => (
-                                    <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderBottom: "1px solid rgba(93,21,9,.18)" }}>
+                                    <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
                                         <span style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: "1rem", lineHeight: 1.5, flex: "none" }}>&mdash;</span>
-                                        <span style={{ color: "rgba(93,21,9,.86)", fontSize: "1.02rem", lineHeight: 1.55 }}>{b}</span>
+                                        <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "1.02rem", lineHeight: 1.55 }}>{b}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -67,8 +67,8 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", loginHref = 
                                     {loginLabel}
                                 </Link>
                             )}
-                            <p style={{ color: "rgba(93,21,9,.62)", fontSize: ".9rem", marginTop: 18 }}>
-                                Need help getting in? <Link href="/contact" style={{ color: "#EE552B", fontWeight: 700, textDecoration: "none" }}>Contact the studio</Link>.
+                            <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".9rem", marginTop: 18 }}>
+                                Need help getting in? <Link href="/contact" style={{ color: "var(--cs-orange)", fontWeight: 700, textDecoration: "none" }}>Contact the studio</Link>.
                             </p>
                         </div>
                     </div>

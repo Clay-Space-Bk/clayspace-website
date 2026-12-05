@@ -139,7 +139,7 @@
                     color: rgba($color: #000000, $alpha: 0.4);
                 }
                 &:focus{
-                    border-color: #EE552B;
+                    border-color: var(--cs-orange);
                     background-color: transparent;
                 }
             }
@@ -149,7 +149,7 @@
                 font-weight: 500;
                 padding: 17px 30px;
                 color: var(--tp-common-white);
-                background-color: #EE552B;
+                background-color: var(--cs-orange);
 
                 &:hover{
                     color: var(--tp-common-white);
@@ -169,7 +169,7 @@
             border: 1px solid rgba(1, 15, 28, 0.1);
 
             &:hover{
-                background-color: #EE552B;
+                background-color: var(--cs-orange);
                 color: var(--tp-common-white);
                 border-color: var(--tp-common-black);
             }
@@ -281,7 +281,7 @@
             text-align: center;
             display: inline-block;
             color: var(--tp-common-white);
-            background-color: #EE552B;
+            background-color: var(--cs-orange);
             &:hover{
                 background-color: var(--tp-common-black);
                 color: var(--tp-common-white);
@@ -401,7 +401,7 @@
             background-position: 100% 100%, 0 100%;
             background-image: linear-gradient(currentcolor, currentcolor), linear-gradient(currentcolor, currentcolor);
             &:hover{
-                color: #EE552B;
+                color: var(--cs-orange);
                 background-size: 0% 1px, 100% 1px;
             }
         }
@@ -458,7 +458,7 @@
         color: var(--tp-common-black);
         font-size: 14px;
         &:hover{
-            color: #EE552B;
+            color: var(--cs-orange);
         }
     }
     &__checkout{

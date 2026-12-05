@@ -4,8 +4,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const StartupBlogItem = () => {
-    //display blog data
-    const displayBlog: blogDT[] = blogData.slice(19, 22);
+    // Select by id, not position — see the note in blogData.
+    const HOME_BLOG_IDS = [20, 21, 22];
+    const displayBlog: blogDT[] = HOME_BLOG_IDS
+        .map((id) => blogData.find((b) => b.id === id))
+        .filter(Boolean) as blogDT[];
 
     return (
         <>

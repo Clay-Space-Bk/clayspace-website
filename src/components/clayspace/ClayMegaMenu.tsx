@@ -43,7 +43,8 @@ const ClayMegaMenu: React.FC<Props> = ({ onAuth }) => {
     };
     const closeNow = () => { cancelClose(); setOpen(null); };
 
-    // a navigation always closes the panel
+    // a navigation always closes the panel (syncing to the router, an external system)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { closeNow(); }, [pathname]);
 
     useEffect(() => {

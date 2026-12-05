@@ -956,7 +956,7 @@
                     & button{
                         color: var(--tp-common-white);
                         & span{
-                            color: #EE552B;
+                            color: var(--cs-orange);
                             background-color: var(--tp-common-white);
                         }
                     }
@@ -1005,7 +1005,7 @@
                         & > ul {
                             & > li {
                                 & > a {
-                                    color:#EE552B;
+                                    color:var(--cs-orange);
                                     border-color: rgba(249, 92, 32, 0.2);
                                 }
                             }
@@ -1016,17 +1016,17 @@
                     border-color: rgba(249, 92, 32, 0.2);
                 }
                 & .tp-header-shop-search button {
-                    color:#EE552B;
+                    color:var(--cs-orange);
                 }
                 & .tp-header-shop-cart button {
-                    color:#EE552B;
+                    color:var(--cs-orange);
                     & span{
-                        background-color: #EE552B;
+                        background-color: var(--cs-orange);
                         color: var(--tp-common-white);
                     }
                 }
                 & .tp-header-shop-lang span {
-                    color:#EE552B;
+                    color:var(--cs-orange);
                 }
                 & .tp-header-shop-logo{
                     & .logo-1 {
@@ -1037,7 +1037,7 @@
                     }
                 }
                 & .tp-header-10-offcanvas .tp-header-bar button i {
-                    background-color: #EE552B;
+                    background-color: var(--cs-orange);
                 }
             }
         }
@@ -1060,7 +1060,7 @@
                         font-weight: 500;
                         font-size: 14px;
                         line-height: 1;
-                        color: #EE552B;
+                        color: var(--cs-orange);
                         letter-spacing: -0.01em;
                         display: inline-block;
                         text-transform: uppercase;
@@ -1092,7 +1092,7 @@
             font-weight: 500;
             font-size: 14px;
             line-height: 1;
-            color: #EE552B;
+            color: var(--cs-orange);
             letter-spacing: -0.01em;
             text-transform: uppercase;
         }
@@ -1112,7 +1112,7 @@
                 letter-spacing: -0.01em;
                 text-transform: uppercase;
                 color: var(--tp-common-white);
-                background-color: #EE552B;
+                background-color: var(--cs-orange);
                 border: 1px solid rgba(249, 92, 32, 0.2);
             }
         }
@@ -1133,7 +1133,7 @@
     opacity: 0;
     padding: 15px 20px;
     visibility: hidden;
-    background: #EE552B;
+    background: var(--cs-orange);
     @include tp-transition();
     box-shadow: 0 30px 70px 6px rgba(11, 6, 70, 0.08);
     & li{

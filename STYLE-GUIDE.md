@@ -1,9 +1,16 @@
 # Clay Space — Style Guide
 
-Derived from **Brand Exploration R3** (direction locked). Everything here is
-implemented in `src/app/clayspace-brand.scss`.
+Derived from **Brand Exploration R3** (direction locked). The palette is
+implemented in [`@clayspace/tokens`](https://github.com/Clay-Space-Bk/clayspace-tokens),
+shared with the admin app; `src/app/clayspace-brand.scss` consumes it and adds
+this site's `@font-face` and `.cs-brand` scope.
 
-A live version renders at **`/style-guide`**.
+A live version renders at **`/style-guide`** — run `npm run dev` and open
+<http://localhost:3007/style-guide>. Prefer it to this file when checking a
+colour; it renders the real tokens.
+
+For how the style layers stack, see
+[docs/ARCHITECTURE.md §4](docs/ARCHITECTURE.md#4--styling-in-three-layers).
 
 ---
 
@@ -219,6 +226,5 @@ From the manuscript, not invented:
 | Membership | $210–$650/mo, 3-month minimum |
 | Email | info@ (general) · education@ (classes) · support@ (firing) |
 | Instagram | [@clayspace_bk](https://www.instagram.com/clayspace_bk/) |
-
-**Unresolved:** bench time is 3 hrs/week on the live Amenities page and 4
-hrs/week on Classes. Cards say "weekly bench time" until it's settled.
+| Bench time | **3 hrs/week**, owner-confirmed. Stated once, on `/classes/` |
+| Phone | Placeholder `XXX-XXX-XXXX` until a studio line exists — and deliberately **absent** from the structured data |

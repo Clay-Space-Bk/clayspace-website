@@ -50,7 +50,7 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FAF1E0" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 {/* hero */}
                 <section style={{ minHeight: "56vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: `linear-gradient(rgba(26,20,17,.32), rgba(26,20,17,.56)), url(${data.heroImg})`,
@@ -64,18 +64,18 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                 {data.lede && (
                     <section style={{ padding: "70px 48px 10px clamp(24px, 14vw, 140px)" }}>
                         <div style={{ maxWidth: 820, margin: 0 }}>
-                            <p style={{ fontSize: "1.25rem", lineHeight: 1.6, color: "#5D1509", margin: 0 }}>{data.lede}</p>
+                            <p style={{ fontSize: "1.25rem", lineHeight: 1.6, color: "var(--cs-oxblood)", margin: 0 }}>{data.lede}</p>
                         </div>
                     </section>
                 )}
 
                 {/* sections */}
                 {data.sections.map((s, i) => (
-                    <section key={i} id={s.id} style={{ padding: "44px 48px 44px clamp(24px, 14vw, 140px)", background: s.tint ? "#E9E0D6" : "transparent", scrollMarginTop: 100 }}>
+                    <section key={i} id={s.id} style={{ padding: "44px 48px 44px clamp(24px, 14vw, 140px)", background: s.tint ? "var(--cs-classes-ground)" : "transparent", scrollMarginTop: 100 }}>
                         <div style={wrap}>
                             {s.heading && <h2 style={{ fontSize: "clamp(1.6rem,3.2vw,2.2rem)", letterSpacing: "-.02em", margin: "0 0 4px" }}>{s.heading}</h2>}
-                            {s.sub && <p style={{ color: "rgba(93,21,9,.62)", fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase", fontSize: ".82rem", margin: "0 0 22px" }}>{s.sub}</p>}
-                            {s.body && <p style={{ color: "rgba(93,21,9,.86)", fontSize: "1.02rem", lineHeight: 1.65, maxWidth: 820, margin: "0 0 18px" }}>{s.body}</p>}
+                            {s.sub && <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontWeight: 700, letterSpacing: ".04em", textTransform: "uppercase", fontSize: ".82rem", margin: "0 0 22px" }}>{s.sub}</p>}
+                            {s.body && <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "1.02rem", lineHeight: 1.65, maxWidth: 820, margin: "0 0 18px" }}>{s.body}</p>}
                             {s.items && (
                                 // Plain info cards (no photo, no action) can run four across;
                                 // photo cards keep the wider minimum so the images stay large.
@@ -97,8 +97,8 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 14 }}>
                                                         <div>
                                                             <div style={{ fontWeight: 700, fontSize: "1.12rem", letterSpacing: "-.01em", lineHeight: 1.2 }}>{it.title}</div>
-                                                            {it.meta && <div style={{ color: "rgba(93,21,9,.62)", fontSize: ".82rem", marginTop: 3 }}>{it.meta}</div>}
-                                                            {it.price && <div style={{ color: "#EE552B", fontWeight: 700, fontSize: ".98rem", marginTop: 6 }}>{it.price}</div>}
+                                                            {it.meta && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".82rem", marginTop: 3 }}>{it.meta}</div>}
+                                                            {it.price && <div style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: ".98rem", marginTop: 6 }}>{it.price}</div>}
                                                         </div>
                                                         <Link href={it.href} className="cs-btn cs-square"
                                                             {...(isExternal(it.href) ? { target: "_blank", rel: "noopener" } : {})}
@@ -133,9 +133,9 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                         return (
                                             <div key={j} style={{ padding: "18px 20px", background: "#F7DFCE", borderRadius: 18, display: "flex", flexDirection: "column" }}>
                                                 <div style={{ fontWeight: 700, fontSize: "1.02rem", letterSpacing: "-.01em" }}>{it.title}</div>
-                                                {it.meta && <div style={{ color: "rgba(93,21,9,.62)", fontSize: ".82rem", margin: "3px 0" }}>{it.meta}</div>}
-                                                {it.desc && <div style={{ color: "rgba(93,21,9,.62)", fontSize: ".86rem", margin: "6px 0 0", lineHeight: 1.5 }}>{it.desc}</div>}
-                                                {(it.price || it.priceNum) && <div style={{ color: "#EE552B", fontWeight: 700, fontSize: ".95rem", marginTop: 10 }}>{it.price || `$${it.priceNum}`}</div>}
+                                                {it.meta && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".82rem", margin: "3px 0" }}>{it.meta}</div>}
+                                                {it.desc && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".86rem", margin: "6px 0 0", lineHeight: 1.5 }}>{it.desc}</div>}
+                                                {(it.price || it.priceNum) && <div style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: ".95rem", marginTop: 10 }}>{it.price || `$${it.priceNum}`}</div>}
                                             </div>
                                         );
                                     })}

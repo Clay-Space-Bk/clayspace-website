@@ -20,6 +20,17 @@ export interface PortfolioDT {
   link: string;
 };
 
+/**
+ * The six studio images in the home page's staggered grid.
+ *
+ * Trimmed from 60 entries to 6. The other 54 were demo content — an agency
+ * portfolio ("Electro Hub", "SliceMaster", "GreenGrip Cutter") — which shipped
+ * in the bundle, and held ~50 demo images in `public/`, without ever rendering.
+ *
+ * Consumed only by StartupAgencyPortfolio, which selects by **id** in three
+ * rows: [5,6], [7,8], [9,10]. `colClass` and `itemClass` position each tile,
+ * so the ids and the classes have to stay paired.
+ */
 const portfolioData: PortfolioDT[] = [
   {
     id: 5,

@@ -10,7 +10,7 @@
             font-weight: 700;
             font-size: 350px;
             line-height: 0.8;
-            color: #EE552B;
+            color: var(--cs-orange);
             margin-bottom: 0;
             text-align: center;
             letter-spacing: -0.03em;
@@ -63,7 +63,7 @@
                 font-weight: 400;
                 font-size: 16px;
                 line-height: 1;
-                color: #EE552B;
+                color: var(--cs-orange);
                 margin-bottom: 12px;
                 display: inline-block;
                 font-family: var(--tp-ff-onest);
@@ -72,7 +72,7 @@
                 font-weight: 500;
                 font-size: 70px;
                 line-height: 1;
-                color: #EE552B;
+                color: var(--cs-orange);
                 margin-bottom: 40px;
                 letter-spacing: -0.04em;
                 font-family: var(--tp-ff-onest);
@@ -103,7 +103,7 @@
                     }
                     &.slick-current{
                         & img{
-                            border-color: #EE552B;
+                            border-color: var(--cs-orange);
                         }
                     }
                 }
@@ -220,7 +220,7 @@
                     & a{
                         font-size: 16px;
                         font-weight: 700;
-                        color: #EE552B;
+                        color: var(--cs-orange);
                         padding: 14px 40px;
                         display: inline-block;
                         background: #F4F0EA;
@@ -269,7 +269,7 @@
             font-weight: 500;
             font-size: 18px;
             line-height: 1;
-            color: #EE552B;
+            color: var(--cs-orange);
             letter-spacing: -0.01em;
             font-family: var(--tp-ff-onest);
             @media #{$x3l,$sm} {
@@ -318,7 +318,7 @@
             font-weight: 700;
             font-size: 46px;
             line-height: 1;
-            color: #EE552B;
+            color: var(--cs-orange);
             letter-spacing: -0.02em;
             font-family: var(--tp-ff-onest);
             &.fs-100{
@@ -347,14 +347,14 @@
             &:hover{
                 background-color: #E8E0D4;
                 & span{
-                    color: #EE552B;
+                    color: var(--cs-orange);
                 }
             }
             & i{
                 margin-bottom: 22px;
                 display: inline-block;
                 min-height: 58px;
-                color: #EE552B;
+                color: var(--cs-orange);
                 transition: .3s;
             }
             & span {
@@ -685,7 +685,7 @@
                 font-weight: 700;
                 font-size: 20px;
                 line-height: 1;
-                color: #EE552B;
+                color: var(--cs-orange);
                 margin-bottom: 15px;
                 letter-spacing: -0.01em;
                 font-family: var(--tp-ff-onest);
@@ -694,7 +694,7 @@
                 font-weight: 400;
                 font-size: 15px;
                 line-height: 1.6;
-                color: #EE552B;
+                color: var(--cs-orange);
                 margin-bottom: 0;
                 font-family: var(--tp-ff-onest);
             }

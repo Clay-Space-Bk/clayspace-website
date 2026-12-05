@@ -21,9 +21,10 @@ interface Props {
     onClose: () => void;
 }
 
-const INK = "#5D1509";
-const LINE = "rgba(93,21,9,.22)";
-const MUTED = "rgba(93,21,9,.62)";
+// CSS custom properties, not hex, so a palette change reaches them.
+const INK = "var(--cs-oxblood)";
+const LINE = "var(--cs-oxblood-a22)";
+const MUTED = "var(--cs-oxblood-a58)";
 
 const ClayAuthPanel: React.FC<Props> = ({ open, onClose }) => {
     useEffect(() => {
@@ -49,7 +50,7 @@ const ClayAuthPanel: React.FC<Props> = ({ open, onClose }) => {
                 aria-label="Sign in"
                 style={{
                     position: "fixed", top: 0, right: open ? 0 : "-100vw", height: "100%",
-                    background: "#FAF1E0", zIndex: 1001, color: INK,
+                    background: "var(--cs-cream)", zIndex: 1001, color: INK,
                     boxShadow: "-16px 0 50px rgba(26,20,17,.28)",
                     transition: "right .42s cubic-bezier(.2,.7,.2,1)",
                     display: "flex", flexDirection: "column",
@@ -89,9 +90,9 @@ const ClayAuthPanel: React.FC<Props> = ({ open, onClose }) => {
                 __html:
                     ".clay-auth-panel{width:min(100vw,460px);box-sizing:border-box}" +
                     ".clay-auth-panel *{border-radius:0 !important}" +
-                    ".clay-auth-close:hover{background:" + INK + " !important;color:#FAF1E0 !important}" +
-                    ".clay-auth-submit:hover{background:#EE552B !important}" +
-                    ".clay-auth-link:hover{color:#EE552B !important}" +
+                    ".clay-auth-close:hover{background:" + INK + " !important;color:var(--cs-cream) !important}" +
+                    ".clay-auth-submit:hover{background:var(--cs-orange) !important}" +
+                    ".clay-auth-link:hover{color:var(--cs-orange) !important}" +
                     "@media(max-width:600px){.clay-auth-panel{width:100% !important}}",
             }} />
         </>

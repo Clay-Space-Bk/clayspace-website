@@ -64,7 +64,7 @@ const CafePageMain = () => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FAF1E0" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 {/* hero */}
                 <section style={{ minHeight: "56vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: "linear-gradient(rgba(26,20,17,.28), rgba(26,20,17,.62)), url(/assets/img/clayspace/products/product-10.jpg)",
@@ -78,7 +78,7 @@ const CafePageMain = () => {
 
                 {/* product grids — shop layout; each card adds the item to the cart */}
                 {menu.map((s) => (
-                    <section key={s.key} id={s.key} style={secPad(s.tint ? "#E9E0D6" : "#FAF1E0")}>
+                    <section key={s.key} id={s.key} style={secPad(s.tint ? "var(--cs-classes-ground)" : "var(--cs-cream)")}>
                         <div style={wrap}>
                             <h2 style={{ fontSize: "clamp(1.6rem,3.2vw,2.3rem)", letterSpacing: "-.02em", margin: "0 0 28px" }}>{s.heading}</h2>
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 24 }}>
@@ -86,15 +86,15 @@ const CafePageMain = () => {
                                     <button key={it.id} type="button" onClick={() => add(it)} aria-label={`Add ${it.title} to cart, $${it.price.toFixed(2)}`}
                                         className={`cs-cafe-card${added === it.id ? " is-added" : ""}`}
                                         style={{ textDecoration: "none", color: "inherit", display: "flex", flexDirection: "column", background: "none", border: 0, padding: 0, font: "inherit", textAlign: "left", cursor: "pointer" }}>
-                                        <div className="cs-cafe-tile" style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 18, background: "#F7DFCE", color: "#5D1509", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: 16 }}>
+                                        <div className="cs-cafe-tile" style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 18, background: "#F7DFCE", color: "var(--cs-oxblood)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: 16 }}>
                                             <CafeIcon name={it.icon} />
                                             <div className="cs-cafe-hover" style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "13px 16px", textAlign: "center", background: "rgba(26,20,17,.82)", color: "#fff", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", fontSize: ".8rem", opacity: 0, transform: "translateY(100%)", transition: "opacity .3s ease, transform .3s ease" }}>{added === it.id ? "Added ✓" : "Add to cart +"}</div>
                                         </div>
                                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
                                             <div style={{ fontWeight: 700, fontSize: "1.1rem", letterSpacing: "-.01em", lineHeight: 1.2 }}>{it.title}</div>
-                                            <div style={{ color: "#EE552B", fontWeight: 700, fontSize: "1.05rem", whiteSpace: "nowrap" }}>${it.price.toFixed(2)}</div>
+                                            <div style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: "1.05rem", whiteSpace: "nowrap" }}>${it.price.toFixed(2)}</div>
                                         </div>
-                                        {it.desc && <div style={{ color: "rgba(93,21,9,.62)", fontSize: ".84rem", margin: "5px 0 0" }}>{it.desc}</div>}
+                                        {it.desc && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".84rem", margin: "5px 0 0" }}>{it.desc}</div>}
                                     </button>
                                 ))}
                             </div>
@@ -103,7 +103,7 @@ const CafePageMain = () => {
                 ))}
             </main>
 
-            <style dangerouslySetInnerHTML={{ __html: ".cs-cafe-card:hover .cs-cafe-hover,.cs-cafe-card:focus-visible .cs-cafe-hover,.cs-cafe-card.is-added .cs-cafe-hover{opacity:1 !important;transform:translateY(0) !important}.cs-cafe-card.is-added .cs-cafe-hover{background:#EE552B !important}.cs-cafe-tile svg{transition:transform .3s ease}.cs-cafe-card:hover .cs-cafe-tile svg{transform:translateY(-8%)}" }} />
+            <style dangerouslySetInnerHTML={{ __html: ".cs-cafe-card:hover .cs-cafe-hover,.cs-cafe-card:focus-visible .cs-cafe-hover,.cs-cafe-card.is-added .cs-cafe-hover{opacity:1 !important;transform:translateY(0) !important}.cs-cafe-card.is-added .cs-cafe-hover{background:var(--cs-orange) !important}.cs-cafe-tile svg{transition:transform .3s ease}.cs-cafe-card:hover .cs-cafe-tile svg{transform:translateY(-8%)}" }} />
             <ShopModernFooter />
         </>
     );

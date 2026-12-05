@@ -133,7 +133,7 @@ const RulesMain = () => (
         <SearchArea />
         <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-        <main style={{ background: "#FAF1E0" }}>
+        <main style={{ background: "var(--cs-cream)" }}>
             <section style={{ minHeight: "46vh", display: "flex", alignItems: "flex-end",
                 backgroundImage: "linear-gradient(rgba(26,20,17,.32), rgba(26,20,17,.55)), url(/assets/img/clayspace/studio/studio-wedging-station.jpg)",
                 backgroundSize: "cover", backgroundPosition: "center" }}>
@@ -144,7 +144,7 @@ const RulesMain = () => (
 
             <section style={{ padding: "60px 48px 10px clamp(24px, 14vw, 140px)" }}>
                 <div style={{ maxWidth: 820 }}>
-                    <p style={{ fontSize: "1.2rem", lineHeight: 1.6, color: "#5D1509", margin: "0 0 28px" }}>
+                    <p style={{ fontSize: "1.2rem", lineHeight: 1.6, color: "var(--cs-oxblood)", margin: "0 0 28px" }}>
                         Clay Space is a shared studio, and it works because everyone looks after it. These are the house rules every member and student agrees to. Questions? Ask staff, or email <a href="mailto:info@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>info@clayspacebk.com</a>.
                     </p>
                     <nav aria-label="On this page" className="cs-rules-index">
@@ -161,7 +161,7 @@ const RulesMain = () => (
             </section>
 
             {groups.map((g, gi) => (
-                <section key={g.title} style={{ padding: "48px 0", background: gi % 2 ? "transparent" : "#E9E0D6" }}>
+                <section key={g.title} style={{ padding: "48px 0", background: gi % 2 ? "transparent" : "var(--cs-classes-ground)" }}>
                     <div style={{ padding: pad }}>
                         <div style={{ maxWidth: 820 }}>
                             <h2 style={{ fontSize: "clamp(1.6rem,3.2vw,2.2rem)", letterSpacing: "-.02em", margin: "0 0 8px" }}>{g.title}</h2>
@@ -170,7 +170,7 @@ const RulesMain = () => (
                                     <h3>{r.title}</h3>
                                     <p className="cs-rule-who">{r.who}</p>
                                     {r.paras.map((p, i) => <p key={i}>{p}</p>)}
-                                    {r.link && <p><Link href={r.link.href} style={{ color: "#EE552B", fontWeight: 700 }}>{r.link.label} &rarr;</Link></p>}
+                                    {r.link && <p><Link href={r.link.href} style={{ color: "var(--cs-orange)", fontWeight: 700 }}>{r.link.label} &rarr;</Link></p>}
                                 </article>
                             ))}
                         </div>
@@ -180,7 +180,7 @@ const RulesMain = () => (
 
             <section style={{ padding: "48px 48px 20px clamp(24px, 14vw, 140px)" }}>
                 <div style={{ maxWidth: 820 }}>
-                    <p style={{ color: "rgba(93,21,9,.86)", fontSize: "1.02rem", lineHeight: 1.65, margin: "0 0 20px" }}>
+                    <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "1.02rem", lineHeight: 1.65, margin: "0 0 20px" }}>
                         New to Clay Space? The FAQ covers the basics, from clay bodies to firing.
                     </p>
                     <Link href="/faq" className="cs-btn" style={{ display: "inline-block", fontWeight: 700, padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em", borderRadius: 0 }}>Read the FAQ</Link>
@@ -190,16 +190,16 @@ const RulesMain = () => (
         </main>
 
         <style dangerouslySetInnerHTML={{ __html: `
-.cs-rules-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px 28px;padding:24px 0 8px;border-top:1px solid rgba(93,21,9,.18)}
-.cs-rules-index h2{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(93,21,9,.62);margin:0 0 8px}
+.cs-rules-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px 28px;padding:24px 0 8px;border-top:1px solid var(--cs-oxblood-a18)}
+.cs-rules-index h2{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb, var(--cs-oxblood) 62%, transparent);margin:0 0 8px}
 .cs-rules-index ul{list-style:none;margin:0;padding:0}
 .cs-rules-index li{margin:0 0 6px}
-.cs-rules-index a{color:#5D1509;font-weight:500;font-size:.95rem;text-decoration:none}
+.cs-rules-index a{color:var(--cs-oxblood);font-weight:500;font-size:.95rem;text-decoration:none}
 .cs-rules-index a:hover{color:var(--cs-orange)}
-.cs-rule{padding:26px 0 8px;border-bottom:1px solid rgba(93,21,9,.18);scroll-margin-top:110px}
+.cs-rule{padding:26px 0 8px;border-bottom:1px solid var(--cs-oxblood-a18);scroll-margin-top:110px}
 .cs-rule:last-child{border-bottom:0}
-.cs-rule h3{font-size:1.2rem;font-weight:700;letter-spacing:-.01em;margin:0 0 4px;color:#5D1509}
-.cs-rule p{color:rgba(93,21,9,.86);font-size:1rem;line-height:1.65;margin:0 0 14px}
+.cs-rule h3{font-size:1.2rem;font-weight:700;letter-spacing:-.01em;margin:0 0 4px;color:var(--cs-oxblood)}
+.cs-rule p{color:color-mix(in srgb, var(--cs-oxblood) 86%, transparent);font-size:1rem;line-height:1.65;margin:0 0 14px}
 .cs-rule p.cs-rule-who{color:var(--cs-orange);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
 ` }} />
         <ShopModernFooter />

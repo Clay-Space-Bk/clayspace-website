@@ -24,7 +24,7 @@
             }
             & span{
                 font-weight: 500;
-                color: #EE552B;
+                color: var(--cs-orange);
             }
         } 
     }
@@ -95,7 +95,7 @@
         font-size: 32px;
         font-weight: 700;
         line-height: 1;
-        color: #EE552B;
+        color: var(--cs-orange);
         margin-bottom: 15px;
     }
     &-stock{
@@ -105,7 +105,7 @@
             line-height: 1;
             padding: 4px 12px;
             display: inline-block;
-            color: #EE552B;
+            color: var(--cs-orange);
             background-color: rgba(249, 92, 32, 0.06);
         }
     }
@@ -124,10 +124,10 @@
     &-price{
         font-size: 24px;
         font-weight: 700;
-        color: #EE552B;
+        color: var(--cs-orange);
         letter-spacing: -0.02em;
         &.new-price{
-            color: #EE552B;
+            color: var(--cs-orange);
         }
         &.old-price{
             font-weight: 400;
@@ -295,7 +295,7 @@
         &:hover{
             background-color: #e8e0d4;
             border-color: #e8e0d4;
-            color: #EE552B;
+            color: var(--cs-orange);
         }
     }
     &-buy-now-btn{
@@ -304,11 +304,11 @@
         font-weight: 700;
         padding: 10px 30px;
         color: #F4F0EA;
-        background-color: #EE552B;
+        background-color: var(--cs-orange);
         border: 1px solid transparent;
         &:hover{
-            color: #EE552B;
-            border-color: #EE552B;
+            color: var(--cs-orange);
+            border-color: var(--cs-orange);
             background-color: transparent;
         }
     }
@@ -333,7 +333,7 @@
                 & i,
                 & svg{
                     margin-right: 2px;
-                    color: #EE552B;
+                    color: var(--cs-orange);
                 }
 
                 &:hover{
@@ -352,7 +352,7 @@
                 font-size: 15px;
                 line-height: 1.4;
                 margin-right: 6px;
-                color: #EE552B;
+                color: var(--cs-orange);
             }
             & p{
                 font-size: 15px;
@@ -375,14 +375,14 @@
             height: 38px;
             line-height: 36px;
             text-align: center;
-            color: #EE552B;
+            color: var(--cs-orange);
             border-radius: 50%;
             border: 1px solid #E6E7E8;
             background: var(--tp-common-white);
 
             &:hover{
-                border-color: #EE552B;
-                background-color: #EE552B;
+                border-color: var(--cs-orange);
+                background-color: var(--cs-orange);
                 color: var(--tp-common-white);
             }
         }
@@ -419,7 +419,7 @@
             margin-bottom: 0;
             margin-right: 46px;
             flex: 0 0 auto;
-            color: #EE552B;
+            color: var(--cs-orange);
 
             @media #{$lg}{
                 margin-right: 25px;
@@ -807,7 +807,7 @@
                 background: #eae5df;
                 &:focus{
                     background: transparent;
-                    border-color: #EE552B;
+                    border-color: var(--cs-orange);
                 }
             }
             & textarea{
@@ -892,7 +892,7 @@
             padding: 9px 45px;
             color: var(--tp-common-white);
             border: 1px solid rgba(1, 15, 28, 0.08);
-            background-color: #EE552B;
+            background-color: var(--cs-orange);
             &:hover{
                 color: var(--tp-common-white);
                 background-color: var(--tp-common-black);
@@ -1048,15 +1048,15 @@
             margin-right: 5px;
             margin-bottom: 20px;
             border-radius: 30px;
-            color: #EE552B;
+            color: var(--cs-orange);
             display: inline-block;
             text-transform: uppercase;
-            border: 1px solid #EE552B;
+            border: 1px solid var(--cs-orange);
             font-family: var(--tp-ff-onest);
             &.active,
             &:hover{
-                background: #EE552B;
-                border-color: #EE552B;
+                background: var(--cs-orange);
+                border-color: var(--cs-orange);
                 color: var(--tp-common-white);
             }
         }
@@ -1066,11 +1066,11 @@
             & .custom-select{
                 width: 225px;
                 border-radius: 60px;
-                border: 1px solid #EE552B;
+                border: 1px solid var(--cs-orange);
                 & .selected{
                     font-size: 15px;
                     font-weight: 500;
-                    color: #EE552B;
+                    color: var(--cs-orange);
                     padding: 8px 20px 7px;
                     text-transform: uppercase;
                     background-color: transparent;
@@ -1081,7 +1081,7 @@
     }
     &-related{
         &-title{
-            color: #EE552B;
+            color: var(--cs-orange);
             font-size: 24px;
             font-weight: 700;
             letter-spacing: -0.24px;
@@ -1144,7 +1144,7 @@
         &-price{
             font-size: 20px;
             font-weight: 400;
-            color: #EE552B;
+            color: var(--cs-orange);
             letter-spacing: -0.4px;
             font-family: var(--tp-ff-onest);
             @media #{$xs} {
@@ -1173,14 +1173,14 @@
         &-heading{
             & p{
                 font-size: 16px;
-                color: #EE552B;
+                color: var(--cs-orange);
                 letter-spacing: -0.32px;
             }
         }
     }
     &-testimonial{
         &-title{
-            color: #EE552B;
+            color: var(--cs-orange);
             font-size: 24px;
             font-weight: 700;
             letter-spacing: -0.24px;
@@ -1199,7 +1199,7 @@
                     margin-bottom: 70px;
                     & p{
                         font-size: 20px;
-                        color: #EE552B;
+                        color: var(--cs-orange);
                         letter-spacing: -0.2px;
                         font-family: var(--tp-ff-onest);
                     }
@@ -1224,7 +1224,7 @@
                 font-size: 15px;
                 font-weight: 500;
                 margin: 0;
-                color: #EE552B;
+                color: var(--cs-orange);
                 letter-spacing: -0.15px;
             }
         }

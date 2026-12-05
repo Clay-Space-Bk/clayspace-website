@@ -20,7 +20,7 @@ import { submitForm } from "@/lib/integrations/submitForm";
 
 const Intake = dynamic(() => import("./ClaySpaceMembershipIntake"), {
     ssr: false,
-    loading: () => <div style={{ minHeight: "100dvh", background: "#FAF1E0" }} />,
+    loading: () => <div style={{ minHeight: "100dvh", background: "var(--cs-cream)" }} />,
 });
 
 const show = (v: unknown): string => {

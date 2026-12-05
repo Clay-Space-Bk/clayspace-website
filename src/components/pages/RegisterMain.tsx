@@ -11,7 +11,7 @@ import LoginForm from '@/components/forms/LoginForm';
 const RegisterMain = () => {
     return (
         <ScrollSmoothProvider>
-            <CursorAndBackgroundProvider bgColor='#E9E0D6'>
+            <CursorAndBackgroundProvider bgColor='var(--cs-classes-ground)'>
                 <AnimationWrapper>
                     <div id="magic-cursor" className="cursor-bg-red">
                         <div id="ball"></div>
@@ -27,7 +27,7 @@ const RegisterMain = () => {
                         <div id="smooth-content">
                             {/* Main Content Sections */}
                             <main>
-                                <section className="p-relative z-index-1" style={{ minHeight: "100vh", backgroundColor: "#E9E0D6", display: "flex", justifyContent: "flex-end", alignItems: "stretch" }}>
+                                <section className="p-relative z-index-1" style={{ minHeight: "100vh", backgroundColor: "var(--cs-classes-ground)", display: "flex", justifyContent: "flex-end", alignItems: "stretch" }}>
                                     <LoginForm mode="signup" />
                                 </section>
                             </main>

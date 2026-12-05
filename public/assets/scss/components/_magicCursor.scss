@@ -44,7 +44,7 @@ body.tp-magic-cursor #magic-cursor {
 
 .cursor-bg-red-2{
 	#ball{
-		background-color: #EE552B !important;
+		background-color: var(--cs-orange) !important;
 	}
 	#ball .ball-view {
 		color: var(--tp-common-white);

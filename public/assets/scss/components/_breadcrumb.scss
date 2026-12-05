@@ -74,7 +74,7 @@
                 }
             }
             &:hover{
-                color: #EE552B;
+                color: var(--cs-orange);
             }
             & a{
                 &:hover{
@@ -88,7 +88,7 @@
             &__list{
                 & span{
                     &:last-child{
-                        color: #EE552B;
+                        color: var(--cs-orange);
                     }
                     &.breadcrumb-icon{
                         padding-right: 0;

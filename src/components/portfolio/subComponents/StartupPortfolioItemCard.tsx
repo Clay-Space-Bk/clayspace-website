@@ -21,7 +21,7 @@ const StartupPortfolioItemCard = ({ item }: itemsPropsDt) => {
                 </h4>
                 <div className="st-portfolio-item-btn">
                     <Link className="tp-line-black" href={item.link}>
-                        View case study <span><ArrowThirteen /></span>
+                        See our story <span><ArrowThirteen /></span>
                     </Link>
                 </div>
             </div>

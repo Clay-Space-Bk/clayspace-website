@@ -35,10 +35,17 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
     const [openModal, setOpenModal] = useState<boolean>(false);
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
-    // hydrate cart from localStorage (once, on mount)
+    // Hydrate the cart from localStorage once, on mount.
+    //
+    // This has to be an effect. The site is a static export, so the server-
+    // rendered HTML is built with an empty cart; reading localStorage during
+    // render would produce a different first paint on the client and trip a
+    // hydration mismatch. Setting state after mount is the correct trade — one
+    // extra render, and the markup matches.
     useEffect(() => {
         try {
             const raw = localStorage.getItem(CART_KEY);
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             if (raw) setCartItems(JSON.parse(raw));
         } catch { /* ignore */ }
     }, []);

@@ -1066,20 +1066,20 @@
 		border: 1px solid rgba(255, 255, 255, 0.10);
 		&.coffee-bg{
 			padding: 7px 30px;
-			background-color: #EE552B;
+			background-color: var(--cs-orange);
 			text-transform: capitalize;
 			color: var(--tp-common-white);
 			&:hover{
-				color: #EE552B;
-				border-color: #EE552B;
+				color: var(--cs-orange);
+				border-color: var(--cs-orange);
 				background-color: transparent;
 			}
 			&.border-none{
-				color: #EE552B;
-				border-color: #EE552B;
+				color: var(--cs-orange);
+				border-color: var(--cs-orange);
 				background-color: transparent;
 				&:hover{
-					border-color: #EE552B;
+					border-color: var(--cs-orange);
 					color: var(--tp-common-white);
 					background-color: var(--tp-common-black);
 				}
@@ -1205,7 +1205,7 @@
 .tp-action-btn{
 	font-size: 15px;
 	font-weight: 700;
-	color: #EE552B;
+	color: var(--cs-orange);
 	width: 100%;
 	padding: 11px 50px;
 	background: #F4F0EA;
@@ -1217,7 +1217,7 @@
 	@include tp-transition();
 	&:hover{
 		color: var(--tp-common-white);
-		background-color: #EE552B;
+		background-color: var(--cs-orange);
 	}
 }
 
@@ -1225,7 +1225,7 @@
 	height: 40px;
 	width: 40px;
 	display: grid;
-	color: #EE552B;
+	color: var(--cs-orange);
 	text-align: center;
 	place-content: center;
 	background-color: #F4F0EA;
@@ -1233,7 +1233,7 @@
 	@include tp-transition();
 	&:hover{
 		color: var(--tp-common-white);
-		background-color: #EE552B;
+		background-color: var(--cs-orange);
 	}
 }
 

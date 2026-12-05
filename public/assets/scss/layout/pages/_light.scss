@@ -2151,23 +2151,23 @@
 
         &.coffee-bg {
             padding: 7px 30px;
-            background-color: #EE552B;
+            background-color: var(--cs-orange);
             text-transform: capitalize;
             color: var(--tp-common-white);
 
             &:hover {
-                color: #EE552B;
-                border-color: #EE552B;
+                color: var(--cs-orange);
+                border-color: var(--cs-orange);
                 background-color: transparent;
             }
 
             &.border-none {
-                color: #EE552B;
-                border-color: #EE552B;
+                color: var(--cs-orange);
+                border-color: var(--cs-orange);
                 background-color: transparent;
 
                 &:hover {
-                    border-color: #EE552B;
+                    border-color: var(--cs-orange);
                     color: var(--tp-common-white);
                     background-color: var(--tp-common-black);
                 }
@@ -3601,17 +3601,17 @@
     }
 
     & .basic-pagination.product-pagination ul li .current {
-        background-color: #EE552B;
+        background-color: var(--cs-orange);
         color: var(--tp-common-white);
     }
 
     & .basic-pagination.product-pagination ul li:hover a {
-        background-color: #EE552B;
+        background-color: var(--cs-orange);
         color: var(--tp-common-white);
     }
 
     & .basic-pagination.product-pagination ul li>a {
-        color: #EE552B;
+        color: var(--cs-orange);
         border: 1px solid rgb(249, 92, 32);
     }
 
@@ -3650,7 +3650,7 @@
     }
 
     & .slick-slide.slick-active.slick-current .active-border img {
-        border-color: #EE552B;
+        border-color: var(--cs-orange);
     }
     & .tp-section-subtitle-clash.color-red {
        color: var(--tp-common-red);

@@ -23,7 +23,7 @@ const JournalMain = () => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FAF1E0" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{ minHeight: "46vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: "linear-gradient(rgba(26,20,17,.32), rgba(26,20,17,.55)), url(/assets/img/clayspace/about/about-3.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
@@ -36,15 +36,15 @@ const JournalMain = () => {
                     <div style={wrap}>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 28 }}>
                             {posts.map((p, i) => (
-                                <article key={i} style={{ border: "1px solid rgba(93,21,9,.18)", borderRadius: 18, overflow: "hidden", background: "#fff", display: "flex", flexDirection: "column" }}>
+                                <article key={i} style={{ border: "1px solid var(--cs-oxblood-a18)", borderRadius: 18, overflow: "hidden", background: "#fff", display: "flex", flexDirection: "column" }}>
                                     <div style={{ height: 200, backgroundImage: `url(${p.img})`, backgroundSize: "cover", backgroundPosition: "center" }} />
                                     <div style={{ padding: "20px 22px 24px", display: "flex", flexDirection: "column", flex: 1 }}>
                                         <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
                                             <span style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: ".68rem", letterSpacing: ".08em", textTransform: "uppercase" }}>{p.tag}</span>
-                                            <span style={{ color: "rgba(93,21,9,.62)", fontSize: ".76rem" }}>· {p.date}</span>
+                                            <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".76rem" }}>· {p.date}</span>
                                         </div>
                                         <h2 style={{ fontSize: "1.2rem", letterSpacing: "-.01em", margin: "0 0 8px", lineHeight: 1.25 }}>{p.title}</h2>
-                                        <p style={{ color: "rgba(93,21,9,.86)", fontSize: ".9rem", lineHeight: 1.55, margin: 0 }}>{p.excerpt}</p>
+                                        <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".9rem", lineHeight: 1.55, margin: 0 }}>{p.excerpt}</p>
                                     </div>
                                 </article>
                             ))}
