@@ -15,10 +15,12 @@ const nextConfig: NextConfig = {
   // instead of a ../../ walk out of src/app.
   sassOptions: { loadPaths: [path.join(process.cwd(), "node_modules")] },
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),
-  // This site ships as a static export. Making it explicit means the build fails
-  // if anything incompatible is added (route handlers, server actions, dynamic
-  // segments) rather than the deployed snapshot silently going stale.
-  output: "export",
+  // The site ships as a static export everywhere except where src/proxy.ts has
+  // to run: on Vercel (VERCEL=1) and in `next dev`, Next serves it so the
+  // pre-launch admin gate works. Every page is still prerendered either way,
+  // and the export build keeps failing if anything incompatible is added
+  // (route handlers, server actions, dynamic segments). Exports are NOT gated.
+  output: process.env.VERCEL || process.env.NODE_ENV === "development" ? undefined : "export",
   trailingSlash: true,
   images: { unoptimized: true },
 };

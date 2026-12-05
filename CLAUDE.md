@@ -36,6 +36,14 @@ source of truth and are worth opening before non-trivial work:
 
 ## Traps that have already cost time
 
+- **The site is behind an admin gate on Vercel.** `src/proxy.ts` sends every
+  request to `/admin-login/` until the admin signs in (signed cookie, 30 days;
+  `/admin-logout/` signs out). Credentials are Vercel env vars: `ADMIN_PASSWORD`
+  (required — unset locks everything) and `ADMIN_USERNAME` (default `admin`).
+  The proxy only runs where Next serves the app, so `next.config.ts` drops
+  `output: "export"` on Vercel and in `next dev`. **Static exports are not
+  gated.** Remove the proxy and the conditional at launch.
+
 - **The token package is vendored.** `@clayspace/tokens` installs from
   `vendor/clayspace-tokens` (`file:`), so CI and Vercel need no access to the
   private tokens repo. Never edit it there: release a tag in clayspace-tokens,
