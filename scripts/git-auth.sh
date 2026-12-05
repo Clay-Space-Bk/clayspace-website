@@ -13,6 +13,14 @@ if [ -z "$token" ]; then
   exit 1
 fi
 
+# Report the token's shape (never its value) so a wrong paste is easy to spot.
+case "$token" in
+  github_pat_*) kind="fine-grained token" ;;
+  ghp_*)        kind="classic token" ;;
+  *)            kind="NOT a GitHub token (expected it to start with github_pat_)" ;;
+esac
+echo "git-auth: CLAY is a ${kind}, ${#token} characters"
+
 basic=$(printf 'x-access-token:%s' "$token" | base64 | tr -d '\n')
 git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
 git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $basic"
