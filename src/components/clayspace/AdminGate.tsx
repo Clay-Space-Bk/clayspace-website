@@ -43,15 +43,9 @@ export default function AdminGate() {
                 display: "flex", flexDirection: "column",
             }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- the gate renders before the app; keep it dependency-free */}
-                <img src="/assets/img/logo/clayspace-logo.webp" alt="Clay Space" width={120} height={88} style={{ display: "block", marginBottom: 72, height: "auto" }} />
+                <img src="/assets/img/logo/clayspace-logo.webp" alt="Clay Space" width={120} height={88} style={{ display: "block", marginBottom: 56, height: "auto" }} />
 
-                <div style={{ color: "var(--cs-orange)", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", fontSize: ".72rem", marginBottom: 10 }}>
-                    Preview access
-                </div>
-                <h1 style={{ margin: "0 0 8px", fontSize: "2rem", fontWeight: 700, letterSpacing: "-.02em" }}>Admin sign in</h1>
-                <p style={{ margin: "0 0 28px", fontSize: ".95rem", color: MUTED, lineHeight: 1.55 }}>
-                    The new Clay Space website is still being built. Sign in with the admin account to look around.
-                </p>
+                <h1 className="cs-visually-hidden">Admin sign in</h1>
 
                 <form method="post" action="/admin-login/">
                     <input type="hidden" name="next" value={next} />
@@ -87,6 +81,7 @@ export default function AdminGate() {
             <style dangerouslySetInnerHTML={{
                 __html:
                     ".cs-admin-panel{width:min(94vw,480px);box-sizing:border-box}" +
+                    ".cs-visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
                     ".cs-admin-submit:hover{background:var(--cs-orange) !important}" +
                     ".cs-admin-panel input:focus{border-color:var(--cs-oxblood) !important}" +
                     "@media(max-width:600px){.cs-admin-panel{width:100% !important;padding:40px 24px 48px !important}}",
