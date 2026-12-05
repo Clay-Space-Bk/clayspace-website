@@ -1,0 +1,31 @@
+{
+  "name": "@clayspace/tokens",
+  "version": "0.3.2",
+  "description": "Clay Space design tokens \u2014 one source, generated for Sass, CSS and TypeScript consumers.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": [
+    "dist",
+    "tokens.json",
+    "build.mjs"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.js"
+    },
+    "./css": "./dist/tokens.css",
+    "./scss": "./dist/tokens.scss",
+    "./json": "./tokens.json",
+    "./ts": "./dist/tokens.ts"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs && git diff --exit-code dist || (echo '\n  dist/ is stale \u2014 run npm run build and commit the result.' && exit 1)"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/tokens.js",
+  "types": "./dist/tokens.d.ts"
+}

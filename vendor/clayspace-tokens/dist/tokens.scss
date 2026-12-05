@@ -1,0 +1,113 @@
+/* Generated from tokens.json by build.mjs — do not edit.
+   Brand Exploration R3 (direction locked). Hex values sampled from the deck artwork — the deck itself carries no hex list. */
+$cs-orange: #EE552B;
+$cs-cream: #FAF1E0;
+$cs-oxblood: #5D1509;
+$cs-ochre: #805D1B;
+$cs-green: #404E41;
+$cs-brown: #614338;
+$cs-aubergine: #3E2B59;
+$cs-orange-light: #FE8441;
+$cs-butter: #FFE890;
+$cs-pink: #F9B5C0;
+$cs-lavender: #CFB5FF;
+$cs-blue: #ADC8CF;
+$cs-olive: #C0BA62;
+$cs-wine: #85233C;
+$cs-navy: #263866;
+$cs-taupe: #6B5D54;
+$cs-classes-ground: #E9E0D6;
+$cs-hero-backing: #F2EBE5;
+$cs-form-fill: #FFFCF6;
+$cs-ok: #404E41;
+$cs-warn: #805D1B;
+$cs-bad: #85233C;
+$cs-ok-fill: rgba(64, 78, 65, 0.11);
+$cs-warn-fill: rgba(128, 93, 27, 0.12);
+$cs-bad-fill: rgba(133, 35, 60, 0.10);
+$cs-accent-fill: rgba(238, 85, 43, 0.08);
+$cs-ok-edge: rgba(64, 78, 65, 0.32);
+$cs-warn-edge: rgba(128, 93, 27, 0.34);
+$cs-bad-edge: rgba(133, 35, 60, 0.32);
+$cs-accent-edge: rgba(238, 85, 43, 0.35);
+$cs-track-label: 0.12em;
+$cs-radius-card: 18px;
+$cs-radius-interactive: 2px;
+$cs-oxblood-a12: rgba(93, 21, 9, 0.12);
+$cs-oxblood-a15: rgba(93, 21, 9, 0.15);
+$cs-oxblood-a18: rgba(93, 21, 9, 0.18);
+$cs-oxblood-a22: rgba(93, 21, 9, 0.22);
+$cs-oxblood-a28: rgba(93, 21, 9, 0.28);
+$cs-oxblood-a35: rgba(93, 21, 9, 0.35);
+$cs-oxblood-a45: rgba(93, 21, 9, 0.45);
+$cs-oxblood-a50: rgba(93, 21, 9, 0.5);
+$cs-oxblood-a58: rgba(93, 21, 9, 0.58);
+$cs-oxblood-a60: rgba(93, 21, 9, 0.6);
+$cs-cream-a72: rgba(250, 241, 224, 0.72);
+$cs-cream-a90: rgba(250, 241, 224, 0.9);
+$cs-hero-backing-a75: rgba(242, 235, 229, 0.75);
+
+:root {
+	--cs-orange: #EE552B; /* Primary. The logo blob, CTAs, accents. Not #F95C20. */
+	--cs-cream: #FAF1E0; /* Primary background */
+	--cs-oxblood: #5D1509; /* Ink and dark grounds */
+	--cs-ochre: #805D1B; /* For Adults card */
+	--cs-green: #404E41; /* For Kids card */
+	--cs-brown: #614338; /* Membership card */
+	--cs-aubergine: #3E2B59; /* Outside Firing card */
+	--cs-orange-light: #FE8441;
+	--cs-butter: #FFE890; /* Clay Play yellow */
+	--cs-pink: #F9B5C0;
+	--cs-lavender: #CFB5FF;
+	--cs-blue: #ADC8CF;
+	--cs-olive: #C0BA62;
+	--cs-wine: #85233C;
+	--cs-navy: #263866;
+	--cs-taupe: #6B5D54; /* Nav rail ground, hero CTA. Predates the token set. */
+	--cs-classes-ground: #E9E0D6; /* Classes section — a step down from cream */
+	--cs-hero-backing: #F2EBE5; /* Sampled from homev3.jpg so the art blends */
+	--cs-form-fill: #FFFCF6; /* Form field fill */
+	--cs-ok: #404E41;
+	--cs-warn: #805D1B;
+	--cs-bad: #85233C;
+	--cs-ok-fill: rgba(64, 78, 65, 0.11);
+	--cs-warn-fill: rgba(128, 93, 27, 0.12);
+	--cs-bad-fill: rgba(133, 35, 60, 0.10);
+	--cs-accent-fill: rgba(238, 85, 43, 0.08);
+	--cs-ok-edge: rgba(64, 78, 65, 0.32);
+	--cs-warn-edge: rgba(128, 93, 27, 0.34);
+	--cs-bad-edge: rgba(133, 35, 60, 0.32);
+	--cs-accent-edge: rgba(238, 85, 43, 0.35);
+	--cs-ff: 'ApfelGrotezk', 'Apfel Grotezk', 'Helvetica Neue', Arial, sans-serif; /* Both @font-face spellings are in the stack on purpose: consumers registered this face under two different names. Align their @font-face declarations and this collapses to one. */
+	--cs-track-label: 0.12em; /* Letter-spacing on small caps labels */
+	--cs-radius-card: 18px;
+	--cs-radius-interactive: 2px; /* Interactive elements are square */
+	--cs-oxblood-a12: rgba(93, 21, 9, 0.12);
+	--cs-oxblood-a15: rgba(93, 21, 9, 0.15);
+	--cs-oxblood-a18: rgba(93, 21, 9, 0.18);
+	--cs-oxblood-a22: rgba(93, 21, 9, 0.22);
+	--cs-oxblood-a28: rgba(93, 21, 9, 0.28);
+	--cs-oxblood-a35: rgba(93, 21, 9, 0.35);
+	--cs-oxblood-a45: rgba(93, 21, 9, 0.45);
+	--cs-oxblood-a50: rgba(93, 21, 9, 0.5);
+	--cs-oxblood-a58: rgba(93, 21, 9, 0.58);
+	--cs-oxblood-a60: rgba(93, 21, 9, 0.6);
+	--cs-cream-a72: rgba(250, 241, 224, 0.72);
+	--cs-cream-a90: rgba(250, 241, 224, 0.9);
+	--cs-hero-backing-a75: rgba(242, 235, 229, 0.75);
+}
+
+/* Dark scheme — for consumers that have one. */
+[data-theme='dark'], .dark {
+	--cs-ok: #7E9A82;
+	--cs-warn: #C79A4B;
+	--cs-bad: #D4798C;
+	--cs-ok-fill: rgba(126, 154, 130, 0.14);
+	--cs-warn-fill: rgba(199, 154, 75, 0.14);
+	--cs-bad-fill: rgba(212, 121, 140, 0.14);
+	--cs-accent-fill: rgba(238, 85, 43, 0.14);
+	--cs-ok-edge: rgba(126, 154, 130, 0.40);
+	--cs-warn-edge: rgba(199, 154, 75, 0.40);
+	--cs-bad-edge: rgba(212, 121, 140, 0.40);
+	--cs-accent-edge: rgba(238, 85, 43, 0.45);
+}
