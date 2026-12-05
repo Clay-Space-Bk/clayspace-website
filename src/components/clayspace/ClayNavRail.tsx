@@ -3,62 +3,7 @@ import useGlobalContext from "@/hooks/useContext";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-const ic = (name: string) => `/assets/img/ceramic-icons/${name}.svg`;
-
-type Sub = { label: string; href: string };
-type NavItem = { label: string; href?: string; icon: string; children?: Sub[] };
-
-// Five top-level items; everything else nests underneath.
-const nav: NavItem[] = [
-    {
-        label: "Membership", icon: ic("membership"), children: [
-            { label: "Levels & Pricing", href: "/membership" },
-            { label: "Apply for Membership", href: "/membership/apply" },
-            { label: "Amenities & Perks", href: "/about#amenities" },
-            { label: "Member Portal", href: "/member-portal" },
-        ],
-    },
-    {
-        label: "Classes", icon: ic("classes"), children: [
-            { label: "Semester Classes", href: "/classes" },
-            { label: "TryNight & ClayDate", href: "/classes" },
-            { label: "Workshops", href: "/workshops" },
-            { label: "For Kids \u2014 All Classes", href: "/camps" },
-            { label: "Clay Play After School", href: "/after-school-program" },
-            { label: "Clay Camp", href: "/clay-camp" },
-            { label: "TryDays & Kids Workshops", href: "/trydays" },
-            { label: "Clay Date", href: "/clay-date" },
-            { label: "Kids Private Lessons & Parties", href: "/private-lessons-events-kids" },
-            { label: "Student Portal", href: "/student-portal" },
-        ],
-    },
-    {
-        label: "Shop", icon: ic("ceramics"), children: [
-            { label: "Shop All", href: "/shop" },
-            { label: "Ceramics", href: "/ceramics" },
-            { label: "Gift Cards", href: "/gift-cards" },
-            { label: "Outside Firing", href: "/firing-inquiry" },
-            { label: "Commissions", href: "/commissions" },
-        ],
-    },
-    {
-        label: "Events", icon: ic("cafe"), children: [
-            { label: "Upcoming Events", href: "/events" },
-            { label: "Journal", href: "/journal" },
-        ],
-    },
-    {
-        label: "About", icon: ic("about"), children: [
-            { label: "Our Story", href: "/about#story" },
-            { label: "Meet the Team", href: "/about#team" },
-            { label: "Services & Firing", href: "/about#services" },
-            { label: "Centered in Equity", href: "/centered-in-equity" },
-            { label: "FAQ", href: "/about#faq" },
-            { label: "Careers", href: "/careers" },
-            { label: "Contact us", href: "/contact" },
-        ],
-    },
-];
+import { nav, navIcon as ic } from "./navData";
 
 // shared row styling so every item looks uniform
 const row: React.CSSProperties = {
@@ -182,7 +127,7 @@ const ClayNavRail: React.FC<Props> = ({ open, onClose, onAuth }) => {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={ic("cart")} alt="" width={30} height={30} style={iconStyle} />
                     <span>Shopping Cart</span>
-                    <span style={{ marginLeft: "auto", background: "var(--cs-orange)", color: "#fff", minWidth: 30, height: 30, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", fontWeight: 800, padding: "0 9px" }}>{cartCount}</span>
+                    <span style={{ marginLeft: "auto", background: "var(--cs-orange)", color: "#fff", minWidth: 30, height: 30, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", fontWeight: 700, padding: "0 9px" }}>{cartCount}</span>
                 </button>
             </nav>
 

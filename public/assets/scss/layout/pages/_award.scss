@@ -25,7 +25,7 @@
         }
     }
     &-subtitle{
-        font-weight: 600;
+        font-weight: 700;
         font-size: 16px;
         line-height: 1;
         text-transform: uppercase;
@@ -78,7 +78,7 @@
         }
     }
     &-text{
-        font-weight: 600;
+        font-weight: 700;
         font-size: 20px;
         line-height: 1;
         transition: .3s;
@@ -596,7 +596,7 @@
     }
     &-title{
         font-size: 36px;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: -0.36px;
         color: var(--tp-common-brown);
         font-family: var(--tp-ff-poppins);
@@ -815,14 +815,14 @@
                             &-2{
                                 font-size: 14px;
                                 line-height: 1;
-                                font-weight: 600;
+                                font-weight: 700;
                                 text-transform: uppercase;
                                 color: rgba(255, 255, 255, 0.40);
                             }
                         }
                         & .tp-award-position{
                             line-height: 1.3;
-                            font-weight: 600;
+                            font-weight: 700;
                             color: var(--tp-common-white);
                         }
                         & .tp-award-year{
@@ -840,7 +840,7 @@
                             }
                             &.tp-award-text-2{
                                 font-size: 14px;
-                                font-weight: 600;
+                                font-weight: 700;
                             }
                         }
                         & .tp-award-link{

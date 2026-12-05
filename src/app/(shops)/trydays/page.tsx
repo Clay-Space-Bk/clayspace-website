@@ -1,7 +1,10 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = { title: "Clay Space — TryDays & Kids Workshops" };
+export const metadata: Metadata = {
+    title: "Clay Space — TryDays & Kids Workshops",
+    description: "TryDays and workshops: one-off ceramics classes for kids and teens during school breaks and selected weekends, with no semester commitment.",
+};
 
 const data: ProgramData = {
     kicker: "For Kids · One-off classes",
@@ -12,6 +15,10 @@ const data: ProgramData = {
         {
             heading: "How it works",
             body: "TryDays run as single sessions during school breaks and on selected weekends. Projects vary by date and are pitched to the age group booked. Everything made is fired and glazed by us and ready for collection about six weeks later.",
+        },
+        {
+            id: "book", heading: "Upcoming TryDays", sub: "Live schedule · registration and payment on Sawyer",
+            embed: "tryDays",
         },
         {
             heading: "Siblings and friends", tint: true,

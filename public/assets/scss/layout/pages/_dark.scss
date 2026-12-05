@@ -1103,13 +1103,13 @@
 	& .tp-checkout-btn.border-style {
 		font-weight: 500;
 		font-size: 15px;
-		color: #F95C20;
+		color: var(--cs-orange);
 		text-transform: capitalize;
 		background-color: transparent;
 		border: 1px solid rgba(249, 92, 32, 0.12);
 	}
 	& .tp-checkout-btn.border-style {
-		color: #F95C20;
+		color: var(--cs-orange);
 		background-color: #e3ddd7;
 		border: 1px solid transparent;
 		&:hover{
@@ -1118,7 +1118,7 @@
 		}
 	}
 	& .tp-checkout-btn {
-		color: #F95C20;
+		color: var(--cs-orange);
 		background-color: #e3ddd7;
 		border: 1px solid transparent;
 		&:hover{
@@ -1129,7 +1129,7 @@
 	}
 	& .tp-product-testimonial-ptb {
 		& .app-testimonial-item {
-			background: #F95C20;
+			background: var(--cs-orange);
 		}
 		& .app-testimonial-item-content p {
 			color: var(--tp-common-white);
@@ -1160,7 +1160,7 @@
 		color: var(--tp-common-white);
 	}
 	& .tp-header-shop-menu > nav > ul > li > a {
-		color: #F95C20;
+		color: var(--cs-orange);
 		border-right: 1px solid rgba(249, 92, 32, 0.2);
 	}
 	& .tp-shop-section-title.fs-100 {
@@ -1635,7 +1635,7 @@
     	background-color: #e8e0d4;
 	}
 	& .tp-product-details-quantity .tp-cart-input[type=text] {
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 		color: var(--tp-common-white);
 	}
 	& .tp-product-details-action-title {
@@ -1680,10 +1680,10 @@
 	& .tp-product-details-social a {
 		color: var(--tp-common-white);
 		border: 1px solid transparent;
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 		&:hover{
-			color: #F95C20;
-			border-color: #F95C20;
+			color: var(--cs-orange);
+			border-color: var(--cs-orange);
 			background-color: var(--tp-common-white);
 		}
 	}
@@ -1703,7 +1703,7 @@
 		color: var(--tp-common-white);
 	}
 	& .tp-product-details-payment {
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 	}
 	& .tp-product-details-action-sm {
 		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -1721,7 +1721,7 @@
 		color: rgba($color: #fff, $alpha: 0.6);
 	}
 	& .tp-product-details-additional-info table tr td:first-child {
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 		color: var(--tp-common-white);
 	}
 	& .tp-product-details-additional-info table tr td:last-child {
@@ -1737,7 +1737,7 @@
 		color: rgba($color: #fff, $alpha: 0.6);
 	}
 	& .tp-product-details-thumb-wrapper .nav-tab .nav-links {
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 	}
 	& .tp-product-details-thumb-wrapper .nav-tab .nav-links.active {
 		border: 1px solid #e8e0d4;
@@ -1745,7 +1745,7 @@
 	}
 	& .tp-product-details-review-number {
 		border: 1px solid #584A3E;
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 	}
 	& .tp-product-details-review-title {
 		color: var(--tp-common-white);
@@ -1776,7 +1776,7 @@
 	}
 	& .tp-product-details-review-input input, .tp-product-details-review-input textarea {
 		border-color: #584A3E;
-		background: #F95C20;
+		background: var(--cs-orange);
 		color: var(--tp-common-white);
 		&::placeholder{
 			color: rgba($color: #fff, $alpha: 0.6);

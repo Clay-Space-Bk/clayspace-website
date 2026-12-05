@@ -1,7 +1,10 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = { title: "Clay Space — Clay Date for Kids" };
+export const metadata: Metadata = {
+    title: "Clay Space — Clay Date for Kids",
+    description: "Clay Date: a 1.5-hour introduction to ceramics for kids ages 5–13, or a parent and child together. Each person makes one piece with an instructor.",
+};
 
 const data: ProgramData = {
     kicker: "For Kids · Ages 5–13",

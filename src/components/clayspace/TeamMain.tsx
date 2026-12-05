@@ -80,7 +80,7 @@ const TeamMain = () => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FFFDFB" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{ minHeight: "50vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: "linear-gradient(rgba(26,20,17,.30), rgba(26,20,17,.55)), url(/assets/img/clayspace/about/about-1.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
@@ -91,21 +91,21 @@ const TeamMain = () => {
 
                 <section style={{ padding: "64px 48px 20px clamp(24px, 14vw, 140px)" }}>
                     <div style={{ maxWidth: 820, margin: 0 }}>
-                        <p style={{ fontSize: "1.15rem", lineHeight: 1.6, color: "#1F1A17", margin: 0 }}>
+                        <p style={{ fontSize: "1.15rem", lineHeight: 1.6, color: "var(--cs-oxblood)", margin: 0 }}>
                             Serving and nurturing a clay community is a team effort. We celebrate everyone who juggles delicate work, moves hundreds of ceramic pieces through each process, and answers a million questions daily — with warmth and a smile.
                         </p>
                     </div>
                 </section>
 
                 {groups.map((g, gi) => (
-                    <section key={gi} style={{ padding: "34px 48px 34px clamp(24px, 14vw, 140px)", background: gi % 2 ? "#f6f3f0" : "transparent" }}>
+                    <section key={gi} style={{ padding: "34px 48px 34px clamp(24px, 14vw, 140px)", background: gi % 2 ? "var(--cs-classes-ground)" : "transparent" }}>
                         <div style={wrap}>
                             <h2 style={{ fontSize: "1.4rem", letterSpacing: "-.01em", margin: "0 0 18px" }}>{g.title}</h2>
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: "2px 24px" }}>
                                 {g.people.map((p, pi) => (
-                                    <div key={pi} style={{ padding: "12px 0", borderBottom: "1px solid #ece7e2" }}>
-                                        <b style={{ fontSize: ".98rem" }}>{p[0]}</b> <span style={{ color: "#9a928c", fontSize: ".76rem" }}>{p[1]}</span>
-                                        <div style={{ color: "#5a524c", fontSize: ".84rem", marginTop: 1 }}>{p[2]}</div>
+                                    <div key={pi} style={{ padding: "12px 0", borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
+                                        <b style={{ fontSize: ".98rem" }}>{p[0]}</b> <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".76rem" }}>{p[1]}</span>
+                                        <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".84rem", marginTop: 1 }}>{p[2]}</div>
                                     </div>
                                 ))}
                             </div>

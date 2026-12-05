@@ -1,4 +1,5 @@
-import { StaticImageData } from 'next/image';
+/* Home-page gallery — studio photos, rendered by StartupAgencyPortfolio. */
+import { StaticImageData } from "next/image";
 import portfolio5 from '../../public/assets/img/clayspace/products/product-01.jpg';
 import portfolio6 from '../../public/assets/img/clayspace/products/product-04.jpg';
 import portfolio7 from '../../public/assets/img/clayspace/products/product-09.jpg';
@@ -37,7 +38,7 @@ const portfolioData: PortfolioDT[] = [
     image: portfolio5,
     colClass: 'col-xl-4 col-md-6',
     itemClass: 'st-portfolio-item-1',
-    link: "/our-story",
+    link: "/about",
   },
   {
     id: 6,
@@ -45,7 +46,7 @@ const portfolioData: PortfolioDT[] = [
     image: portfolio6,
     colClass: 'offset-xl-5 col-xl-3 col-md-6',
     itemClass: 'st-portfolio-item-2',
-    link: "/our-story",
+    link: "/about",
   },
   {
     id: 7,
@@ -53,7 +54,7 @@ const portfolioData: PortfolioDT[] = [
     image: portfolio7,
     colClass: 'offset-xxl-4 col-xxl-2 col-xl-3 col-md-6',
     itemClass: 'st-portfolio-item-3',
-    link: "/our-story",
+    link: "/about",
   },
   {
     id: 8,
@@ -61,7 +62,7 @@ const portfolioData: PortfolioDT[] = [
     image: portfolio8,
     colClass: 'offset-xl-3 col-xl-3 col-md-6',
     itemClass: 'st-portfolio-item-5',
-    link: "/our-story",
+    link: "/about",
   },
   {
     id: 9,
@@ -69,7 +70,7 @@ const portfolioData: PortfolioDT[] = [
     image: portfolio9,
     colClass: 'col-xl-3 col-md-6',
     itemClass: 'st-portfolio-item-4',
-    link: "/our-story",
+    link: "/about",
   },
   {
     id: 10,
@@ -77,7 +78,7 @@ const portfolioData: PortfolioDT[] = [
     image: portfolio10,
     colClass: 'offset-xl-2 col-xl-7 col-md-6',
     itemClass: 'st-portfolio-item-6',
-    link: "/our-story",
+    link: "/about",
   },
 ];
 

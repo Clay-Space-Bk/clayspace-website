@@ -1,7 +1,7 @@
 "use client";
 import { ProductDT } from "@/types/product.d-t";
 import useGlobalContext from "@/hooks/useContext";
-import { EyeIcon } from "@/svg/EyeIcons";
+import CafeIcon from "@/components/clayspace/CafeIcons";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -16,15 +16,21 @@ const SingleProductCard = ({ product }: { product: ProductDT }) => {
     return (
         <div className="tp-product-item mb-30">
             <div className="tp-product-item-thumb">
-                <Link href={product.link}>
-                    <Image style={{ width: "100%", height: "auto" }} src={product.image} alt={product.alt} className="w-100" />
+                {/* Every thumb shares one aspect so rows line up; goods without a
+                    photo yet get a cream tile (café icon or the logo). */}
+                <Link href={product.link} style={{ display: "block", aspectRatio: "415 / 460", overflow: "hidden", borderRadius: 18 }}>
+                    {product.cafeIcon || product.logoTile ? (
+                        <div role="img" aria-label={product.alt}
+                            style={{ width: "100%", height: "100%", background: "#F7DFCE", color: "var(--cs-oxblood)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            {product.cafeIcon
+                                ? <CafeIcon name={product.cafeIcon} size="46%" />
+                                : <Image src="/assets/img/logo/clayspace-logo.webp" alt="" width={240} height={176} style={{ width: "46%", height: "auto" }} />}
+                        </div>
+                    ) : (
+                        <Image style={{ width: "100%", height: "100%", objectFit: "cover" }} src={product.image} alt={product.alt} className="w-100" />
+                    )}
                 </Link>
 
-                <div className="tp-product-quick-view-wrapper">
-                    <button className="tp-quick-view-btn" data-bs-toggle="modal" data-bs-target="#producQuickViewModal">
-                        <EyeIcon />
-                    </button>
-                </div>
                 <div className="tp-product-item-btn">
                     <button className="tp-action-btn" type="button" onClick={handleAdd}>
                         Add to cart

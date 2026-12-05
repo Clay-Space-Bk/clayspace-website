@@ -1,13 +1,17 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
+import { typeform } from '@/lib/integrations';
 
-export const metadata: Metadata = { title: "Clay Space — Careers" };
+export const metadata: Metadata = {
+    title: "Clay Space — Careers",
+    description: "Part-time and seasonal jobs at Clay Space in Greenpoint, Brooklyn: studio technician, studio monitor, instructor, classroom assistant, clay operations.",
+};
 
 const data: ProgramData = {
     kicker: "Join the team",
     title: "Careers at Clay Space",
     lede: "Serving and nurturing a clay community is a team effort. We're always looking for warm, dedicated people to help our members and students thrive at 275 Calyer Street in Greenpoint.",
-    heroImg: "/assets/img/clayspace/about/about-1.jpg",
+    heroImg: "/assets/img/clayspace/studio/studio-wedging-clay.jpg",
     sections: [
         {
             heading: "Open roles", sub: "Part-time & seasonal · Greenpoint, Brooklyn",
@@ -18,7 +22,7 @@ const data: ProgramData = {
                 { title: "Classroom Assistant", desc: "Support instructors during kids' classes and camps." },
                 { title: "Clay Operations", desc: "Move work through each stage, manage inventory, and support firing and finishing." },
             ],
-            cta: { label: "Apply — email us", href: "/contact" },
+            cta: { label: "Apply", href: typeform.url(typeform.forms.educator) },
         },
         {
             heading: "Who we are", tint: true,

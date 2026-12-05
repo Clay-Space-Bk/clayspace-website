@@ -50,11 +50,12 @@ const ShopModernFooter = () => {
                                     <h4 className="tp-footer-shop-widget-title">HELP</h4>
                                     <ul>
                                         <li><Link className="tp-line-white" href="/faq">FAQ</Link></li>
+                                        <li><Link className="tp-line-white" href="/rules-policies">Rules &amp; Policies</Link></li>
                                         <li><Link className="tp-line-white" href="/careers">Careers</Link></li>
                                         <li><Link className="tp-line-white" href="/firing-inquiry">Outside Firing</Link></li>
                                         <li><Link className="tp-line-white" href="/commissions">Commissions</Link></li>
                                         <li><Link className="tp-line-white" href="/centered-in-equity">Centered in Equity</Link></li>
-                                        <li><Link className="tp-line-white" href="#">Member Portal</Link></li>
+                                        <li><Link className="tp-line-white" href="/member-portal">Member Portal</Link></li>
                                     </ul>
                                 </div>
                             </div>
@@ -65,7 +66,7 @@ const ShopModernFooter = () => {
                     <div className="tp-footer-shop-big-text">
                         <div className="row">
                             <div className="col-lg-12">
-                                <div className="tp-hero-shop-title tp-char-animation" style={{ fontWeight: 300 }}>clay space</div>
+                                <div className="tp-hero-shop-title tp-char-animation" style={{ fontWeight: 400 }}>clay space</div>
                             </div>
                         </div>
                     </div>

@@ -9,6 +9,10 @@ export interface ProductDT {
   delay?: string;
   quantity: number;
   link:string;
+  /** No photo yet: show this café line icon on a tile instead of `image`. */
+  cafeIcon?: import("@/components/clayspace/CafeIcons").CafeIconName;
+  /** No photo yet: show the Clay Space logo on a tile instead of `image`. */
+  logoTile?: boolean;
 }
 
 // product modal image data type

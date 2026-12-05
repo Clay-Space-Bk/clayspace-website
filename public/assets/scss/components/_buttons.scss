@@ -130,7 +130,7 @@
 		}
 		&-square{
 			padding: 20px 34px;
-			font-weight: 600;
+			font-weight: 700;
 			font-size: 16px;
 			line-height: 1;
 			border-radius: 10px;
@@ -238,7 +238,7 @@
 		}
 		&-radius{
 			font-size: 16px;
-			font-weight: 600;
+			font-weight: 700;
 			padding: 4px 22px;
 			padding-right: 4px;
 			border-radius: 38px;
@@ -403,7 +403,7 @@
 			}
 			&.st{
 				font-size: 18px;
-				font-weight: 600;
+				font-weight: 700;
 				padding: 14px 28px;
 				color: var(--tp-common-brown);
 				font-family: var(--tp-ff-poppins);
@@ -420,7 +420,7 @@
 		}
 	}
 	&-sky-border{
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 16px;
 		line-height: 1;
 		display: inline-block;
@@ -452,7 +452,7 @@
 		}
 	}
 	&-sky{
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 16px;
 		line-height: 1;
 		display: inline-block;
@@ -463,7 +463,7 @@
 		color: var(--tp-common-black);
 	}
 	&-yellow{
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 14px;
 		line-height: 1;
 		padding: 12px 24px;
@@ -483,7 +483,7 @@
 		}
 	}
 	&-green-border{
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 14px;
 		line-height: 1;
 		padding: 16px 28px 14px;
@@ -567,7 +567,7 @@
 	&-yellow-green{
 		border-radius: 10px;
 		padding: 16px 24px;
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 14px;
 		line-height: 1;
 		display: inline-block;
@@ -606,7 +606,7 @@
 			gap: 8px;
 			line-height: 1;
 			font-size: 16px;
-			font-weight: 600;
+			font-weight: 700;
 			padding: 18px 24px;
 			letter-spacing: -0.01em;
 			text-transform: capitalize;
@@ -743,7 +743,7 @@
 			color: var(--tp-common-black);
 		}
 		&.sidebar-btn{
-			font-weight: 600;
+			font-weight: 700;
 			font-size: 16px;
 			line-height: 1;
 			color: #16302f;
@@ -753,7 +753,7 @@
 			&.sidebar-btn-style{
 				padding: 20px 54px;
 				padding-bottom: 16px;
-				font-weight: 600;
+				font-weight: 700;
 				font-size: 16px;
 				line-height: 1;
 				color: #16302f;
@@ -762,7 +762,7 @@
 		}
 	}
 	&-yellow-border{
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 16px;
 		line-height: 1;
 		padding: 21px 28px;
@@ -850,7 +850,7 @@
 			color: var(--tp-common-yellow-green);
 		}
 		&.postbox-btn{
-			font-weight: 600;
+			font-weight: 700;
 			font-size: 15px;
 			line-height: 1;
 			color: #d0ff71;
@@ -890,7 +890,7 @@
 		position: relative;
 		align-items: center;
 		overflow: hidden;
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 17px;
 		line-height: 1;
 		z-index: 1;
@@ -931,7 +931,7 @@
 		margin: 1px;
 		display: flex;
 		align-items: center;
-		font-weight: 600;
+		font-weight: 700;
 		font-size: 17px;
 		line-height: 1;
 		border-radius: 14px;
@@ -998,7 +998,7 @@
 				& .tp-btn-red-circle{
 					&-text{
 						font-size: 16px;
-						font-weight: 600;
+						font-weight: 700;
 						color: #FFF669;
 						letter-spacing: -0.32px;
 						text-transform: capitalize;
@@ -1066,20 +1066,20 @@
 		border: 1px solid rgba(255, 255, 255, 0.10);
 		&.coffee-bg{
 			padding: 7px 30px;
-			background-color: #F95C20;
+			background-color: var(--cs-orange);
 			text-transform: capitalize;
 			color: var(--tp-common-white);
 			&:hover{
-				color: #F95C20;
-				border-color: #F95C20;
+				color: var(--cs-orange);
+				border-color: var(--cs-orange);
 				background-color: transparent;
 			}
 			&.border-none{
-				color: #F95C20;
-				border-color: #F95C20;
+				color: var(--cs-orange);
+				border-color: var(--cs-orange);
 				background-color: transparent;
 				&:hover{
-					border-color: #F95C20;
+					border-color: var(--cs-orange);
 					color: var(--tp-common-white);
 					background-color: var(--tp-common-black);
 				}
@@ -1118,7 +1118,7 @@
             animation-play-state: paused;
         }
         & span{
-            font-weight: 600;
+            font-weight: 700;
             font-size: 18px;
             z-index: 9;
             overflow: hidden;
@@ -1204,8 +1204,8 @@
 
 .tp-action-btn{
 	font-size: 15px;
-	font-weight: 600;
-	color: #F95C20;
+	font-weight: 700;
+	color: var(--cs-orange);
 	width: 100%;
 	padding: 11px 50px;
 	background: #F4F0EA;
@@ -1217,7 +1217,7 @@
 	@include tp-transition();
 	&:hover{
 		color: var(--tp-common-white);
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 	}
 }
 
@@ -1225,7 +1225,7 @@
 	height: 40px;
 	width: 40px;
 	display: grid;
-	color: #F95C20;
+	color: var(--cs-orange);
 	text-align: center;
 	place-content: center;
 	background-color: #F4F0EA;
@@ -1233,13 +1233,13 @@
 	@include tp-transition();
 	&:hover{
 		color: var(--tp-common-white);
-		background-color: #F95C20;
+		background-color: var(--cs-orange);
 	}
 }
 
 .tp-portfolio-details-btn{
 	font-size: 16px;
-	font-weight: 600;
+	font-weight: 700;
 	padding: 9px 25px;
 	border-radius: 24px;
 	letter-spacing: -0.16px;

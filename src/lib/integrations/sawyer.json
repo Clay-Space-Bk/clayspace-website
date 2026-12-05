@@ -1,0 +1,26 @@
+{
+  "_comment": "Public Sawyer ids from the live clayspacebk.com (Dec 2026). Shared by src/lib/integrations/sawyer.ts (site) and scripts/sawyer/ (API client + MCP server). Nothing secret here.",
+  "provider": "clay-space-llc",
+  "embeds": {
+    "adultClasses": "u2zxJkskgjAaWhSpELhi8OJ3fxuCkfwx",
+    "clayCamp": "txIlRQ7h3vfSN6lHtfXKndF2aYJOdI7l",
+    "tryDays": "oqmxbhgFcO8LHXhgV5k8MtqpgVA3oIFj"
+  },
+  "appointments": {
+    "tryNight": { "id": "c0a14013-b6c9-47a1-9ba6-6c33c64f2fc5", "access": "public" },
+    "kidsHandbuilding": { "id": "f3526361-fb5f-4701-8504-da0850e64f19", "access": "private" },
+    "kidsHandbuilding1": { "id": "d0c26323-b258-4cdb-a3be-84d0c891c3e0", "access": "private" },
+    "kidsHandbuilding2": { "id": "bf916568-9d8e-4b2c-8a87-8384ea7f1b30", "access": "private" },
+    "kidsHandbuilding3": { "id": "5eed68b5-31c4-468e-81fa-e82c85d81c31", "access": "private" },
+    "kidsHandbuilding4": { "id": "62620cca-1247-43a6-b4b5-62b22e0e2bfc", "access": "private" },
+    "kidsWheel": { "id": "9437b35c-4907-41ee-bd78-b182d38dd960", "access": "private" },
+    "kidsWheel2": { "id": "33224878-b821-4c6d-87e8-689ebf7e1880", "access": "private" },
+    "kidsWheel3": { "id": "18f43c63-1bf2-42df-9a57-a5338b71a555", "access": "private" }
+  },
+  "parties": {
+    "privateEvent": 3665,
+    "kidsHandbuilding": 4047,
+    "kidsWheel": 50093,
+    "kidsPaintAPot": 50126
+  }
+}

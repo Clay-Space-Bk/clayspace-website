@@ -43,6 +43,10 @@ const ShopModernCopyright = () => {
                         <br />
                         <span className="cs-footer-meta-dim">
                             &copy; Clay Space Ceramic Center {getCurrentYear()}
+                            <span className="cs-footer-meta-sep" aria-hidden>&middot;</span>
+                            <Link href="/privacy">Privacy</Link>
+                            <span className="cs-footer-meta-sep" aria-hidden>&middot;</span>
+                            <Link href="/terms">Terms</Link>
                         </span>
                     </p>
                 </div>

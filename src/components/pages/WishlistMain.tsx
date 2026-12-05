@@ -13,7 +13,7 @@ import Link from 'next/link';
 const WishlistMain = () => {
     return (
         <ScrollSmoothProvider>
-            <CursorAndBackgroundProvider bgColor='#F4F0EA'>
+            <CursorAndBackgroundProvider bgColor='var(--cs-cream)'>
                 <AnimationWrapper>
                     <div id="magic-cursor" className="cursor-bg-red">
                         <div id="ball"></div>

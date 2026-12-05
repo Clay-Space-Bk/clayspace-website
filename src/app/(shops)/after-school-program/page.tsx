@@ -1,7 +1,11 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
+import { sawyerUrl } from '@/lib/integrations';
 
-export const metadata: Metadata = { title: "Clay Space — Clay Play After School Program" };
+export const metadata: Metadata = {
+    title: "Clay Space — Clay Play After School Program",
+    description: "Clay Play After School: a fall 2026 handbuilding program for grades K–5, Sept 14 – Dec 17, 3–5pm, nine students per class, with school pick-up.",
+};
 
 const data: ProgramData = {
     kicker: "For Kids · Fall 2026 Semester",
@@ -13,10 +17,10 @@ const data: ProgramData = {
             heading: "Fall 2026", sub: "Sept 14 – Dec 17 · 3–5pm · 9 students per class",
             body: "Each day is grouped by age and led by the same Artist Educator all semester. The program requires a full semester commitment.",
             items: [
-                { id: 8211, priceNum: 650, title: "Clay Play Mondays", meta: "Grades 1–4 (ages 6–9) · Ian Privett", desc: "No classes Sept 21 and Oct 12." },
-                { id: 8212, priceNum: 650, title: "Clay Play Tuesdays", meta: "Grades K–2 (ages 5–7) · Olive Hock", desc: "No pick-up Nov 3 — election day, remote learning." },
-                { id: 8213, priceNum: 650, title: "Clay Play Wednesdays", meta: "Grades 2–5 (ages 7–10) · Jacob Reinstein", desc: "No classes Nov 11." },
-                { id: 8214, priceNum: 650, title: "Clay Play Thursdays", meta: "Grades 2–5 (ages 6–9) · Amanda Gale", desc: "No classes Nov 26 and Dec 24. Early dismissal, no pick-up Nov 5." },
+                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Mondays", meta: "Grades 1–4 (ages 6–9) · Ian Privett", desc: "No classes Sept 21 and Oct 12." },
+                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Tuesdays", meta: "Grades K–2 (ages 5–7) · Olive Hock", desc: "No pick-up Nov 3 — election day, remote learning." },
+                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Wednesdays", meta: "Grades 2–5 (ages 7–10) · Jacob Reinstein", desc: "No classes Nov 11." },
+                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Thursdays", meta: "Grades 2–5 (ages 6–9) · Amanda Gale", desc: "No classes Nov 26 and Dec 24. Early dismissal, no pick-up Nov 5." },
             ],
         },
         {

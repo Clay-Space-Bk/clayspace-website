@@ -39,7 +39,7 @@ const CARDS: Card[] = [
         ],
         href: "/classes",
         color: "var(--cs-ochre)",
-        shape: "jug",
+        shape: "wheel",
         img: "/assets/img/clayspace/products/product-05.jpg",
         alt: "An instructor guiding a student's hands at the wheel",
     },
@@ -53,7 +53,7 @@ const CARDS: Card[] = [
         ],
         href: "/camps",
         color: "var(--cs-green)",
-        shape: "mug",
+        shape: "kid",
         img: "/assets/img/clayspace/products/product-06.jpg",
         alt: "An adult and child rolling a clay slab with leaves",
     },
@@ -67,7 +67,7 @@ const CARDS: Card[] = [
         ],
         href: "/membership",
         color: "var(--cs-brown)",
-        shape: "amphora",
+        shape: "key",
         img: "/assets/img/clayspace/products/product-03.jpg",
         alt: "Studio shelves stacked with greenware and glazed pots",
     },
@@ -81,7 +81,7 @@ const CARDS: Card[] = [
         ],
         href: "/firing-inquiry",
         color: "var(--cs-aubergine)",
-        shape: "jug",
+        shape: "flame",
         img: "/assets/img/clayspace/products/product-12.jpg",
         alt: "The glaze kitchen at Clay Space",
     },
@@ -129,9 +129,9 @@ const ClayClassCards = () => {
                                 alt={card.alt}
                                 shape={card.shape}
                                 color={card.color}
-                                ratio={2.3}
+                                ratio={1.7}
                                 align="right"
-                                scale={0.92}
+                                scale={1.04}
                             />
 
                             <div className="clay-class-card-content">

@@ -43,7 +43,7 @@ const FaqMain = () => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FFFDFB" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{ minHeight: "46vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: "linear-gradient(rgba(26,20,17,.32), rgba(26,20,17,.55)), url(/assets/img/clayspace/about/about-6.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
@@ -54,17 +54,17 @@ const FaqMain = () => {
 
                 <section style={{ padding: "60px 48px 40px clamp(24px, 14vw, 140px)" }}>
                     <div style={{ maxWidth: 820, margin: 0 }}>
-                        <p style={{ fontSize: "1.1rem", lineHeight: 1.6, color: "#413a34", margin: "0 0 30px" }}>
+                        <p style={{ fontSize: "1.1rem", lineHeight: 1.6, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: "0 0 30px" }}>
                             This FAQ is for newcomers to Clay Space. Members and students should refer to their portals for details specific to their needs. Don&rsquo;t see your question? <Link href="/contact" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>Contact us</Link>.
                         </p>
 
                         {faqs.map((f, i) => (
-                            <details key={i} style={{ borderBottom: "1px solid #E7E2DD", padding: "6px 0" }}>
-                                <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "16px 0", fontWeight: 700, fontSize: "1.06rem", color: "#1F1A17" }}>
+                            <details key={i} style={{ borderBottom: "1px solid var(--cs-oxblood-a18)", padding: "6px 0" }}>
+                                <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "16px 0", fontWeight: 700, fontSize: "1.06rem", color: "var(--cs-oxblood)" }}>
                                     {f.q}
                                     <span style={{ color: "var(--cs-orange)", fontSize: "1.4rem", lineHeight: 1, flex: "none" }}>+</span>
                                 </summary>
-                                <p style={{ color: "#5a524c", fontSize: ".98rem", lineHeight: 1.62, margin: "0 0 18px", maxWidth: 720 }}>{f.a}</p>
+                                <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".98rem", lineHeight: 1.62, margin: "0 0 18px", maxWidth: 720 }}>{f.a}</p>
                             </details>
                         ))}
                     </div>

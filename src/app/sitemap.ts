@@ -45,6 +45,10 @@ const PAGES: Array<{ path: string; priority: number }> = [
     { path: "/journal", priority: 0.6 },
     { path: "/contact", priority: 0.7 },
     { path: "/faq", priority: 0.6 },
+    { path: "/rules-policies", priority: 0.5 },
+    { path: "/studio-map", priority: 0.6 },
+    { path: "/privacy", priority: 0.2 },
+    { path: "/terms", priority: 0.2 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

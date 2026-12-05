@@ -31,7 +31,7 @@ const CeramicsMain = () => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FFFDFB" }}>
+            <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{ minHeight: "48vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: "linear-gradient(rgba(26,20,17,.32), rgba(26,20,17,.55)), url(/assets/img/clayspace/products/product-04.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
@@ -42,7 +42,7 @@ const CeramicsMain = () => {
 
                 <section style={{ padding: "60px 48px 20px clamp(24px, 14vw, 140px)" }}>
                     <div style={{ maxWidth: 820, margin: 0 }}>
-                        <p style={{ fontSize: "1.15rem", lineHeight: 1.6, color: "#1F1A17", margin: 0 }}>
+                        <p style={{ fontSize: "1.15rem", lineHeight: 1.6, color: "var(--cs-oxblood)", margin: 0 }}>
                             Handmade pottery, studio staples, clay, and tools — much of it made by our own members. Every purchase supports our makers and the studio.
                         </p>
                     </div>
@@ -53,15 +53,15 @@ const CeramicsMain = () => {
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 26 }}>
                             {products.map((p, i) => (
                                 <div key={i} style={{ display: "flex", flexDirection: "column" }}>
-                                    <div style={{ height: 280, borderRadius: 0, backgroundImage: `url(${p.img})`, backgroundSize: "cover", backgroundPosition: "center", border: "1px solid #ece7e2" }} />
+                                    <div style={{ height: 280, borderRadius: 18, backgroundImage: `url(${p.img})`, backgroundSize: "cover", backgroundPosition: "center", border: "1px solid var(--cs-oxblood-a18)" }} />
                                     <div style={{ padding: "14px 2px 0", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
                                         <div>
-                                            <div style={{ fontWeight: 800, fontSize: "1rem", letterSpacing: "-.01em" }}>{p.title}</div>
-                                            <div style={{ color: "#9a928c", fontSize: ".8rem", marginTop: 2 }}>{p.meta}</div>
+                                            <div style={{ fontWeight: 700, fontSize: "1rem", letterSpacing: "-.01em" }}>{p.title}</div>
+                                            <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".8rem", marginTop: 2 }}>{p.meta}</div>
                                         </div>
-                                        <div style={{ color: "#B14D1D", fontWeight: 800, fontSize: "1rem", flex: "none" }}>{p.price}</div>
+                                        <div style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: "1rem", flex: "none" }}>{p.price}</div>
                                     </div>
-                                    <button type="button" onClick={() => add(p, i)} className="cs-btn" style={{ marginTop: 12, width: "100%", border: "none", padding: "11px 0", borderRadius: 0, fontWeight: 800, cursor: "pointer" }}>Add to cart</button>
+                                    <button type="button" onClick={() => add(p, i)} className="cs-btn" style={{ marginTop: 12, width: "100%", border: "none", padding: "11px 0", borderRadius: 0, fontWeight: 700, cursor: "pointer" }}>Add to cart</button>
                                 </div>
                             ))}
                         </div>

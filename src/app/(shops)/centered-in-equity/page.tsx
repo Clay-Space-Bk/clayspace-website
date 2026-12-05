@@ -1,7 +1,10 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = { title: "Clay Space — Centered in Equity" };
+export const metadata: Metadata = {
+    title: "Clay Space — Centered in Equity",
+    description: "Centered in Equity is Clay Space's BIPOC ceramic artist residency, launched January 2024, giving artists studio time, space and technical support.",
+};
 
 const data: ProgramData = {
     kicker: "Our residency · Launched January 2024",

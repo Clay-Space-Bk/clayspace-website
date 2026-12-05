@@ -128,6 +128,9 @@
 	box-sizing: border-box;
 }
 
+// In-page anchors glide; route changes jump. <html data-scroll-behavior="smooth">
+// (layout.tsx) tells Next to switch this off while it resets scroll on navigation —
+// without it, a new page opened from far down the last one visibly scrolls up.
 html{
 	scroll-behavior: smooth;
 }

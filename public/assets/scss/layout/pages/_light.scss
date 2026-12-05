@@ -640,7 +640,7 @@
 
         &-icon {
             & span {
-                font-weight: 600;
+                font-weight: 700;
                 font-size: 16px;
                 line-height: 1;
                 margin-right: 4px;
@@ -1768,7 +1768,7 @@
     }
 
     & .tp-award-1-style .tp-award-text {
-        font-weight: 600;
+        font-weight: 700;
         font-size: 20px;
         line-height: 1;
         transition: .3s;
@@ -2151,23 +2151,23 @@
 
         &.coffee-bg {
             padding: 7px 30px;
-            background-color: #F95C20;
+            background-color: var(--cs-orange);
             text-transform: capitalize;
             color: var(--tp-common-white);
 
             &:hover {
-                color: #F95C20;
-                border-color: #F95C20;
+                color: var(--cs-orange);
+                border-color: var(--cs-orange);
                 background-color: transparent;
             }
 
             &.border-none {
-                color: #F95C20;
-                border-color: #F95C20;
+                color: var(--cs-orange);
+                border-color: var(--cs-orange);
                 background-color: transparent;
 
                 &:hover {
-                    border-color: #F95C20;
+                    border-color: var(--cs-orange);
                     color: var(--tp-common-white);
                     background-color: var(--tp-common-black);
                 }
@@ -3345,7 +3345,7 @@
         &-info {
             & a {
                 font-size: 15px;
-                font-weight: 600;
+                font-weight: 700;
                 color: var(--tp-common-black);
             }
         }
@@ -3362,7 +3362,7 @@
         &-info {
             & a {
                 font-size: 15px;
-                font-weight: 600;
+                font-weight: 700;
                 color: var(--tp-common-black);
             }
         }
@@ -3412,7 +3412,7 @@
         &-info {
             & a {
                 font-size: 15px;
-                font-weight: 600;
+                font-weight: 700;
                 color: var(--tp-common-white);
             }
         }
@@ -3601,17 +3601,17 @@
     }
 
     & .basic-pagination.product-pagination ul li .current {
-        background-color: #F95C20;
+        background-color: var(--cs-orange);
         color: var(--tp-common-white);
     }
 
     & .basic-pagination.product-pagination ul li:hover a {
-        background-color: #F95C20;
+        background-color: var(--cs-orange);
         color: var(--tp-common-white);
     }
 
     & .basic-pagination.product-pagination ul li>a {
-        color: #F95C20;
+        color: var(--cs-orange);
         border: 1px solid rgb(249, 92, 32);
     }
 
@@ -3650,7 +3650,7 @@
     }
 
     & .slick-slide.slick-active.slick-current .active-border img {
-        border-color: #F95C20;
+        border-color: var(--cs-orange);
     }
     & .tp-section-subtitle-clash.color-red {
        color: var(--tp-common-red);

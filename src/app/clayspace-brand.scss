@@ -45,7 +45,7 @@
   font-family: 'ApfelGrotezk';                 /* Satt */
   src: url('/assets/fonts/ApfelGrotezk-Satt.woff2') format('woff2'),
        url('/assets/fonts/ApfelGrotezk-Satt.woff') format('woff');
-  font-weight: 900;
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -64,6 +64,49 @@
    The `@use` itself lives at the top of this file: Sass requires @use rules
    before any other rule, and the @font-face blocks below would otherwise
    come first. */
+
+/* ---- one family, every page ------------------------------------------------
+   The inherited theme picks a family per component through --tp-ff-* (Inter,
+   Onest, Teko, Poppins…). Re-pointing them only inside .cs-brand left every
+   page except home in Inter. Re-pointed on :root, after the theme, they all
+   resolve to Apfel Grotezk. */
+:root {
+  --tp-ff-ff: var(--cs-ff);
+  --tp-ff-body: var(--cs-ff);
+  --tp-ff-heading: var(--cs-ff);
+  --tp-ff-p: var(--cs-ff);
+  --tp-ff-inter: var(--cs-ff);
+  --tp-ff-besley: var(--cs-ff);
+  --tp-ff-teko: var(--cs-ff);
+  --tp-ff-onest: var(--cs-ff);
+  --tp-ff-poppins: var(--cs-ff);
+  --tp-ff-playfair: var(--cs-ff);
+  --tp-ff-phudu: var(--cs-ff);
+  --tp-ff-satisfy: var(--cs-ff);
+  --tp-ff-grotesk: var(--cs-ff);
+  --tp-ff-platform: var(--cs-ff);
+  --tp-ff-dirtyline: var(--cs-ff);
+  --tp-ff-marcellus: var(--cs-ff);
+  --tp-ff-fontawesome: var(--cs-ff);
+  --tp-ff-mango: var(--cs-ff);
+  --tp-ff-mango-thin: var(--cs-ff);
+  --tp-ff-mango-light: var(--cs-ff);
+  --tp-ff-mango-medium: var(--cs-ff);
+  --tp-ff-mango-semibold: var(--cs-ff);
+  --tp-ff-mango-bold: var(--cs-ff);
+  --tp-ff-clash: var(--cs-ff);
+  --tp-ff-clash-light: var(--cs-ff);
+  --tp-ff-clash-regular: var(--cs-ff);
+  --tp-ff-clash-medium: var(--cs-ff);
+  --tp-ff-clash-semibold: var(--cs-ff);
+  --tp-ff-clash-bold: var(--cs-ff);
+}
+body {
+  font-family: var(--cs-ff);
+  color: var(--cs-oxblood);
+}
+/* Third-party embeds (EmailOctopus) render into the page with their own family. */
+.cs-embed, .cs-embed * { font-family: var(--cs-ff) !important; }
 
 .cs-brand {
 
@@ -212,7 +255,7 @@
   text-transform: uppercase;
   line-height: 1;
   padding: 16px 38px;
-  border-radius: 40px;
+  border-radius: 0;
   white-space: nowrap;
   background: var(--cs-cream);
   color: var(--card-color, var(--cs-oxblood));
@@ -260,7 +303,7 @@
 
 /* Hero standfirst — carries the page heading at text size, not display size. */
 .cs-brand .clay-hero-line {
-  font-size: 48pt;
+  font-size: 24pt;
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -.01em;
@@ -270,7 +313,7 @@
 /* the hard break is for desktop; let it wrap naturally when there's no room */
 @media (max-width: 767px) {
   .cs-brand .clay-hero-line {
-    font-size: 30pt;
+    font-size: 15pt;
     /* narrow screens have no room beside the CTA, so start below it */
     margin-top: clamp(120px, 30vw, 170px);
   }
@@ -280,32 +323,46 @@
 }
 
 /* --------------------------------------------------------------------------
-   Hero — the illustrated still life sits as the section's background, anchored
-   to the bottom edge so the pots keep their ground line at every width.
-   The image's own ground is set as the backing colour so the letter-
-   boxed area either side blends into it rather than showing a seam.
+   Hero — a full-bleed studio photograph. The copy sits on the lower edge, over
+   a gradient that darkens only the band it needs, so the photo stays bright
+   where the people are.
    -------------------------------------------------------------------------- */
 .cs-brand .st-hero-area {
-  background-color: var(--cs-hero-backing);
-  /* A flat wash of the backing colour sits over the art at 75%, leaving the
-     art at a quarter strength. Doing it this way rather than with opacity keeps the art a
-     background, so the copy above it needs no stacking context. */
+  background-color: var(--cs-oxblood);
   background-image:
-    linear-gradient(var(--cs-hero-backing-a75), var(--cs-hero-backing-a75)),
-    url("/assets/img/clayspace/homev3.jpg");
-  background-repeat: no-repeat, no-repeat;
-  background-position: center, center bottom;
-  background-size: 100% 100%, 100% auto;
-  /* The art is 16:9, so at full width it is exactly 56.25vw tall. Reserving
-     that as bottom padding lets the copy above it be any height without ever
-     landing on the illustration. Less 200px, to pull the art up the page. */
-  padding-bottom: calc(56.25vw - 200px);
+    linear-gradient(to top, rgba(26, 20, 17, .78) 0%, rgba(26, 20, 17, .35) 45%, rgba(26, 20, 17, .10) 75%),
+    url("/assets/img/clayspace/studio/studio-two-potters-throwing.jpg");
+  background-repeat: no-repeat;
+  background-position: center, center 35%;
+  background-size: cover;
+  min-height: 92vh;
+  display: flex;
+  align-items: flex-end;
+  /* the headline runs along the bottom edge */
+  padding: 180px 0 clamp(28px, 3vw, 44px);
 }
 
-/* Copy sits in the clear band above the illustration. */
+/* the theme's decorative grid lines read as scratches over a photograph */
+.cs-brand .st-hero-area .st-hero-border {
+  display: none;
+}
+
 .cs-brand .st-hero-area .container {
   position: relative;
   z-index: 2;
+  width: 100%;
+}
+
+.cs-brand .st-hero-area .clay-hero-line {
+  color: var(--cs-cream);
+  margin: 0;
+  text-shadow: 0 2px 24px rgba(26, 20, 17, .35);
+}
+@media (max-width: 767px) {
+  .cs-brand .st-hero-area {
+    min-height: 86vh;
+    background-position: center, 30% 35%;
+  }
 }
 
 /* Primary action — parked in the top right, clear of the floating logo, and
@@ -339,3 +396,263 @@
 .cs-brand .clay-hero-cta a:hover .st-hero-btn-text {
   color: var(--cs-cream);
 }
+
+/* --------------------------------------------------------------------------
+   Navigation — desktop mega menu (900px and up) and mobile right rail (below).
+   The bar is a cream strip beside the floating logo so it reads over
+   photographs and cream grounds alike; interactive elements stay square.
+   -------------------------------------------------------------------------- */
+.clay-logo-mobile { display: none !important; }
+@media (max-width: 899px) {
+  .clay-mega,
+  .clay-logo-desktop { display: none !important; }
+  .clay-logo-mobile { display: block !important; }
+}
+/* the rail only exists on mobile; if a window is widened with it open, hide it */
+@media (min-width: 900px) {
+  .clay-nav-rail { display: none !important; }
+}
+
+.clay-top-nav {
+  position: fixed;
+  top: 30px;
+  /* starts on the same line as the page copy (the H1's container edge) */
+  left: calc((100% - var(--clay-wrap)) / 2 + 15px);
+  white-space: nowrap;
+  z-index: 997; /* over the panel (996); under the rail (999) and sign-in (1001) */
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--cs-cream) 94%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(26, 20, 17, .14);
+}
+.clay-top-nav-link,
+.clay-top-nav-signin,
+.clay-top-nav-icon {
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  line-height: 1;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.clay-top-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 13px;
+  color: var(--cs-oxblood);
+  background: transparent;
+}
+.clay-top-nav-caret {
+  transition: transform .2s ease;
+  opacity: .6;
+}
+.clay-top-nav-link:hover,
+.clay-top-nav-link:focus-visible,
+.clay-top-nav-link.is-open {
+  background: color-mix(in srgb, var(--cs-oxblood) 8%, transparent);
+}
+.clay-top-nav-link.is-open .clay-top-nav-caret {
+  transform: rotate(180deg);
+}
+.clay-top-nav-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--cs-oxblood-a18);
+}
+.clay-top-nav-icon {
+  position: relative;
+  width: 38px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+}
+.clay-top-nav-icon img {
+  width: 20px;
+  height: 20px;
+}
+.clay-top-nav-icon:hover,
+.clay-top-nav-icon:focus-visible {
+  background: color-mix(in srgb, var(--cs-oxblood) 8%, transparent);
+}
+.clay-top-nav-count {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--cs-orange);
+  color: #fff;
+  font-size: .62rem;
+  letter-spacing: 0;
+  display: grid;
+  place-items: center;
+}
+.clay-top-nav-signin {
+  padding: 11px 14px;
+  background: var(--cs-orange);
+  color: #fff;
+}
+.clay-top-nav-signin:hover,
+.clay-top-nav-signin:focus-visible {
+  background: var(--cs-oxblood);
+}
+
+/* the panel hangs from the top of the viewport, behind the bar */
+.clay-mega-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 996;
+  background: var(--cs-cream);
+  box-shadow: 0 24px 60px rgba(26, 20, 17, .18);
+  padding: 112px 0 44px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition: opacity .22s ease, transform .22s ease, visibility .22s;
+}
+.clay-mega-panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.clay-mega-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 995;
+  background: rgba(26, 20, 17, .35);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .22s ease, visibility .22s;
+}
+.clay-mega-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+.clay-mega-inner {
+  /* same column as the bar and the page copy */
+  max-width: calc(var(--clay-wrap) - 30px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr) minmax(220px, 1.1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+.clay-mega-icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 14px;
+}
+.clay-mega-intro h2 {
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem);
+  letter-spacing: -.02em;
+  line-height: 1;
+  margin: 0 0 12px;
+  color: var(--cs-oxblood);
+}
+.clay-mega-intro p {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #413a34;
+  margin: 0 0 22px;
+}
+.clay-mega-cta {
+  display: inline-block;
+  padding: 12px 18px;
+  background: var(--cs-oxblood);
+  color: var(--cs-cream);
+  font-weight: 700;
+  font-size: .82rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.clay-mega-cta:hover {
+  background: var(--cs-orange);
+  color: #fff;
+}
+.clay-mega-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 36px;
+  border-left: 1px solid color-mix(in srgb, var(--cs-oxblood) 14%, transparent);
+  padding-left: clamp(28px, 4vw, 56px);
+}
+.clay-mega-group h3 {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--cs-orange);
+  margin: 6px 0 10px;
+}
+.clay-mega-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.clay-mega-group a {
+  display: block;
+  padding: 7px 0;
+  font-size: 1.12rem;
+  letter-spacing: -.01em;
+  color: var(--cs-oxblood);
+  text-decoration: none;
+}
+.clay-mega-group a:hover,
+.clay-mega-group a:focus-visible {
+  color: var(--cs-orange);
+}
+.clay-mega-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  display: block;
+}
+@media (max-width: 1199px) {
+  .clay-mega-inner {
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
+  }
+  .clay-mega-photo { display: none; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .clay-top-nav-link { padding: 11px 8px; gap: 5px; font-size: .74rem; }
+  .clay-top-nav-signin { padding: 11px 10px; font-size: .74rem; }
+}
+/* Below 992 the container is 720px and six branches would run under the logo;
+   the carets go — the panel opening on hover says the same thing. */
+@media (min-width: 900px) and (max-width: 991px) {
+  .clay-top-nav-caret { display: none; }
+}
+
+/* The page container's width at each breakpoint (Bootstrap's, with the
+   theme's 1320 cap). The menu bar and panel line up with its 15px gutter,
+   which is where every page's H1 starts. */
+:root { --clay-wrap: 720px; }
+@media (min-width: 992px) { :root { --clay-wrap: 960px; } }
+@media (min-width: 1200px) { :root { --clay-wrap: 1140px; } }
+@media (min-width: 1400px) { :root { --clay-wrap: 1320px; } }
+
+/* ---- corners, site-wide ------------------------------------------------------
+   R3: cards and image tiles 18px; anything you click or type into is square.
+   The inherited theme rounds these at 10/14/24/60px — overridden here. */
+.st-portfolio-item-thumb, .st-portfolio-item-thumb img,
+.st-blog-item-thumb, .st-blog-item-thumb img,
+#st-award-thumb, #st-award-thumb img, .st-award-thumb-shape { border-radius: 18px !important; }
+.tp-btn-border-2, .st-blog-item-tags span, .creative-choose-text-top,
+.tp-product-filter-select .custom-select,
+.cs-embed input, .cs-embed button, .cs-embed .form-control { border-radius: 0 !important; }
