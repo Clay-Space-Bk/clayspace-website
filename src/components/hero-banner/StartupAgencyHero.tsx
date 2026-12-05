@@ -15,8 +15,8 @@ const StartupAgencyHero = () => {
 
             {/* Primary action, parked under the floating logo in the top right. */}
             <div className="st-hero-btn clay-hero-cta tp-bounce">
-                <Link href="/classes">
-                    <span className="st-hero-btn-text">TAKE A CLASS </span>
+                <Link href="/studio-map/">
+                    <span className="st-hero-btn-text">TAKE A TOUR </span>
                     <span className="st-hero-btn-svg">
                         <ArrowFourteen />
                     </span>
