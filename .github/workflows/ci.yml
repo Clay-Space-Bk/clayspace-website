@@ -24,7 +24,8 @@ jobs:
       - name: Allow reading @clayspace/tokens
         run: git config --global url."https://x-access-token:${TOKENS_READ_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
         env:
-          TOKENS_READ_TOKEN: ${{ secrets.TOKENS_READ_TOKEN }}
+          # TOKENS_READ_TOKENS (sic) is the name the secret was first saved under.
+          TOKENS_READ_TOKEN: ${{ secrets.TOKENS_READ_TOKEN || secrets.TOKENS_READ_TOKENS }}
 
       - run: npm ci
 
