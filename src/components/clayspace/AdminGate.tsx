@@ -73,10 +73,6 @@ export default function AdminGate() {
                         Sign in
                     </button>
                 </form>
-
-                <p style={{ margin: "auto 0 0", paddingTop: 40, fontSize: ".82rem", color: MUTED }}>
-                    Looking for classes or membership? Email <a href="mailto:info@clayspacebk.com" style={{ color: INK, fontWeight: 700 }}>info@clayspacebk.com</a>.
-                </p>
             </div>
             <style dangerouslySetInnerHTML={{
                 __html:
