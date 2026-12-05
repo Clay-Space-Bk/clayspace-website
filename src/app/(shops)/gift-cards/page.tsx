@@ -1,7 +1,11 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
+import { sawyerUrl } from '@/lib/integrations';
 
-export const metadata: Metadata = { title: "Clay Space — Gift Cards" };
+export const metadata: Metadata = {
+    title: "Clay Space — Gift Cards",
+    description: "Clay Space gift cards: a programs card for classes, TryNights, workshops and parties, and a Shop + Firings card for clay, tools and firing fees.",
+};
 
 const data: ProgramData = {
     kicker: "Give the gift of clay",
@@ -14,10 +18,10 @@ const data: ProgramData = {
             heading: "Programs gift card",
             body: "Applied at checkout toward any class, one-time class, workshop, event, or party. It cannot be used for memberships, materials, or firings, and is non-refundable.",
             items: [
-                { id: 8401, priceNum: 90, title: "Programs Gift Card — $90", meta: "One TryNight" },
-                { id: 8402, priceNum: 200, title: "Programs Gift Card — $200", meta: "A ClayDate for two" },
-                { id: 8403, priceNum: 400, title: "Programs Gift Card — $400", meta: "Half a semester" },
-                { id: 8404, priceNum: 760, title: "Programs Gift Card — $760", meta: "A full 12-week semester" },
+                { price: "$90", href: sawyerUrl.giftCards(), ctaLabel: "Buy", title: "Programs Gift Card — $90", meta: "One TryNight" },
+                { price: "$200", href: sawyerUrl.giftCards(), ctaLabel: "Buy", title: "Programs Gift Card — $200", meta: "A ClayDate for two" },
+                { price: "$400", href: sawyerUrl.giftCards(), ctaLabel: "Buy", title: "Programs Gift Card — $400", meta: "Half a semester" },
+                { price: "$760", href: sawyerUrl.giftCards(), ctaLabel: "Buy", title: "Programs Gift Card — $760", meta: "A full 12-week semester" },
             ],
         },
         {

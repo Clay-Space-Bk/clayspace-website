@@ -1,6 +1,4 @@
-import ProductPagination from '@/components/product/subComponents/ProductPagination';
 import CursorAndBackgroundProvider from '@/components/provider/CustomCursorProvider';
-import ShopModernSubscribePopup from '@/components/Popup/ShopModernSubscribePopup';
 import AnimationWrapper from '@/components/shared/Animation/AnimationWrapper';
 import ScrollSmoothProvider from '@/components/provider/ScrollSmoothProvider';
 import ShopProductArea from '@/components/product/ShopProductArea';
@@ -13,7 +11,7 @@ import SearchArea from '@/components/search-area/SearchArea';
 const ShopMain = () => {
     return (
         <ScrollSmoothProvider>
-            <CursorAndBackgroundProvider bgColor='#F4F0EA'>
+            <CursorAndBackgroundProvider bgColor='#FAF1E0'>
                 <AnimationWrapper>
                     <div id="magic-cursor" className="cursor-bg-red">
                         <div id="ball"></div>
@@ -23,7 +21,6 @@ const ShopMain = () => {
                     <BackToTop />
                     <CartOffcanvas />
                     <SearchArea />
-                    <ShopModernSubscribePopup />
                     <ShopModernHeader />
 
                     <div id="smooth-wrapper">
@@ -43,7 +40,6 @@ const ShopMain = () => {
                                     </p>
                                 </div>
                                 <ShopProductArea />
-                                <ProductPagination />
                             </main>
                             <ShopModernFooter />
                         </div>

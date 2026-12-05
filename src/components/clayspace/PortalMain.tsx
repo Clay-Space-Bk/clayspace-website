@@ -10,17 +10,19 @@ export interface PortalProps {
     intro: string;
     bullets?: string[];
     loginLabel?: string;
+    /** Where the log-in button goes. External URLs open in a new tab. */
+    loginHref?: string;
     heroImg?: string;
 }
 
-const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", heroImg = "/assets/img/clayspace/about/about-2.jpg" }: PortalProps) => {
+const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", loginHref = "/login", heroImg = "/assets/img/clayspace/about/about-2.jpg" }: PortalProps) => {
     return (
         <>
             <CartOffcanvas />
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FFFDFB" }}>
+            <main style={{ background: "#FAF1E0" }}>
                 {/* hero */}
                 <section
                     style={{
@@ -42,25 +44,31 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", heroImg = "/
                 {/* intro + login */}
                 <section style={{ padding: "80px 48px 40px clamp(24px, 14vw, 140px)" }}>
                     <div style={{ maxWidth: 820, margin: 0 }}>
-                        <p style={{ fontSize: "1.25rem", lineHeight: 1.6, color: "#1F1A17", margin: 0 }}>{intro}</p>
+                        <p style={{ fontSize: "1.25rem", lineHeight: 1.6, color: "#5D1509", margin: 0 }}>{intro}</p>
 
                         {bullets && bullets.length > 0 && (
                             <ul style={{ listStyle: "none", padding: 0, margin: "36px 0 0" }}>
                                 {bullets.map((b, i) => (
-                                    <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderBottom: "1px solid #ece7e2" }}>
-                                        <span style={{ color: "var(--cs-orange)", fontWeight: 900, fontSize: "1rem", lineHeight: 1.5, flex: "none" }}>&mdash;</span>
-                                        <span style={{ color: "#5a524c", fontSize: "1.02rem", lineHeight: 1.55 }}>{b}</span>
+                                    <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderBottom: "1px solid rgba(93,21,9,.18)" }}>
+                                        <span style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: "1rem", lineHeight: 1.5, flex: "none" }}>&mdash;</span>
+                                        <span style={{ color: "rgba(93,21,9,.86)", fontSize: "1.02rem", lineHeight: 1.55 }}>{b}</span>
                                     </li>
                                 ))}
                             </ul>
                         )}
 
                         <div style={{ marginTop: 40 }}>
-                            <Link href="/login" className="cs-btn" style={{ display: "inline-block", fontWeight: 800, padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em" }}>
-                                {loginLabel}
-                            </Link>
-                            <p style={{ color: "#9a928c", fontSize: ".9rem", marginTop: 18 }}>
-                                Need help getting in? <Link href="/contact" style={{ color: "#B14D1D", fontWeight: 700, textDecoration: "none" }}>Contact the studio</Link>.
+                            {/^https?:/.test(loginHref) ? (
+                                <a href={loginHref} target="_blank" rel="noopener" className="cs-btn" style={{ display: "inline-block", fontWeight: 700, padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em" }}>
+                                    {loginLabel} <span aria-hidden="true">&#8599;</span>
+                                </a>
+                            ) : (
+                                <Link href={loginHref} className="cs-btn" style={{ display: "inline-block", fontWeight: 700, padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em" }}>
+                                    {loginLabel}
+                                </Link>
+                            )}
+                            <p style={{ color: "rgba(93,21,9,.62)", fontSize: ".9rem", marginTop: 18 }}>
+                                Need help getting in? <Link href="/contact" style={{ color: "#EE552B", fontWeight: 700, textDecoration: "none" }}>Contact the studio</Link>.
                             </p>
                         </div>
                     </div>

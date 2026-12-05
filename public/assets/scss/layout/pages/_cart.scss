@@ -139,7 +139,7 @@
                     color: rgba($color: #000000, $alpha: 0.4);
                 }
                 &:focus{
-                    border-color: #F95C20;
+                    border-color: #EE552B;
                     background-color: transparent;
                 }
             }
@@ -149,7 +149,7 @@
                 font-weight: 500;
                 padding: 17px 30px;
                 color: var(--tp-common-white);
-                background-color: #F95C20;
+                background-color: #EE552B;
 
                 &:hover{
                     color: var(--tp-common-white);
@@ -169,7 +169,7 @@
             border: 1px solid rgba(1, 15, 28, 0.1);
 
             &:hover{
-                background-color: #F95C20;
+                background-color: #EE552B;
                 color: var(--tp-common-white);
                 border-color: var(--tp-common-black);
             }
@@ -281,7 +281,7 @@
             text-align: center;
             display: inline-block;
             color: var(--tp-common-white);
-            background-color: #F95C20;
+            background-color: #EE552B;
             &:hover{
                 background-color: var(--tp-common-black);
                 color: var(--tp-common-white);
@@ -323,7 +323,7 @@
             border-bottom: 1px solid #E0E2E3;
             & h4{
                 font-size: 18px;
-                font-weight: 600;
+                font-weight: 700;
                 margin-bottom: 0;
                 text-transform: capitalize;
             }
@@ -358,7 +358,7 @@
             font-size: 16px;
             & span{
                 color: red;
-                font-weight: 600;
+                font-weight: 700;
             }
         }
     }
@@ -401,7 +401,7 @@
             background-position: 100% 100%, 0 100%;
             background-image: linear-gradient(currentcolor, currentcolor), linear-gradient(currentcolor, currentcolor);
             &:hover{
-                color: #F95C20;
+                color: #EE552B;
                 background-size: 0% 1px, 100% 1px;
             }
         }
@@ -458,7 +458,7 @@
         color: var(--tp-common-black);
         font-size: 14px;
         &:hover{
-            color: #F95C20;
+            color: #EE552B;
         }
     }
     &__checkout{

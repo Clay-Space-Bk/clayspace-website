@@ -1,8 +1,10 @@
 import PortalMain from "@/components/clayspace/PortalMain";
 import { Metadata } from "next";
+import { sawyerUrl } from "@/lib/integrations";
 
 export const metadata: Metadata = {
     title: "Clay Space — Student Portal",
+    description: "The Clay Space student portal: class materials and instructor notes, your schedule and make-up availability, and re-registration for the next session.",
 };
 
 export default function page() {
@@ -17,6 +19,7 @@ export default function page() {
                 "Update your contact info and manage your student account.",
             ]}
             loginLabel="Student log in"
+            loginHref={sawyerUrl.storefront()}
         />
     );
 }

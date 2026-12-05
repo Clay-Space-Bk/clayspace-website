@@ -1,12 +1,9 @@
-import shape from '../../../public/assets/img/home-12/testimonial/testimonial-shape.png';
-import thumb from '../../../public/assets/img/clayspace/products/product-12.jpg';
 import { ArrowThirteen } from '@/svg';
-import Image from 'next/image';
 import Link from 'next/link';
 
 const StartupAgencyChoose = () => {
     return (
-        <div className="st-choose-area p-relative tp-bounce-trigger st-choose-ptb st-choose-bg pb-160">
+        <div className="st-choose-area p-relative tp-bounce-trigger st-choose-ptb pb-100">
             <div className="container container-1320">
                 <div className="row">
                     <div className="col-lg-12">
@@ -45,18 +42,6 @@ const StartupAgencyChoose = () => {
                                 A 12-wheel throwing classroom, a handbuilding room, a <br />
                                 Northstar extruder and slab roller, and a dedicated 24/7 <br />
                                 members work area behind a private entrance.</p>
-                        </div>
-                    </div>
-                </div>
-                <div className="row">
-                    <div className="col-xl-4">
-                        <div className="st-choose-shape tp-bounce">
-                            <Image src={shape} alt="" />
-                        </div>
-                    </div>
-                    <div className="col-xl-8">
-                        <div className="st-choose-thumb mt-40 text-start text-lg-end">
-                            <Image style={{ width: "100%", height: "auto" }} data-speed=".8" src={thumb} alt="The glaze kitchen at Clay Space" />
                         </div>
                     </div>
                 </div>

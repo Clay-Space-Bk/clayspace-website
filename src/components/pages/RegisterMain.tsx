@@ -6,12 +6,12 @@ import ShopModernHeader from '@/layouts/headers/ShopModernHeader';
 import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import SearchArea from '@/components/search-area/SearchArea';
-import RegisterForm from '@/components/forms/RegisterForm';
+import LoginForm from '@/components/forms/LoginForm';
 
 const RegisterMain = () => {
     return (
         <ScrollSmoothProvider>
-            <CursorAndBackgroundProvider bgColor='#E9E3D6'>
+            <CursorAndBackgroundProvider bgColor='#E9E0D6'>
                 <AnimationWrapper>
                     <div id="magic-cursor" className="cursor-bg-red">
                         <div id="ball"></div>
@@ -27,8 +27,8 @@ const RegisterMain = () => {
                         <div id="smooth-content">
                             {/* Main Content Sections */}
                             <main>
-                                <section className="p-relative z-index-1" style={{ minHeight: "100vh", backgroundColor: "#E9E3D6", display: "flex", justifyContent: "flex-end", alignItems: "stretch" }}>
-                                    <RegisterForm />
+                                <section className="p-relative z-index-1" style={{ minHeight: "100vh", backgroundColor: "#E9E0D6", display: "flex", justifyContent: "flex-end", alignItems: "stretch" }}>
+                                    <LoginForm mode="signup" />
                                 </section>
                             </main>
                             <ShopModernFooter />

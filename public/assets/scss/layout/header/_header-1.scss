@@ -94,7 +94,7 @@
             & a{
                 font-size: 15px;
                 line-height: 1;
-                font-weight: 600;
+                font-weight: 700;
                 border-radius: 40px;
                 display: inline-block;
                 padding: 11px 20px 12px;
@@ -297,7 +297,7 @@
                 & > li{
                     & > a{
                         padding: 22px 0;
-                        font-weight: 600;
+                        font-weight: 700;
                         font-size: 16px;
                         line-height: 1;
                         display: inline-block;
@@ -474,7 +474,7 @@
         &-content{
             & p{
                 font-size: 14px;
-                font-weight: 600;
+                font-weight: 700;
                 margin: 0;
                 margin-right: 8px;
                 color: var(--tp-common-white);
@@ -775,7 +775,7 @@
     &-info{
         & a{
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--tp-common-white);
         }
     }
@@ -956,7 +956,7 @@
                     & button{
                         color: var(--tp-common-white);
                         & span{
-                            color: #F95C20;
+                            color: #EE552B;
                             background-color: var(--tp-common-white);
                         }
                     }
@@ -1005,7 +1005,7 @@
                         & > ul {
                             & > li {
                                 & > a {
-                                    color:#F95C20;
+                                    color:#EE552B;
                                     border-color: rgba(249, 92, 32, 0.2);
                                 }
                             }
@@ -1016,17 +1016,17 @@
                     border-color: rgba(249, 92, 32, 0.2);
                 }
                 & .tp-header-shop-search button {
-                    color:#F95C20;
+                    color:#EE552B;
                 }
                 & .tp-header-shop-cart button {
-                    color:#F95C20;
+                    color:#EE552B;
                     & span{
-                        background-color: #F95C20;
+                        background-color: #EE552B;
                         color: var(--tp-common-white);
                     }
                 }
                 & .tp-header-shop-lang span {
-                    color:#F95C20;
+                    color:#EE552B;
                 }
                 & .tp-header-shop-logo{
                     & .logo-1 {
@@ -1037,7 +1037,7 @@
                     }
                 }
                 & .tp-header-10-offcanvas .tp-header-bar button i {
-                    background-color: #F95C20;
+                    background-color: #EE552B;
                 }
             }
         }
@@ -1060,7 +1060,7 @@
                         font-weight: 500;
                         font-size: 14px;
                         line-height: 1;
-                        color: #F95C20;
+                        color: #EE552B;
                         letter-spacing: -0.01em;
                         display: inline-block;
                         text-transform: uppercase;
@@ -1092,7 +1092,7 @@
             font-weight: 500;
             font-size: 14px;
             line-height: 1;
-            color: #F95C20;
+            color: #EE552B;
             letter-spacing: -0.01em;
             text-transform: uppercase;
         }
@@ -1104,7 +1104,7 @@
                 top: 0;
                 right: 0;
                 padding: 3px 6px 4px;
-                font-weight: 600;
+                font-weight: 700;
                 font-size: 14px;
                 line-height: 1;
                 text-align: center;
@@ -1112,7 +1112,7 @@
                 letter-spacing: -0.01em;
                 text-transform: uppercase;
                 color: var(--tp-common-white);
-                background-color: #F95C20;
+                background-color: #EE552B;
                 border: 1px solid rgba(249, 92, 32, 0.2);
             }
         }
@@ -1133,7 +1133,7 @@
     opacity: 0;
     padding: 15px 20px;
     visibility: hidden;
-    background: #F95C20;
+    background: #EE552B;
     @include tp-transition();
     box-shadow: 0 30px 70px 6px rgba(11, 6, 70, 0.08);
     & li{

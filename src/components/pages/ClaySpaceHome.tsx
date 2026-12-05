@@ -1,5 +1,4 @@
 "use client"
-import StartupAgencyTestimonial from '@/components/testimonial/StartupAgencyTestimonial';
 import CursorAndBackgroundProvider from '@/components/provider/CustomCursorProvider';
 import StartupAgencyPortfolio from '@/components/portfolio/StartupAgencyPortfolio';
 import StartupAgencyChoose from '@/components/choose-area/StartupAgencyChoose';
@@ -44,7 +43,6 @@ const ClaySpaceHome = () => {
                                 <StartupAgencyVideo />
                                 <ClayClassCards />
                                 <StartupAgencyPortfolio />
-                                <StartupAgencyTestimonial />
                                 <StartupAgencyAward />
                                 <StartupAgencyChoose />
                                 <StartupAgencyCounter />

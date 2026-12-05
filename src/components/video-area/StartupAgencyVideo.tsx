@@ -1,5 +1,5 @@
 import StartupAgencyVideoTextSlider from '../text-slider/StartupAgencyVideoTextSlider';
-import videoThumb from '../../../public/assets/img/clayspace/home3.jpg';
+import videoThumb from '../../../public/assets/img/clayspace/studio/studio-wheel-room.jpg';
 import avaterImg from '../../../public/assets/img/clayspace/products/product-02.jpg';
 import { useVideoModal } from '@/provider/VideoProvider';
 import { QuoteIconFour, VideoPlayIcon } from '@/svg';
@@ -44,7 +44,7 @@ const StartupAgencyVideo = () => {
                         className="w-100"
                         data-speed=".8"
                         src={videoThumb}
-                        alt="Clay Space at 275 Calyer Street at dusk"
+                        alt="The Clay Space wheel room, rows of wheels under tall factory windows"
                         priority
                     />
                     <VideoPlayButton onClick={() => playVideo("VCPGMjCW0is")} />

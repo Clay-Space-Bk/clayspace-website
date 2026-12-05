@@ -121,7 +121,7 @@
         &-btn{
             & button{
                 font-size: 18px;
-                font-weight: 600;
+                font-weight: 700;
                 line-height: 1;
                 border-radius: 30px;
                 padding: 20px 54px;
@@ -169,7 +169,7 @@
     &-category{
         &-btn{
             font-size: 18px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1;
             cursor: pointer;
             border-radius: 12px;
@@ -295,7 +295,7 @@
         }
         &-title{
             font-size: 20px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1;
             color: var(--tp-common-white);
             display: block;
@@ -464,7 +464,7 @@
     }
     &-title{
         font-size: 30px;
-        font-weight: 600;
+        font-weight: 700;
         letter-spacing: -0.6px;
         text-transform: uppercase;
         color: var(--tp-common-white);
@@ -565,7 +565,7 @@
     &-btn{
         & .tp-btn-yellow-green{
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 700;
             padding: 15px 10px;
             border-radius: 30px;
             display: inline-block;

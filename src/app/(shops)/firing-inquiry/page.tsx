@@ -1,7 +1,10 @@
 import ClayFormMain, { FormData } from '@/components/clayspace/ClayFormMain';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = { title: "Clay Space — Outside Firing Inquiry" };
+export const metadata: Metadata = {
+    title: "Clay Space — Outside Firing Inquiry",
+    description: "Outside firing at Clay Space for non-members: 8¢ per cubic inch per firing, three-week turnaround, rush available. Start with a firing inquiry.",
+};
 
 const data: FormData = {
     kicker: "Services · Outside firing",
@@ -9,6 +12,7 @@ const data: FormData = {
     lede: "We fire work for makers who aren't current members or students at 8¢ per cubic inch, per firing. Every firing is approved first — start with this inquiry and we'll come back to you with any questions about your clay and glazes.",
     heroImg: "/assets/img/clayspace/products/product-12.jpg",
     email: "support@clayspacebk.com",
+    formKey: "firing",
     steps: [
         { heading: "Inquire", body: "Send this form. If you're not using one of our approved clays or glazes, tell us what you are using so we can approve the materials." },
         { heading: "Come in", body: "Book an appointment for an overview of the space and our systems, then create an account and measure your work at home." },

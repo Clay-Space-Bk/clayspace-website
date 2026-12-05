@@ -31,6 +31,11 @@ npm run dev -- --port 3007
 | `src/components/pages/` | Whole-page compositions — `ClaySpaceHome` is `/` |
 | `src/components/seo/JsonLd.tsx` | Renders a schema.org block |
 | `src/lib/structured-data.ts` | The business as machine-readable data |
+| `src/lib/integrations/` | Every third-party hand-off: Sawyer, Typeform, EmailOctopus, form endpoints, portals, checkout, analytics. Public ids only |
+| `src/lib/integrations/sawyer.json` | Sawyer embed / appointment / party ids — shared by the site and `scripts/sawyer/` |
+| `src/components/clayspace/membership/` | The one-question-per-screen membership application (`/membership/apply`) |
+| `scripts/sawyer/` | Server-side Sawyer API client and MCP server. Never imported from `src/` |
+| `.env.example` | Every setting the build reads, with what happens when it's unset |
 | `src/layouts/` | Header and footer |
 | `src/provider/AppProvider.tsx` | Cart state |
 | `src/data/` | Product and content arrays |
@@ -51,8 +56,15 @@ Source of truth is the R3 style guide at
 | Cards | 18px radius; interactive elements square |
 | Organic blobs | brand marks only — logo and hero CTA |
 
-`ClayNavRail.tsx` is the site's real information architecture: five branches
-(Membership, Classes, Shop, Events, About) plus Login / Search / Home and a
+**Normalized December 2026:**
+- **Type:** One family everywhere. `clayspace-brand.scss` re-points every inherited `--tp-ff-*` variable to Apfel on `:root`. Before that, every page except home rendered in Inter. No `next/font` Google fonts remain.
+- **Weights:** only 400/500/700 are used. 800 rendered as the 900 Satt cut.
+- **Colours:** inline greys and near-black are oxblood at 1, .86 or .62 opacity. Rules are oxblood at .18. Tints are `#E9E0D6`. Form fields are `#FFFCF6`.
+- **Corners:** cards and image tiles are 18px. Buttons, inputs, chips and selects are 0. The theme's leftover radii are overridden at the bottom of `clayspace-brand.scss`. Run a computed-style audit across pages before adding new ones.
+
+`navData.ts` is the site's real information architecture — rendered by both
+`ClayNavRail.tsx` (mobile) and `ClayMegaMenu.tsx` (desktop): seven branches
+(Membership, Classes, Kid Camps, Shop, Events, Café, About) plus Login / Search / Home and a
 pinned cart row. Studio ONE's admin nav is deliberately matched to its 460px
 width — change one and consider the other.
 
@@ -74,23 +86,54 @@ Verified clean as of the September 2026 handoff:
 - **No product detail route.** Six named products all link to `/shop`. Building
   `/shop/[slug]` would need a dynamic segment, which `output: "export"` cannot
   prerender without `generateStaticParams` — feasible, but it is real work.
-- **Nothing can be bought, booked or submitted.** Every form shows a
-  confirmation and posts nowhere. This is the launch gate, not a bug to find.
+- **Integrations are wired; none is tested end-to-end yet.** That testing is
+  deliberately deferred until the bulk of the site work is done.
+  - **Bookings go to Sawyer** — classes, camps, TryDays, TryNight, private
+    lessons, parties and programs gift cards. Pages either link out
+    (`sawyerUrl.*`) or render Sawyer's own widget (`ProgramSection.embed`).
+    Never put a class back in the site cart.
+  - **Forms submit** through `submitForm()`: a JSON POST to
+    `NEXT_PUBLIC_FORM_ENDPOINT[_X]` if set, else a pre-filled email to
+    info@clayspacebk.com. Either way a person receives it.
+  - **The membership application** is its own intake component. With
+    `NEXT_PUBLIC_MEMBERSHIP_SUBMIT_URL` set it uses its full HTTP contract
+    (uploads, drafts, field errors); otherwise it falls back like the other
+    forms — and work samples can't travel by email, so the applicant attaches
+    them. It renders client-only (`ssr: false`) because it restores a draft
+    from localStorage on first render.
+  - **The shop cart sells goods only** (ceramics, clay, firing, café, merch).
+    Checkout never takes card details: a Shopify cart permalink if configured,
+    otherwise an order request paid at pickup.
+  - **Sign-in has no accounts of its own.** It routes people to Sawyer
+    (students and families), the member portal, or the firing portal.
+  - **Sawyer API:** `scripts/sawyer/client.mjs` and `mcp-server.mjs`. The API
+    base URL and paths are **placeholders** until Sawyer's docs confirm them —
+    fix the `ENDPOINTS` table only. The MCP server is read-only unless
+    `SAWYER_ALLOW_WRITES=1`. Key lives in `SAWYER_API_KEY`, never `NEXT_PUBLIC_`.
+- **`/privacy` and `/terms` are drafts** for the studio to review. Update
+  `/privacy` whenever an integration is switched on (GA4 especially — it sets
+  cookies and would need a consent banner).
+- **Legacy URLs are signpost pages.** 67 old clayspacebk.com paths exist as
+  `noindex` redirect pages under `src/app/(shops)/` so saved links survive the
+  switch. A static export can't send real 301s; if the host can, prefer those.
 - **Font licences are resolved.** Font Awesome, Platform, Mango Grotesque,
   Clash Display and Dirtyline were removed — 96 font files and a 456 KB
   stylesheet. Only **Apfel Grotezk** is self-hosted (SIL OFL, licence text
   alongside); everything else is Google Fonts via `next/font`. Every removed
   family now resolves to **Space Grotesk** through the `$font-family` map in
   `public/assets/scss/utils/_typography.scss`.
-  The site rendered exactly **three** Font Awesome icons; they are now inline
-  SVG in `src/components/clayspace/Icons.tsx`. Do not reintroduce an icon font
+  The site rendered exactly **three** Font Awesome icons; they became inline
+  SVG in `src/components/clayspace/Icons.tsx` (only the close cross is still
+  used). Do not reintroduce an icon font
   for a handful of glyphs.
-- **Café photography is a placeholder.** The menu copy is real; the pictures are
-  one brand placeholder standing in until the café is shot.
-- **The phone number is a placeholder** — `XXX-XXX-XXXX` on the contact page,
-  pending a real studio line. It is deliberately **not** in the structured data:
-  that is machine-read, and a fake number there is worse than none. Add
-  `telephone` to `structured-data.ts` when the real number exists.
+- **Café photography is not shot yet.** The menu copy is real; each item shows
+  a line-drawn icon of itself (`src/components/clayspace/CafeIcons.tsx`) until
+  the café is photographed.
+- **There is no phone number yet.** The contact page hides its phone row while
+  `STUDIO_PHONE` (`NEXT_PUBLIC_STUDIO_PHONE`) is unset. It is deliberately
+  **not** in the structured data: that is machine-read, and a fake number there
+  is worse than none. When the real line exists, set the variable and add
+  `telephone` to `structured-data.ts`.
 - **Bench time is 3 hours/week** (owner-confirmed). Stated once, on `/classes/`.
 
 ## Traps that have already cost time

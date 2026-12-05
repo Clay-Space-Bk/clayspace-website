@@ -75,7 +75,7 @@ const sections: Sec[] = [
 ];
 
 const wrap: React.CSSProperties = { maxWidth: 1120, margin: 0, padding: 0 };
-const listStyle: React.CSSProperties = { margin: 0, paddingLeft: 18, color: "#413a34", fontSize: ".92rem", lineHeight: 1.6 };
+const listStyle: React.CSSProperties = { margin: 0, paddingLeft: 18, color: "rgba(93,21,9,.86)", fontSize: ".92rem", lineHeight: 1.6 };
 
 const LearnMain = () => {
     return (
@@ -84,7 +84,7 @@ const LearnMain = () => {
             <SearchArea />
             <ShopModernHeader variantClass="shop-white-header" useWhiteLogo />
 
-            <main style={{ background: "#FFFDFB" }}>
+            <main style={{ background: "#FAF1E0" }}>
                 <section style={{ minHeight: "50vh", display: "flex", alignItems: "flex-end",
                     backgroundImage: "linear-gradient(rgba(26,20,17,.34), rgba(26,20,17,.58)), url(/assets/img/clayspace/products/product-09.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
@@ -98,15 +98,15 @@ const LearnMain = () => {
                 <section style={{ padding: "44px 48px 80px clamp(24px, 14vw, 140px)" }}>
                     <div style={{ maxWidth: 780, margin: 0 }}>
                         {sections.map((s) => (
-                            <details key={s.num} className="learn-item" style={{ borderBottom: "1px solid #E7E2DD" }}>
-                                <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px 2px", fontWeight: 800, fontSize: "clamp(1.1rem,2.6vw,1.5rem)", color: "#1F1A17", letterSpacing: "-.01em" }}>
+                            <details key={s.num} className="learn-item" style={{ borderBottom: "1px solid rgba(93,21,9,.18)" }}>
+                                <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px 2px", fontWeight: 700, fontSize: "clamp(1.1rem,2.6vw,1.5rem)", color: "#5D1509", letterSpacing: "-.01em" }}>
                                     {s.title}
                                     <span className="learn-plus" style={{ color: "var(--cs-orange)", fontSize: "1.7rem", lineHeight: 1, flex: "none", transition: "transform .2s ease" }}>+</span>
                                 </summary>
                                 <div style={{ padding: "2px 2px 30px" }}>
-                                    <h3 style={{ fontSize: ".74rem", fontWeight: 900, letterSpacing: ".1em", textTransform: "uppercase", color: "#9a928c", margin: "0 0 10px" }}>Techniques</h3>
+                                    <h3 style={{ fontSize: ".74rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(93,21,9,.62)", margin: "0 0 10px" }}>Techniques</h3>
                                     <ul style={listStyle}>{s.techniques.map((t, j) => <li key={j} style={{ marginBottom: 4 }}>{t}</li>)}</ul>
-                                    <h3 style={{ fontSize: ".74rem", fontWeight: 900, letterSpacing: ".1em", textTransform: "uppercase", color: "#9a928c", margin: "24px 0 10px" }}>Tools</h3>
+                                    <h3 style={{ fontSize: ".74rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(93,21,9,.62)", margin: "24px 0 10px" }}>Tools</h3>
                                     <ul style={listStyle}>{s.tools.map((t, j) => <li key={j} style={{ marginBottom: 4 }}>{t}</li>)}</ul>
                                 </div>
                             </details>

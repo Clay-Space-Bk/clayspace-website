@@ -1,7 +1,10 @@
 import ClayFormMain, { FormData } from '@/components/clayspace/ClayFormMain';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = { title: "Clay Space — Commission a Member Artist" };
+export const metadata: Metadata = {
+    title: "Clay Space — Commission a Member Artist",
+    description: "Commission handmade ceramics from Clay Space member artists: tableware, wedding favours, corporate gifts or sculpture. Send a brief and we circulate it.",
+};
 
 const data: FormData = {
     kicker: "Services · Commissions",
@@ -9,6 +12,7 @@ const data: FormData = {
     lede: "Looking for handmade ceramics made to order — restaurant tableware, wedding favours, a set of mugs for the office, a one-off sculpture? Tell us what you have in mind and we'll circulate your brief to our members. Whoever's the right fit will get back to you directly.",
     heroImg: "/assets/img/clayspace/products/product-10.jpg",
     email: "info@clayspacebk.com",
+    formKey: "commissions",
     steps: [
         { heading: "Describe the work", body: "The more detail you give — quantity, timeline, budget, references — the better the match." },
         { heading: "We circulate it", body: "Your brief goes out to our members. They work across wheel throwing, handbuilding, slip casting and sculpture." },

@@ -1,7 +1,10 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
 
-export const metadata: Metadata = { title: "Clay Space — Events" };
+export const metadata: Metadata = {
+    title: "Clay Space — Events",
+    description: "Markets, open studios and community events at 275 Calyer: the Great Brooklyn Throw Down, Greenpoint Open Studios and the Members' Holiday Market.",
+};
 
 const data: ProgramData = {
     kicker: "Community",

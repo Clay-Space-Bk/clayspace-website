@@ -10,13 +10,13 @@ import product9 from "../../public/assets/img/clayspace/products/product-09.jpg"
 import product10 from "../../public/assets/img/clayspace/products/product-10.jpg";
 import product11 from "../../public/assets/img/clayspace/products/product-11.jpg";
 import product12 from "../../public/assets/img/clayspace/products/product-12.jpg";
-import product13 from "../../public/assets/img/product/shop/shop-thumb-9.png"
+import product13 from "../../public/assets/img/clayspace/studio/studio-glaze-wall.jpg";
 import product14 from "../../public/assets/img/product/shop/shop-thumb-10.png"
-import product15 from "../../public/assets/img/product/shop/shop-thumb-11.png"
+import product15 from "../../public/assets/img/clayspace/studio/studio-wedging-clay.jpg";
 import product16 from "../../public/assets/img/product/shop/shop-thumb-12.png"
 import { ProductDT } from "@/types/product.d-t";
 //cart mini product image
-import product17 from "../../public/assets/img/product/shop/shop-thumb-3.png";
+import product17 from "../../public/assets/img/clayspace/studio/studio-throwing-vase.jpg";
 import product18 from "../../public/assets/img/product/shop/shop-thumb-4.png";
 import product19 from "../../public/assets/img/product/shop/shop-thumb-5.png";
 
@@ -160,6 +160,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product14,
     alt: 'Café matcha latte',
+    cafeIcon: 'matcha',
     link: "/shop",
   },
   {
@@ -198,6 +199,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product18,
     alt: 'Café drip coffee',
+    cafeIcon: 'drip',
     link: "/shop",
   },
   {
@@ -207,6 +209,7 @@ export const productData: ProductDT[] = [
     quantity: 2,
     image: product19,
     alt: 'Clay Space studio tote bag',
+    logoTile: true,
     link: "/shop",
   }
 ];

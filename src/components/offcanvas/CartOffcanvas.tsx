@@ -49,7 +49,7 @@ const CartOffcanvas = () => {
                                             </div>
                                             <div className="cartmini__stepper" style={{ display: "flex", alignItems: "center", marginTop: 10 }}>
                                                 <button onClick={() => decQty(item.id)} aria-label="Decrease" style={qtyBtn}>&minus;</button>
-                                                <span style={{ minWidth: 40, height: 30, lineHeight: "30px", textAlign: "center", fontWeight: 600, borderTop: "1px solid rgba(93,21,9,.28)", borderBottom: "1px solid rgba(93,21,9,.28)" }}>{item.quantity}</span>
+                                                <span style={{ minWidth: 40, height: 30, lineHeight: "30px", textAlign: "center", fontWeight: 700, borderTop: "1px solid rgba(93,21,9,.28)", borderBottom: "1px solid rgba(93,21,9,.28)" }}>{item.quantity}</span>
                                                 <button onClick={() => incQty(item.id)} aria-label="Increase" style={qtyBtn}>+</button>
                                             </div>
                                         </div>
