@@ -11,20 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # its own github.com auth header would clash with scripts/git-auth.sh
+          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
-      # @clayspace/tokens is a private repo, pinned over SSH in the lockfile.
-      # CLAY is a fine-grained token with read-only Contents on
-      # Clay-Space-Bk/clayspace-tokens; fetch over HTTPS with it instead.
-      # Vercel does the same in vercel.json's installCommand.
+      # @clayspace/tokens is a private repo; see scripts/git-auth.sh.
       - name: Allow reading @clayspace/tokens
-        run: git config --global url."https://x-access-token:${CLAY}@github.com/".insteadOf "ssh://git@github.com/"
+        run: bash scripts/git-auth.sh
         env:
-              CLAY: ${{ secrets.CLAY }}
+          CLAY: ${{ secrets.CLAY }}
 
       - run: npm ci
 

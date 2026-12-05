@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "git config --global url.\"https://x-access-token:${CLAY}@github.com/\".insteadOf \"ssh://git@github.com/\" && npm ci"
+  "installCommand": "bash scripts/git-auth.sh && npm ci"
 }

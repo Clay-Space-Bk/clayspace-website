@@ -38,7 +38,8 @@ source of truth and are worth opening before non-trivial work:
 
 - **Builds need `CLAY`.** `@clayspace/tokens` is a private repo pinned
   over SSH in the lockfile. CI (`ci.yml`) and Vercel (`vercel.json` installCommand)
-  rewrite that to HTTPS with a read-only fine-grained token. It is a GitHub
+  run `scripts/git-auth.sh`, which fetches it over HTTPS with a read-only
+  fine-grained token. It is a GitHub
   Actions secret and a Vercel environment variable; when it expires, `npm ci` fails
   with `Permission denied (publickey)`.
 
