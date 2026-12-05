@@ -18,14 +18,13 @@ jobs:
           cache: npm
 
       # @clayspace/tokens is a private repo, pinned over SSH in the lockfile.
-      # TOKENS_READ_TOKEN is a fine-grained token with read-only Contents on
+      # CLAY is a fine-grained token with read-only Contents on
       # Clay-Space-Bk/clayspace-tokens; fetch over HTTPS with it instead.
       # Vercel does the same in vercel.json's installCommand.
       - name: Allow reading @clayspace/tokens
-        run: git config --global url."https://x-access-token:${TOKENS_READ_TOKEN}@github.com/".insteadOf "ssh://git@github.com/"
+        run: git config --global url."https://x-access-token:${CLAY}@github.com/".insteadOf "ssh://git@github.com/"
         env:
-          # TOKENS_READ_TOKENS (sic) is the name the secret was first saved under.
-          TOKENS_READ_TOKEN: ${{ secrets.TOKENS_READ_TOKEN || secrets.TOKENS_READ_TOKENS }}
+              CLAY: ${{ secrets.CLAY }}
 
       - run: npm ci
 
