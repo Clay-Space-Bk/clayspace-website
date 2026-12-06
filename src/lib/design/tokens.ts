@@ -10,8 +10,17 @@ import pkg from "@clayspace/tokens/json";
 
 export type Token = { value: string; use?: string };
 export type Group = Record<string, Token>;
+/** A release candidate from designer mode. See README, "Releasing design changes from Admin". */
+export type Release = {
+    version: string;
+    previous: string;
+    date: string;
+    status: "awaiting approval" | "approved";
+    notes: string;
+    changes: string[];
+};
 export type TokenSource = {
-    meta: { name?: string; source: string; version?: string };
+    meta: { name?: string; source: string; version?: string; release?: Release };
     color: Record<string, Group>;
     semantic: Group;
     semanticDark?: Group;
