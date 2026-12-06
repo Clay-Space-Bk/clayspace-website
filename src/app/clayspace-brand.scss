@@ -107,6 +107,41 @@ body {
 }
 /* Third-party embeds (EmailOctopus) render into the page with their own family. */
 .cs-embed, .cs-embed * { font-family: var(--cs-ff) !important; }
+/* Contact page map: Google's embed tinted to a clay duotone (oxblood to
+   cream), with an orange directions button to match the other CTAs. */
+.cs-map { position: relative; background: var(--cs-cream); }
+.cs-map iframe { filter: grayscale(1) contrast(1.08) brightness(1.04); }
+.cs-map-tint { position: absolute; inset: 0; pointer-events: none; }
+.cs-map-tint-light { background: var(--cs-cream); mix-blend-mode: multiply; }
+.cs-map-tint-dark { background: var(--cs-oxblood); mix-blend-mode: screen; }
+.cs-map-btn {
+  display: inline-block;
+  padding: 13px 24px;
+  background: var(--cs-orange);
+  color: #fff !important;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-decoration: none;
+  border-radius: 0;
+  transition: background-color .18s ease;
+}
+.cs-map-btn:hover,
+.cs-map-btn:focus-visible { background: var(--cs-oxblood); }
+
+/* EmailOctopus ships a purple Bootstrap .btn-primary; make the Subscribe
+   button brand orange, darkening to oxblood on hover like other CTAs. */
+.cs-embed-newsletter .btn-primary {
+  background-color: var(--cs-orange) !important;
+  border-color: var(--cs-orange) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.cs-embed-newsletter .btn-primary:hover,
+.cs-embed-newsletter .btn-primary:focus-visible,
+.cs-embed-newsletter .btn-primary:active {
+  background-color: var(--cs-oxblood) !important;
+  border-color: var(--cs-oxblood) !important;
+}
 
 .cs-brand {
 
@@ -436,9 +471,9 @@ body {
 .clay-top-nav-signin,
 .clay-top-nav-icon {
   font-family: inherit;
-  font-size: .82rem;
-  font-weight: 700;
-  letter-spacing: .06em;
+  font-size: .95rem;
+  font-weight: 400;
+  letter-spacing: .05em;
   text-transform: uppercase;
   line-height: 1;
   border: 0;
@@ -632,14 +667,15 @@ body {
   }
   .clay-mega-photo { display: none; }
 }
-@media (min-width: 900px) and (max-width: 1099px) {
-  .clay-top-nav-link { padding: 11px 8px; gap: 5px; font-size: .74rem; }
-  .clay-top-nav-signin { padding: 11px 10px; font-size: .74rem; }
+@media (min-width: 900px) and (max-width: 1199px) {
+  .clay-top-nav-link { padding: 11px 8px; gap: 5px; font-size: .84rem; }
+  .clay-top-nav-signin { padding: 11px 10px; font-size: .84rem; }
 }
 /* Below 992 the container is 720px and six branches would run under the logo;
    the carets go — the panel opening on hover says the same thing. */
 @media (min-width: 900px) and (max-width: 991px) {
   .clay-top-nav-caret { display: none; }
+  .clay-top-nav-link, .clay-top-nav-signin { font-size: .8rem; }
 }
 
 /* The page container's width at each breakpoint (Bootstrap's, with the
