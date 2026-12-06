@@ -1,6 +1,6 @@
 # Vendored copy of @clayspace/tokens
 
-Copied from `Clay-Space-Bk/clayspace-tokens` at **v0.3.2** (`8dafcf0`) so that
+Copied from `Clay-Space-Bk/clayspace-tokens` at **type-scale-support-colours** (`f641c59`) so that
 `npm ci` needs no access to that private repo: CI and Vercel install it from
 here as `file:vendor/clayspace-tokens`.
 

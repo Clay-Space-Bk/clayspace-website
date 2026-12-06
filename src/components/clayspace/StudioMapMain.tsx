@@ -29,23 +29,23 @@ function MapBlock({ id, kicker, title, intro, rooms, first, tint, renderMap }: {
 
     return (
         <section id={id} ref={top} style={{ padding: `56px ${pad} 64px`, background: tint ? "var(--cs-classes-ground)" : "transparent", scrollMarginTop: 90 }}>
-            <div style={{ fontSize: ".78rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>{kicker}</div>
-            <h2 style={{ fontSize: "clamp(1.8rem,3.4vw,2.6rem)", letterSpacing: "-.02em", margin: "6px 0 8px" }}>{title}</h2>
-            <p style={{ fontSize: "1.02rem", lineHeight: 1.6, margin: "0 0 26px", maxWidth: 720, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)" }}>{intro}</p>
+            <div style={{ fontSize: "var(--cs-size-2xs)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>{kicker}</div>
+            <h2 style={{ fontSize: "var(--cs-size-heading)", letterSpacing: "-.02em", margin: "6px 0 8px" }}>{title}</h2>
+            <p style={{ fontSize: "var(--cs-size-base)", lineHeight: 1.6, margin: "0 0 26px", maxWidth: 720, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)" }}>{intro}</p>
 
             <div className="cs-map-grid">
-                <div style={{ background: "var(--cs-form-fill)", border: "1px solid var(--cs-oxblood-a18)", borderRadius: 18, padding: "clamp(8px,1.5vw,20px)", overflow: "hidden" }}>
+                <div style={{ background: "var(--cs-form-fill)", border: "1px solid var(--cs-oxblood-a18)", borderRadius: "var(--cs-radius-card)", padding: "clamp(8px,1.5vw,20px)", overflow: "hidden" }}>
                     {renderMap(active, setActive)}
                 </div>
 
                 <aside aria-live="polite" className="cs-map-detail">
-                    <div style={{ fontSize: ".78rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>
+                    <div style={{ fontSize: "var(--cs-size-2xs)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>
                         {accessLabel(room.access)}
                     </div>
-                    <h3 style={{ fontSize: "clamp(1.5rem,2.4vw,2rem)", letterSpacing: "-.02em", margin: "8px 0 4px" }}>{room.name}</h3>
-                    {room.sub && <div style={{ fontSize: ".92rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginBottom: 12 }}>{room.sub}</div>}
-                    <p style={{ fontSize: "1.02rem", lineHeight: 1.6, margin: "0 0 18px", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)" }}>{room.desc}</p>
-                    <p style={{ fontSize: ".86rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: 0 }}>Select any room on the map, or pick from the list below.</p>
+                    <h3 style={{ fontSize: "var(--cs-size-heading)", letterSpacing: "-.02em", margin: "8px 0 4px" }}>{room.name}</h3>
+                    {room.sub && <div style={{ fontSize: "var(--cs-size-sm)", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginBottom: 12 }}>{room.sub}</div>}
+                    <p style={{ fontSize: "var(--cs-size-base)", lineHeight: 1.6, margin: "0 0 18px", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)" }}>{room.desc}</p>
+                    <p style={{ fontSize: "var(--cs-size-xs)", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: 0 }}>Select any room on the map, or pick from the list below.</p>
                 </aside>
             </div>
 
@@ -56,9 +56,9 @@ function MapBlock({ id, kicker, title, intro, rooms, first, tint, renderMap }: {
                         <button key={r.id} type="button" aria-pressed={on}
                             onClick={() => { setActive(r.id); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
                             className="cs-map-room"
-                            style={{ textAlign: "left", padding: "16px 18px", background: on ? "var(--cs-orange)" : "#F7DFCE", color: on ? "#fff" : INK, border: 0, borderRadius: 0, font: "inherit", cursor: "pointer" }}>
-                            <div style={{ fontWeight: 700, fontSize: "1.02rem" }}>{r.name}</div>
-                            <div style={{ fontSize: ".8rem", opacity: .75, marginTop: 4 }}>{accessLabel(r.access)}</div>
+                            style={{ textAlign: "left", padding: "16px 18px", background: on ? "var(--cs-orange)" : "var(--cs-peach)", color: on ? "#fff" : INK, border: 0, borderRadius: "var(--cs-radius-interactive)", font: "inherit", cursor: "pointer" }}>
+                            <div style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-base)" }}>{r.name}</div>
+                            <div style={{ fontSize: "var(--cs-size-2xs)", opacity: .75, marginTop: 4 }}>{accessLabel(r.access)}</div>
                         </button>
                     );
                 })}
@@ -77,16 +77,16 @@ const StudioMapMain = () => {
             <main style={{ background: "var(--cs-cream)", color: INK }}>
                 {/* hero */}
                 <section style={{ minHeight: "44vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: "linear-gradient(rgba(26,20,17,.30), rgba(26,20,17,.58)), url(/assets/img/clayspace/studio/studio-wheel-room-overhead.jpg)",
+                    backgroundImage: "linear-gradient(var(--cs-shadow-a30), var(--cs-shadow-a55)), url(/assets/img/clayspace/studio/studio-wheel-room-overhead.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ padding: `0 ${pad} 56px clamp(24px, 14vw, 140px)` }}>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.4rem,6vw,4.2rem)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>Studio Map</h1>
-                        <p style={{ color: "#fff", opacity: .9, fontSize: "1.1rem", margin: "12px 0 0", maxWidth: 620 }}>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-l)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>Studio Map</h1>
+                        <p style={{ color: "#fff", opacity: .9, fontSize: "var(--cs-size-lg)", margin: "12px 0 0", maxWidth: 620 }}>
                             Two halves of one studio at 275 Calyer Street: the main floor, and the members&rsquo; studio. Find your class, the kilns, or a coffee.
                         </p>
                         <nav aria-label="Map sections" style={{ display: "flex", gap: 18, marginTop: 18 }}>
-                            <a href="#first-floor" style={{ color: "#fff", fontWeight: 700 }}>First floor &darr;</a>
-                            <a href="#members-studio" style={{ color: "#fff", fontWeight: 700 }}>Members&rsquo; studio &darr;</a>
+                            <a href="#first-floor" style={{ color: "#fff", fontWeight: "var(--cs-weight-bold)" }}>First floor &darr;</a>
+                            <a href="#members-studio" style={{ color: "#fff", fontWeight: "var(--cs-weight-bold)" }}>Members&rsquo; studio &darr;</a>
                         </nav>
                     </div>
                 </section>
@@ -103,9 +103,9 @@ const StudioMapMain = () => {
 
                 <section style={{ padding: `8px ${pad} 72px` }}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-                        <Link href="/membership" className="cs-btn" style={{ padding: "13px 26px", fontWeight: 700, textDecoration: "none" }}>Membership</Link>
-                        <Link href="/classes" className="cs-btn" style={{ padding: "13px 26px", fontWeight: 700, textDecoration: "none" }}>Take a class</Link>
-                        <Link href="/contact" style={{ padding: "13px 4px", fontWeight: 700, color: INK }}>Ask about renting the Flex Room &rarr;</Link>
+                        <Link href="/membership" className="cs-btn" style={{ padding: "13px 26px", fontWeight: "var(--cs-weight-bold)", textDecoration: "none" }}>Membership</Link>
+                        <Link href="/classes" className="cs-btn" style={{ padding: "13px 26px", fontWeight: "var(--cs-weight-bold)", textDecoration: "none" }}>Take a class</Link>
+                        <Link href="/contact" style={{ padding: "13px 4px", fontWeight: "var(--cs-weight-bold)", color: INK }}>Ask about renting the Flex Room &rarr;</Link>
                     </div>
                 </section>
             </main>

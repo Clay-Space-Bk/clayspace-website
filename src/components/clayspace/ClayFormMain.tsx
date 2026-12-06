@@ -63,8 +63,8 @@ const sec = (bg = "var(--cs-cream)"): React.CSSProperties => ({
 
 const labelStyle: React.CSSProperties = {
     display: "block",
-    fontSize: ".82rem",
-    fontWeight: 700,
+    fontSize: "var(--cs-size-xs)",
+    fontWeight: "var(--cs-weight-bold)",
     color: INK,
     marginBottom: 6,
 };
@@ -72,10 +72,10 @@ const labelStyle: React.CSSProperties = {
 const controlStyle: React.CSSProperties = {
     width: "100%",
     border: `1px solid ${LINE}`,
-    borderRadius: 0,
+    borderRadius: "var(--cs-radius-interactive)",
     background: "var(--cs-form-fill)",
     padding: "13px 14px",
-    fontSize: ".95rem",
+    fontSize: "var(--cs-size-md)",
     fontFamily: "inherit",
     color: INK,
     outline: "none",
@@ -104,14 +104,14 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
             <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{
                     minHeight: "46vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: `linear-gradient(rgba(26,20,17,.34), rgba(26,20,17,.58)), url(${data.heroImg})`,
+                    backgroundImage: `linear-gradient(var(--cs-shadow-a35), var(--cs-shadow-a55)), url(${data.heroImg})`,
                     backgroundSize: "cover", backgroundPosition: "center",
                 }}>
                     <div style={{ maxWidth: 900, width: "100%", padding: "0 48px 54px clamp(24px, 14vw, 140px)" }}>
-                        <span style={{ color: "#FFD9C4", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", fontSize: ".72rem" }}>
+                        <span style={{ color: "var(--cs-apricot)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", fontSize: "var(--cs-size-3xs)" }}>
                             {data.kicker}
                         </span>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.2rem,5vw,3.6rem)", margin: ".3rem 0 0", lineHeight: 1.04, letterSpacing: "-.02em" }}>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-m)", margin: ".3rem 0 0", lineHeight: 1.04, letterSpacing: "-.02em" }}>
                             {data.title}
                         </h1>
                     </div>
@@ -119,24 +119,24 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
 
                 <section style={sec()}>
                     <div style={{ maxWidth: 820 }}>
-                        <p style={{ fontSize: "1.08rem", lineHeight: 1.65, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: 0 }}>{data.lede}</p>
+                        <p style={{ fontSize: "var(--cs-size-lg)", lineHeight: 1.65, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: 0 }}>{data.lede}</p>
                     </div>
                 </section>
 
                 {data.steps && (
                     <section style={sec("var(--cs-classes-ground)")}>
                         <div style={{ maxWidth: 1000 }}>
-                            <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", letterSpacing: "-.02em", margin: "0 0 26px" }}>
+                            <h2 style={{ fontSize: "var(--cs-size-heading)", letterSpacing: "-.02em", margin: "0 0 26px" }}>
                                 How it works
                             </h2>
                             <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: 24 }}>
                                 {data.steps.map((s, i) => (
                                     <li key={s.heading} style={{ borderTop: `2px solid ${INK}`, paddingTop: 14 }}>
-                                        <span style={{ display: "block", fontSize: ".78rem", fontWeight: 700, color: "var(--cs-orange)", marginBottom: 6 }}>
+                                        <span style={{ display: "block", fontSize: "var(--cs-size-2xs)", fontWeight: "var(--cs-weight-bold)", color: "var(--cs-orange)", marginBottom: 6 }}>
                                             {String(i + 1).padStart(2, "0")}
                                         </span>
-                                        <h3 style={{ fontSize: "1.02rem", margin: "0 0 6px" }}>{s.heading}</h3>
-                                        <p style={{ fontSize: ".92rem", lineHeight: 1.6, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: 0 }}>{s.body}</p>
+                                        <h3 style={{ fontSize: "var(--cs-size-base)", margin: "0 0 6px" }}>{s.heading}</h3>
+                                        <p style={{ fontSize: "var(--cs-size-sm)", lineHeight: 1.6, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: 0 }}>{s.body}</p>
                                     </li>
                                 ))}
                             </ol>
@@ -147,17 +147,17 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                 <section style={sec()}>
                     <div style={{ maxWidth: 820 }}>
                         {sent ? (
-                            <div style={{ border: `1px solid ${LINE}`, borderRadius: 18, padding: "34px 32px", background: "var(--cs-form-fill)" }}>
-                                <h2 style={{ fontSize: "1.4rem", margin: "0 0 10px" }}>
+                            <div style={{ border: `1px solid ${LINE}`, borderRadius: "var(--cs-radius-card)", padding: "34px 32px", background: "var(--cs-form-fill)" }}>
+                                <h2 style={{ fontSize: "var(--cs-size-3xl)", margin: "0 0 10px" }}>
                                     {sent === "email" ? "Your email is ready to send." : "Thanks — we have your request."}
                                 </h2>
                                 <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", lineHeight: 1.65, margin: "0 0 6px" }}>
                                     {sent === "email"
                                         ? <>We&rsquo;ve opened your mail app with your answers filled in — just press send. If nothing opened, write to </>
                                         : <>We read everything that comes in and reply by email. If it&rsquo;s urgent, write to </>}
-                                    <a href={`mailto:${data.email}`} style={{ color: "var(--cs-orange)", fontWeight: 700 }}>{data.email}</a>.
+                                    <a href={`mailto:${data.email}`} style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>{data.email}</a>.
                                 </p>
-                                <button onClick={() => setSent(false)} className="cs-btn" style={{ marginTop: 18, border: 0, padding: "13px 26px", fontWeight: 700 }}>
+                                <button onClick={() => setSent(false)} className="cs-btn" style={{ marginTop: 18, border: 0, padding: "13px 26px", fontWeight: "var(--cs-weight-bold)" }}>
                                     Send another
                                 </button>
                             </div>
@@ -185,23 +185,23 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                                             )}
 
                                             {f.help && (
-                                                <span style={{ display: "block", fontSize: ".8rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 5 }}>{f.help}</span>
+                                                <span style={{ display: "block", fontSize: "var(--cs-size-2xs)", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 5 }}>{f.help}</span>
                                             )}
                                         </div>
                                     ))}
                                 </div>
 
                                 {error && (
-                                    <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: 700, margin: "20px 0 0" }}>
+                                    <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", margin: "20px 0 0" }}>
                                         {error} Please try again, or email us directly.
                                     </p>
                                 )}
-                                <button type="submit" disabled={busy} className="cs-btn" style={{ marginTop: 26, border: 0, padding: "15px 34px", fontWeight: 700, letterSpacing: ".02em", opacity: busy ? .6 : 1 }}>
+                                <button type="submit" disabled={busy} className="cs-btn" style={{ marginTop: 26, border: 0, padding: "15px 34px", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".02em", opacity: busy ? .6 : 1 }}>
                                     {busy ? "Sending…" : data.submitLabel}
                                 </button>
 
-                                <p style={{ fontSize: ".84rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 14 }}>
-                                    Prefer email? Write to <a href={`mailto:${data.email}`} style={{ color: "var(--cs-orange)", fontWeight: 700 }}>{data.email}</a>.
+                                <p style={{ fontSize: "var(--cs-size-xs)", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 14 }}>
+                                    Prefer email? Write to <a href={`mailto:${data.email}`} style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>{data.email}</a>.
                                 </p>
                             </form>
                         )}
@@ -211,16 +211,16 @@ const ClayFormMain = ({ data }: { data: FormData }) => {
                 {data.notes && (
                     <section style={sec("var(--cs-classes-ground)")}>
                         <div style={{ maxWidth: 820 }}>
-                            <h2 style={{ fontSize: "1.25rem", margin: "0 0 14px" }}>Before you send</h2>
+                            <h2 style={{ fontSize: "var(--cs-size-2xl)", margin: "0 0 14px" }}>Before you send</h2>
                             <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
                                 {data.notes.map((n) => (
-                                    <li key={n} style={{ padding: "10px 0", borderBottom: "1px solid var(--cs-oxblood-a18)", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".94rem", lineHeight: 1.6 }}>
+                                    <li key={n} style={{ padding: "10px 0", borderBottom: "1px solid var(--cs-oxblood-a18)", color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-md)", lineHeight: 1.6 }}>
                                         {n}
                                     </li>
                                 ))}
                             </ul>
-                            <p style={{ marginTop: 22, fontSize: ".94rem" }}>
-                                <Link href="/faq" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>Read the FAQ &rarr;</Link>
+                            <p style={{ marginTop: 22, fontSize: "var(--cs-size-md)" }}>
+                                <Link href="/faq" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>Read the FAQ &rarr;</Link>
                             </p>
                         </div>
                     </section>

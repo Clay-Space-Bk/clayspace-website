@@ -37,7 +37,7 @@ export const MEMBER_ROOMS: MemberRoom[] = [
 
 const INK = "var(--cs-oxblood)";
 const ORANGE = "var(--cs-orange)";
-const FILL: Partial<Record<Access, string>> = { Members: "#E9A98F", "Members & students": "#F2C9B0" };
+const FILL: Partial<Record<Access, string>> = { Members: "var(--cs-blush)", "Members & students": "var(--cs-peach-deep)" };
 
 export default function MembersMap({ active, onSelect }: { active: string | null; onSelect: (id: string) => void }) {
     const [hover, setHover] = useState<string | null>(null);
@@ -60,12 +60,12 @@ export default function MembersMap({ active, onSelect }: { active: string | null
                         onFocus={() => setHover(z.id)} onBlur={() => setHover(null)}
                         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(z.id); } }}
                         style={{ cursor: "pointer", outline: "none" }}>
-                        <rect x={z.x} y={z.y} width={z.w} height={z.h} fill={on ? ORANGE : FILL[z.access] ?? "#F7DFCE"}
+                        <rect x={z.x} y={z.y} width={z.w} height={z.h} fill={on ? ORANGE : FILL[z.access] ?? "var(--cs-peach)"}
                             stroke={INK} strokeWidth={z.id === active ? 3 : 1.5} style={{ transition: "fill .15s ease" }} />
                         <foreignObject x={z.x} y={z.y} width={z.w} height={z.h} style={{ pointerEvents: "none" }}>
                             <div style={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: 14, boxSizing: "border-box", color: on ? "#fff" : INK }}>
-                                <div style={{ fontWeight: 700, fontSize: 22, lineHeight: 1.15 }}>{z.name}</div>
-                                {z.sub && <div style={{ fontSize: 14, marginTop: 6, opacity: .8 }}>{z.sub}</div>}
+                                <div style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-3xl)", lineHeight: 1.15 }}>{z.name}</div>
+                                {z.sub && <div style={{ fontSize: "var(--cs-size-sm)", marginTop: 6, opacity: .8 }}>{z.sub}</div>}
                             </div>
                         </foreignObject>
                     </g>

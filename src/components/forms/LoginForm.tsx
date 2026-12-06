@@ -9,13 +9,13 @@ const LoginForm = ({ mode = "signin" }: { mode?: "signin" | "signup" }) => (
         className="cs-login-panel"
         style={{
             minHeight: "100vh", background: "var(--cs-cream)", color: "var(--cs-oxblood)",
-            boxShadow: "-18px 0 60px rgba(26,20,17,.16)", padding: "140px 40px 60px",
+            boxShadow: "-18px 0 60px var(--cs-shadow-a16)", padding: "140px 40px 60px",
         }}
     >
-        <h1 style={{ margin: "0 0 8px", fontSize: "2rem", fontWeight: 700, letterSpacing: "-.02em" }}>
+        <h1 style={{ margin: "0 0 8px", fontSize: "var(--cs-size-4xl)", fontWeight: "var(--cs-weight-bold)", letterSpacing: "-.02em" }}>
             {mode === "signup" ? "Create an account" : "Sign in"}
         </h1>
-        <p style={{ margin: "0 0 28px", fontSize: ".95rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", lineHeight: 1.55 }}>
+        <p style={{ margin: "0 0 28px", fontSize: "var(--cs-size-md)", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", lineHeight: 1.55 }}>
             {mode === "signup"
                 ? "Students and families get an account the first time they book a class or camp on Sawyer. Members and outside-firing customers are set up by the studio."
                 : "Where’s your account? Pick the one that fits."}

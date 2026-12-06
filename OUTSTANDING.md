@@ -58,6 +58,7 @@ https://clayspace-website.vercel.app. Tick items off as they land.
 ## 3 · Cutover (Dev, on launch day)
 
 - [ ] Remove the admin gate: delete `src/proxy.ts`, the `output` conditional in `next.config.ts`, and `/admin-login`. Then delete `ADMIN_PASSWORD` from Vercel.
+  **Designer mode (`/admin`, `/admin/design`) lives behind this gate** and its agent is answered by the proxy. Decide first: keep a gate on `/admin/*` only, or move designer mode to Studio ONE. Without the proxy, `/admin` pages export publicly and the agent stops working.
 - [ ] Turn the 67 legacy signpost pages into real 301 redirects in `vercel.json` (Vercel can; the static export couldn't). Map the seven Squarespace URLs that would otherwise 404.
 - [ ] Add `www.clayspacebk.com` to the Vercel project; apex 301 → `www`.
 - [ ] Point DNS from Squarespace to Vercel.

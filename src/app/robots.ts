@@ -16,6 +16,7 @@ const DISALLOW = [
     "/member-portal",   // gated
     "/student-portal",
     "/style-guide",     // internal design reference, not for visitors
+    "/admin",           // pre-launch gate: chooser and designer mode
 ];
 
 export default function robots(): MetadataRoute.Robots {

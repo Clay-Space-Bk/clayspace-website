@@ -67,10 +67,10 @@ const CafePageMain = () => {
             <main style={{ background: "var(--cs-cream)" }}>
                 {/* hero */}
                 <section style={{ minHeight: "56vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: "linear-gradient(rgba(26,20,17,.28), rgba(26,20,17,.62)), url(/assets/img/clayspace/products/product-10.jpg)",
+                    backgroundImage: "linear-gradient(var(--cs-shadow-a30), var(--cs-shadow-a62)), url(/assets/img/clayspace/products/product-10.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 60px clamp(24px, 8vw, 90px)" }}>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.2rem,5.6vw,4rem)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-l)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>
                             The Clay Space Café
                         </h1>
                     </div>
@@ -80,21 +80,21 @@ const CafePageMain = () => {
                 {menu.map((s) => (
                     <section key={s.key} id={s.key} style={secPad(s.tint ? "var(--cs-classes-ground)" : "var(--cs-cream)")}>
                         <div style={wrap}>
-                            <h2 style={{ fontSize: "clamp(1.6rem,3.2vw,2.3rem)", letterSpacing: "-.02em", margin: "0 0 28px" }}>{s.heading}</h2>
+                            <h2 style={{ fontSize: "var(--cs-size-heading)", letterSpacing: "-.02em", margin: "0 0 28px" }}>{s.heading}</h2>
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 24 }}>
                                 {s.items.map((it) => (
                                     <button key={it.id} type="button" onClick={() => add(it)} aria-label={`Add ${it.title} to cart, $${it.price.toFixed(2)}`}
                                         className={`cs-cafe-card${added === it.id ? " is-added" : ""}`}
                                         style={{ textDecoration: "none", color: "inherit", display: "flex", flexDirection: "column", background: "none", border: 0, padding: 0, font: "inherit", textAlign: "left", cursor: "pointer" }}>
-                                        <div className="cs-cafe-tile" style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: 18, background: "#F7DFCE", color: "var(--cs-oxblood)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: 16 }}>
+                                        <div className="cs-cafe-tile" style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: "var(--cs-radius-card)", background: "var(--cs-peach)", color: "var(--cs-oxblood)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", marginBottom: 16 }}>
                                             <CafeIcon name={it.icon} />
-                                            <div className="cs-cafe-hover" style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "13px 16px", textAlign: "center", background: "rgba(26,20,17,.82)", color: "#fff", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", fontSize: ".8rem", opacity: 0, transform: "translateY(100%)", transition: "opacity .3s ease, transform .3s ease" }}>{added === it.id ? "Added ✓" : "Add to cart +"}</div>
+                                            <div className="cs-cafe-hover" style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "13px 16px", textAlign: "center", background: "var(--cs-shadow-a80)", color: "#fff", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".08em", textTransform: "uppercase", fontSize: "var(--cs-size-2xs)", opacity: 0, transform: "translateY(100%)", transition: "opacity .3s ease, transform .3s ease" }}>{added === it.id ? "Added ✓" : "Add to cart +"}</div>
                                         </div>
                                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
-                                            <div style={{ fontWeight: 700, fontSize: "1.1rem", letterSpacing: "-.01em", lineHeight: 1.2 }}>{it.title}</div>
-                                            <div style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: "1.05rem", whiteSpace: "nowrap" }}>${it.price.toFixed(2)}</div>
+                                            <div style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-lg)", letterSpacing: "-.01em", lineHeight: 1.2 }}>{it.title}</div>
+                                            <div style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-lg)", whiteSpace: "nowrap" }}>${it.price.toFixed(2)}</div>
                                         </div>
-                                        {it.desc && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".84rem", margin: "5px 0 0" }}>{it.desc}</div>}
+                                        {it.desc && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-xs)", margin: "5px 0 0" }}>{it.desc}</div>}
                                     </button>
                                 ))}
                             </div>

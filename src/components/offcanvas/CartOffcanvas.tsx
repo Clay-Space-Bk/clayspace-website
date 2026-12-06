@@ -49,7 +49,7 @@ const CartOffcanvas = () => {
                                             </div>
                                             <div className="cartmini__stepper" style={{ display: "flex", alignItems: "center", marginTop: 10 }}>
                                                 <button onClick={() => decQty(item.id)} aria-label="Decrease" style={qtyBtn}>&minus;</button>
-                                                <span style={{ minWidth: 40, height: 30, lineHeight: "30px", textAlign: "center", fontWeight: 700, borderTop: "1px solid var(--cs-oxblood-a28)", borderBottom: "1px solid var(--cs-oxblood-a28)" }}>{item.quantity}</span>
+                                                <span style={{ minWidth: 40, height: 30, lineHeight: "30px", textAlign: "center", fontWeight: "var(--cs-weight-bold)", borderTop: "1px solid var(--cs-oxblood-a28)", borderBottom: "1px solid var(--cs-oxblood-a28)" }}>{item.quantity}</span>
                                                 <button onClick={() => incQty(item.id)} aria-label="Increase" style={qtyBtn}>+</button>
                                             </div>
                                         </div>
@@ -84,8 +84,8 @@ const CartOffcanvas = () => {
 };
 
 const qtyBtn: React.CSSProperties = {
-    width: 30, height: 30, borderRadius: 0, border: "1px solid var(--cs-oxblood-a28)",
-    background: "transparent", color: "var(--cs-oxblood)", fontSize: 15, lineHeight: 1, cursor: "pointer",
+    width: 30, height: 30, borderRadius: "var(--cs-radius-interactive)", border: "1px solid var(--cs-oxblood-a28)",
+    background: "transparent", color: "var(--cs-oxblood)", fontSize: "var(--cs-size-md)", lineHeight: 1, cursor: "pointer",
 };
 
 export default CartOffcanvas;

@@ -25,10 +25,10 @@ const JournalMain = () => {
 
             <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{ minHeight: "46vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: "linear-gradient(rgba(26,20,17,.32), rgba(26,20,17,.55)), url(/assets/img/clayspace/about/about-3.jpg)",
+                    backgroundImage: "linear-gradient(var(--cs-shadow-a30), var(--cs-shadow-a55)), url(/assets/img/clayspace/about/about-3.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 56px clamp(24px, 14vw, 140px)" }}>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.2rem,5.5vw,3.8rem)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>Journal</h1>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-m)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>Journal</h1>
                     </div>
                 </section>
 
@@ -36,15 +36,15 @@ const JournalMain = () => {
                     <div style={wrap}>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 28 }}>
                             {posts.map((p, i) => (
-                                <article key={i} style={{ border: "1px solid var(--cs-oxblood-a18)", borderRadius: 18, overflow: "hidden", background: "#fff", display: "flex", flexDirection: "column" }}>
+                                <article key={i} style={{ border: "1px solid var(--cs-oxblood-a18)", borderRadius: "var(--cs-radius-card)", overflow: "hidden", background: "#fff", display: "flex", flexDirection: "column" }}>
                                     <div style={{ height: 200, backgroundImage: `url(${p.img})`, backgroundSize: "cover", backgroundPosition: "center" }} />
                                     <div style={{ padding: "20px 22px 24px", display: "flex", flexDirection: "column", flex: 1 }}>
                                         <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
-                                            <span style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: ".68rem", letterSpacing: ".08em", textTransform: "uppercase" }}>{p.tag}</span>
-                                            <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".76rem" }}>· {p.date}</span>
+                                            <span style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-3xs)", letterSpacing: ".08em", textTransform: "uppercase" }}>{p.tag}</span>
+                                            <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-2xs)" }}>· {p.date}</span>
                                         </div>
-                                        <h2 style={{ fontSize: "1.2rem", letterSpacing: "-.01em", margin: "0 0 8px", lineHeight: 1.25 }}>{p.title}</h2>
-                                        <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".9rem", lineHeight: 1.55, margin: 0 }}>{p.excerpt}</p>
+                                        <h2 style={{ fontSize: "var(--cs-size-2xl)", letterSpacing: "-.01em", margin: "0 0 8px", lineHeight: 1.25 }}>{p.title}</h2>
+                                        <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-sm)", lineHeight: 1.55, margin: 0 }}>{p.excerpt}</p>
                                     </div>
                                 </article>
                             ))}

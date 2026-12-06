@@ -38,7 +38,7 @@ const ClayAuthPanel: React.FC<Props> = ({ open, onClose }) => {
             <div
                 onClick={onClose}
                 style={{
-                    position: "fixed", inset: 0, background: "rgba(26,20,17,.45)", zIndex: 1000,
+                    position: "fixed", inset: 0, background: "var(--cs-shadow-a45)", zIndex: 1000,
                     opacity: open ? 1 : 0, visibility: open ? "visible" : "hidden",
                     transition: "opacity .3s ease, visibility .3s ease",
                 }}
@@ -51,7 +51,7 @@ const ClayAuthPanel: React.FC<Props> = ({ open, onClose }) => {
                 style={{
                     position: "fixed", top: 0, right: open ? 0 : "-100vw", height: "100%",
                     background: "var(--cs-cream)", zIndex: 1001, color: INK,
-                    boxShadow: "-16px 0 50px rgba(26,20,17,.28)",
+                    boxShadow: "-16px 0 50px var(--cs-shadow-a30)",
                     transition: "right .42s cubic-bezier(.2,.7,.2,1)",
                     display: "flex", flexDirection: "column",
                 }}
@@ -61,27 +61,27 @@ const ClayAuthPanel: React.FC<Props> = ({ open, onClose }) => {
                     display: "flex", alignItems: "center", justifyContent: "space-between",
                     padding: "22px 36px", borderBottom: `1px solid ${LINE}`, flex: "none",
                 }}>
-                    <span style={{ fontSize: ".78rem", fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase" }}>
+                    <span style={{ fontSize: "var(--cs-size-2xs)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".14em", textTransform: "uppercase" }}>
                         Clay Space
                     </span>
                     <button onClick={onClose} aria-label="Close" className="clay-auth-close" style={{
                         width: 34, height: 34, border: `1px solid ${LINE}`, background: "transparent",
-                        color: INK, cursor: "pointer", fontSize: "1rem", lineHeight: 1,
+                        color: INK, cursor: "pointer", fontSize: "var(--cs-size-base)", lineHeight: 1,
                     }}>✕</button>
                 </div>
 
                 <div style={{ flex: 1, overflowY: "auto", padding: "34px 36px 40px" }}>
-                    <h2 style={{ margin: "0 0 6px", fontSize: "1.5rem", fontWeight: 700, letterSpacing: "-.01em" }}>
+                    <h2 style={{ margin: "0 0 6px", fontSize: "var(--cs-size-3xl)", fontWeight: "var(--cs-weight-bold)", letterSpacing: "-.01em" }}>
                         Sign in
                     </h2>
-                    <p style={{ margin: "0 0 26px", fontSize: ".92rem", color: MUTED }}>
+                    <p style={{ margin: "0 0 26px", fontSize: "var(--cs-size-sm)", color: MUTED }}>
                         Where&rsquo;s your account? Pick the one that fits.
                     </p>
 
                     <SignInChoices onNavigate={onClose} />
 
-                    <p style={{ margin: "10px 0 0", fontSize: ".86rem", color: MUTED }}>
-                        Can&rsquo;t get in? <Link href="/contact" onClick={onClose} className="clay-auth-link" style={{ color: INK, fontWeight: 700 }}>Contact the studio</Link>.
+                    <p style={{ margin: "10px 0 0", fontSize: "var(--cs-size-xs)", color: MUTED }}>
+                        Can&rsquo;t get in? <Link href="/contact" onClick={onClose} className="clay-auth-link" style={{ color: INK, fontWeight: "var(--cs-weight-bold)" }}>Contact the studio</Link>.
                     </p>
                 </div>
             </aside>
@@ -89,7 +89,7 @@ const ClayAuthPanel: React.FC<Props> = ({ open, onClose }) => {
             <style dangerouslySetInnerHTML={{
                 __html:
                     ".clay-auth-panel{width:min(100vw,460px);box-sizing:border-box}" +
-                    ".clay-auth-panel *{border-radius:0 !important}" +
+                    ".clay-auth-panel *{border-radius:var(--cs-radius-interactive) !important}" +
                     ".clay-auth-close:hover{background:" + INK + " !important;color:var(--cs-cream) !important}" +
                     ".clay-auth-submit:hover{background:var(--cs-orange) !important}" +
                     ".clay-auth-link:hover{color:var(--cs-orange) !important}" +

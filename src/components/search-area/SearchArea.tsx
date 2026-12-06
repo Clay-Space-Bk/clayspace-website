@@ -21,7 +21,7 @@ const SearchArea = () => {
                                     <div className="search p-relative">
                                         <input type="text" className="search-input" placeholder="Search" />
                                         <button className="tp-search-icon">
-                                            <SearchIcon strokeColor="#191919" width='24' height='24' />
+                                            <SearchIcon strokeColor="currentColor" width='24' height='24' />
                                         </button>
                                     </div>
                                 </div>
