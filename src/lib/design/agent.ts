@@ -11,10 +11,21 @@ import { leaves, safeValue, type TokenSource } from "./tokens";
    nothing itself. The browser applies the edits as a preview, and the
    designer exports tokens.json when they're happy with it.
 
-   Needs ANTHROPIC_API_KEY in the host's environment (never NEXT_PUBLIC_).
+   Two providers, chosen per request from designer mode's + menu:
+     claude  Claude Opus 5.5 through the Anthropic SDK.
+     codex   OpenAI through the Responses API; model from OPENAI_MODEL.
+   Each uses the key the designer entered for this session (sent in the
+   x-agent-key header, used for that one call, never stored here), or else
+   the host's ANTHROPIC_API_KEY / OPENAI_API_KEY. Never NEXT_PUBLIC_.
    -------------------------------------------------------------------------- */
 
 const MODEL = "claude-opus-5-5";
+// OpenAI renames its Codex-tuned models often; set OPENAI_MODEL to the current one.
+const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-5.3-codex";
+
+type Provider = "claude" | "codex";
+const LABEL: Record<Provider, string> = { claude: "Claude", codex: "Codex" };
+const ENV: Record<Provider, string> = { claude: "ANTHROPIC_API_KEY", codex: "OPENAI_API_KEY" };
 
 const SYSTEM = `You are the design-system assistant for Clay Space, a ceramic center in Greenpoint, Brooklyn. A designer is editing the website's design tokens in a live preview and asks you for changes in plain words.
 
@@ -56,30 +67,54 @@ const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
 export async function designAgent(req: Request): Promise<Response> {
-    if (!process.env.ANTHROPIC_API_KEY) {
-        return json({ error: "The design agent isn't configured on this deployment. Set ANTHROPIC_API_KEY in the host's environment variables." }, 503);
-    }
-
-    let prompt: string, tokens: TokenSource, history: Turn[];
+    let prompt: string, tokens: TokenSource, history: Turn[], provider: Provider;
     try {
         const body = await req.json();
         prompt = String(body.prompt ?? "").trim();
         tokens = body.tokens;
         history = Array.isArray(body.history) ? body.history : [];
+        provider = body.provider === "codex" ? "codex" : "claude";
         if (!prompt || prompt.length > 2000 || !tokens?.color || !tokens?.font) throw new Error();
     } catch {
         return json({ error: "Bad request." }, 400);
     }
 
+    // A key typed into designer mode wins over the host's; it is used for this call only.
+    const typed = (req.headers.get("x-agent-key") ?? "").trim();
+    if (typed && (typed.length > 400 || /\s/.test(typed))) return json({ error: "That API key doesn't look right." }, 400);
+    const key = typed || process.env[ENV[provider]] || "";
+    if (!key) {
+        return json({ error: `${LABEL[provider]} has no API key. Add one with + in the prompt bar, or set ${ENV[provider]} in the host's environment variables.` }, 503);
+    }
+
     const list = leaves(tokens).map(([path, t]) => `${path} = ${t.value}${t.use ? `  (${t.use})` : ""}`).join("\n");
-    const turns: Anthropic.Beta.BetaMessageParam[] = history
+    const turns: Turn[] = history
         .slice(-10)
         .filter((t) => (t.role === "user" || t.role === "assistant") && typeof t.content === "string")
         .map((t) => ({ role: t.role, content: t.content.slice(0, 2000) }));
-    // The API wants the conversation to open with the designer and alternate.
+    // Both APIs want the conversation to open with the designer.
     while (turns.length && turns[0].role !== "user") turns.shift();
+    const request = `Current tokens:\n${list}\n\nRequest: ${prompt}`;
 
-    const client = new Anthropic();
+    const answer = provider === "codex" ? await askCodex(key, turns, request) : await askClaude(key, turns, request);
+    if (answer instanceof Response) return answer;
+
+    let out: AgentResult;
+    try {
+        out = JSON.parse(answer);
+    } catch {
+        return json({ error: "The agent's answer couldn't be read. Try again." }, 502);
+    }
+
+    // Only real tokens and stylesheet-safe values get through.
+    const known = new Set(leaves(tokens).map(([p]) => p));
+    const changes = (out.changes ?? []).filter((c) => known.has(c.token) && typeof c.value === "string" && safeValue(c.value));
+    return json({ reply: String(out.reply ?? ""), changes, dropped: (out.changes?.length ?? 0) - changes.length, provider });
+}
+
+/** Claude Opus 5.5, structured output, server-side fallback if it declines. Returns the JSON text. */
+async function askClaude(apiKey: string, turns: Turn[], request: string): Promise<string | Response> {
+    const client = new Anthropic({ apiKey });
     let res: Anthropic.Beta.BetaMessage;
     try {
         res = await client.beta.messages.create({
@@ -89,28 +124,45 @@ export async function designAgent(req: Request): Promise<Response> {
             fallbacks: "default",
             system: SYSTEM,
             output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-            messages: [...turns, { role: "user", content: `Current tokens:\n${list}\n\nRequest: ${prompt}` }],
+            messages: [...turns, { role: "user", content: request }],
         });
     } catch (e) {
-        if (e instanceof Anthropic.RateLimitError) return json({ error: "The agent is busy. Try again in a minute." }, 429);
-        if (e instanceof Anthropic.AuthenticationError) return json({ error: "ANTHROPIC_API_KEY was rejected. Check the key in the host's settings." }, 502);
-        if (e instanceof Anthropic.APIError) return json({ error: `The agent failed (${e.status}).` }, 502);
-        return json({ error: "Couldn't reach the agent." }, 502);
+        if (e instanceof Anthropic.RateLimitError) return json({ error: "Claude is busy. Try again in a minute." }, 429);
+        if (e instanceof Anthropic.AuthenticationError) return json({ error: "Claude rejected the API key." }, 502);
+        if (e instanceof Anthropic.APIError) return json({ error: `Claude failed (${e.status}).` }, 502);
+        return json({ error: "Couldn't reach Claude." }, 502);
     }
+    if (res.stop_reason === "refusal") return json({ reply: "Claude declined that request.", changes: [] });
+    if (res.stop_reason === "max_tokens") return json({ error: "The answer was cut off. Try a smaller request." }, 502);
+    return res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+}
 
-    if (res.stop_reason === "refusal") return json({ reply: "The agent declined that request.", changes: [] });
-    if (res.stop_reason === "max_tokens") return json({ error: "The agent's answer was cut off. Try a smaller request." }, 502);
-
-    const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    let out: AgentResult;
+/** OpenAI's Responses API with a strict JSON schema. Returns the JSON text. */
+async function askCodex(apiKey: string, turns: Turn[], request: string): Promise<string | Response> {
+    let res: globalThis.Response;
     try {
-        out = JSON.parse(text);
+        res = await fetch("https://api.openai.com/v1/responses", {
+            method: "POST",
+            headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+            body: JSON.stringify({
+                model: OPENAI_MODEL,
+                instructions: SYSTEM,
+                input: [...turns, { role: "user", content: request }],
+                text: { format: { type: "json_schema", name: "token_edits", schema: SCHEMA, strict: true } },
+            }),
+        });
     } catch {
-        return json({ error: "The agent's answer couldn't be read. Try again." }, 502);
+        return json({ error: "Couldn't reach Codex." }, 502);
     }
-
-    // Only real tokens and stylesheet-safe values get through.
-    const known = new Set(leaves(tokens).map(([p]) => p));
-    const changes = (out.changes ?? []).filter((c) => known.has(c.token) && typeof c.value === "string" && safeValue(c.value));
-    return json({ reply: String(out.reply ?? ""), changes, dropped: (out.changes?.length ?? 0) - changes.length });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+        if (res.status === 401) return json({ error: "Codex rejected the API key." }, 502);
+        if (res.status === 429) return json({ error: "Codex is busy or out of quota. Try again later." }, 429);
+        const msg = typeof data?.error?.message === "string" ? data.error.message.slice(0, 200) : "";
+        return json({ error: `Codex failed (${res.status})${msg ? `: ${msg}` : ""}. The model is ${OPENAI_MODEL}; set OPENAI_MODEL to change it.` }, 502);
+    }
+    type Part = { type: string; text?: string; refusal?: string };
+    const parts: Part[] = (data?.output ?? []).flatMap((o: { type: string; content?: Part[] }) => (o.type === "message" ? o.content ?? [] : []));
+    if (parts.some((p) => p.type === "refusal")) return json({ reply: "Codex declined that request.", changes: [] });
+    return parts.filter((p) => p.type === "output_text").map((p) => p.text ?? "").join("");
 }

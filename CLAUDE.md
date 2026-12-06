@@ -48,13 +48,22 @@ source of truth and are worth opening before non-trivial work:
   Signing in lands on **`/admin/`**: designer mode or the live site.
   **Designer mode** (`/admin/design/`) is the style guide on a working copy
   of the tokens, with a prompt bar. The proxy answers its agent at
-  `POST /admin/design/agent/` (`src/lib/design/agent.ts`, Claude API, needs
-  `ANTHROPIC_API_KEY` on Vercel). Edits are a browser-only preview applied
+  `POST /admin/design/agent/` (`src/lib/design/agent.ts`). The prompt bar's
+  **+** toggles Claude or Codex and takes a per-tab API key (memory only,
+  sent as `x-agent-key`); blank falls back to `ANTHROPIC_API_KEY` /
+  `OPENAI_API_KEY` (+ `OPENAI_MODEL`) on Vercel. Edits are a browser-only preview applied
   as `--cs-*` overrides; the **version button** (installed package version)
   downloads `tokens.json` stamped with the next patch to release through
   clayspace-tokens. Its nav also renders README, SITEMAP, FEATURES and API
   markdown at build time (`src/app/admin/design/page.tsx`). `src/lib/design/tokens.ts#toVars` mirrors the
   package's `build.mjs` — keep them in step.
+
+- **Admin design changes need a version up and approval.** Designer mode
+  is preview-only. A release is: next version, written change notes
+  (the download is refused without them; they land in `meta.release`),
+  an approved PR in clayspace-tokens, a tag, then an approved sync PR here —
+  merging `main` deploys production. Never self-approve, never push tokens
+  straight to `main`. Policy in README, "Releasing design changes from Admin".
 
 - **The token package is vendored.** `@clayspace/tokens` installs from
   `vendor/clayspace-tokens` (`file:`), so CI and Vercel need no access to the

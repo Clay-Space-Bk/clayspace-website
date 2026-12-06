@@ -128,6 +128,35 @@ before.
 
 ---
 
+## Releasing design changes from Admin — policy
+
+Designer mode (`/admin/design/`) edits a **preview only**. Nothing changed
+there — by hand or by the Claude / Codex agent — reaches the live site until it
+has been versioned, written up and approved. No exceptions for "small" changes.
+
+1. **Version up.** Every release gets a new `@clayspace/tokens` version. The
+   version button stamps the next patch (`0.4.0` → `0.4.1`) — right for value
+   changes. Adding or removing a token is a minor bump; renaming one is a major
+   bump: edit `meta.version` before opening the PR.
+2. **Notes on the changes.** The download is refused until the designer writes
+   release notes: *what* changed and *why*. The file carries them in
+   `meta.release` with the generated `token: from → to` list, the date and
+   `"status": "awaiting approval"`. Paste the same notes into the PR.
+3. **Approval in clayspace-tokens.** Open a PR there replacing `tokens.json`.
+   A second person — the studio owner or their named reviewer, never the
+   person who made the change — approves it after checking the preview. Only
+   then merge, set `meta.release.status` to `"approved"`, and tag `vX.Y.Z`.
+4. **Approval here.** Run `npm run tokens:sync -- vX.Y.Z` on a branch and open
+   a PR to this repo quoting the same notes. It needs the same approval before
+   merging, because **merging to `main` deploys production on Vercel**.
+
+Never push token changes straight to `main` in either repo, and never approve
+your own release. GitHub does not enforce this yet — branch protection is off
+on this repo and unavailable on the tokens repo's current plan — so until it is
+switched on, this policy is the control.
+
+---
+
 ## Known placeholders
 
 These are deliberate and tracked. Don't "fix" them without the real asset.

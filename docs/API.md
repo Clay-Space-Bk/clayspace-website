@@ -15,30 +15,38 @@ Designer mode's prompt bar. Answered by `src/proxy.ts`, implemented in
 | --- | --- |
 | **Who** | A signed-in admin only (gate cookie), same origin only |
 | **Where** | Vercel and `next dev`. Not in a static export |
-| **Model** | Claude Opus 5.5 through the Anthropic SDK, structured JSON output, server-side fallback on a refusal |
-| **Needs** | `ANTHROPIC_API_KEY` in the host's environment, never `NEXT_PUBLIC_` |
+| **Agents** | `claude` (default): Claude Opus 5.5 through the Anthropic SDK, structured JSON output, server-side fallback on a refusal. `codex`: OpenAI's Responses API with a strict JSON schema, model `OPENAI_MODEL` (default `gpt-5.3-codex`) |
+| **Keys** | The key typed into the prompt bar's **+** panel, sent as the `x-agent-key` header for that request only; otherwise `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` in the host's environment. Never `NEXT_PUBLIC_` |
+
+The **+** panel toggles the agent and takes a key per agent. Typed keys live in
+the tab's memory only — not localStorage — so a reload clears them, and the
+server uses them for the one call without storing them.
 
 Request:
 
 ```json
-{ "prompt": "make the orange warmer", "tokens": { "…": "the working tokens.json" }, "history": [{ "role": "user", "content": "…" }] }
+{ "prompt": "make the orange warmer", "provider": "claude", "tokens": { "…": "the working tokens.json" }, "history": [{ "role": "user", "content": "…" }] }
 ```
 
 Response:
 
 ```json
-{ "reply": "Warmed the orange slightly.", "changes": [{ "token": "color.primary.orange", "value": "#F04A1E" }], "dropped": 0 }
+{ "reply": "Warmed the orange slightly.", "changes": [{ "token": "color.primary.orange", "value": "#F04A1E" }], "dropped": 0, "provider": "claude" }
 ```
 
 `changes` only ever names existing token paths with stylesheet-safe values;
 anything else is dropped and counted. The agent changes nothing itself — the
-browser applies the edits as a preview, and **the version button** downloads
-`tokens.json` (with the next patch version) to release through
-clayspace-tokens: replace `tokens.json` there, tag, then
-`npm run tokens:sync -- <tag>` here.
+browser applies the edits as a preview. **The version button** opens the
+release panel: it lists the changes, requires written notes, and downloads
+`tokens.json` with the next patch version and a `meta.release` block marked
+`awaiting approval`. Going live needs an approved PR in clayspace-tokens, a
+tag, and an approved `npm run tokens:sync -- <tag>` PR here — see the
+README's release policy.
 
 Errors come back as `{ "error": "…" }` with 400 (bad request), 401 (not
-signed in), 429 (rate limited), 502 (the model failed) or 503 (no key).
+signed in), 429 (rate limited), 502 (the model failed or rejected the key) or
+503 (no key typed and none on the host). A Codex 4xx carries OpenAI's own
+message — "model not found" means `OPENAI_MODEL` needs the current name.
 
 ## Sawyer — API client and MCP server
 

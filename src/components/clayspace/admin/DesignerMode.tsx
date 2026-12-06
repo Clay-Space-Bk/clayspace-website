@@ -51,6 +51,16 @@ function paint(doc: Document | null | undefined, vars: Record<string, string>) {
 
 const shortName = (path: string) => path.split(".").pop();
 
+/* The coding agents the prompt bar can ask. A key typed here lives in React
+   state only — never localStorage — so it is gone on reload and no other
+   script on this origin can read it back. Blank means the host's own key. */
+type Agent = "claude" | "codex";
+const NOTES_MIN = 10;
+const AGENTS: [Agent, string, string][] = [
+    ["claude", "Claude", "Anthropic API key"],
+    ["codex", "Codex", "OpenAI API key"],
+];
+
 export default function DesignerMode({ docs, version }: { docs: Record<DocKey, string>; version: string }) {
     const [tokens, setTokens] = useState<TokenSource>(() => clone(PACKAGE_SOURCE));
     const [undo, setUndo] = useState<TokenSource[]>([]);
@@ -60,6 +70,11 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
     const [open, setOpen] = useState(false);
     const [view, setViewState] = useState<View>("guide");
     const [menu, setMenu] = useState(false);
+    const [agent, setAgent] = useState<Agent>("claude");
+    const [keys, setKeys] = useState<Record<Agent, string>>({ claude: "", codex: "" });
+    const [plus, setPlus] = useState(false);
+    const [release, setRelease] = useState(false);
+    const [notes, setNotes] = useState("");
     const frame = useRef<HTMLIFrameElement>(null);
     const log = useRef<HTMLDivElement>(null);
     const loaded = useRef(false);
@@ -112,6 +127,26 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
         return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", esc); };
     }, [menu]);
 
+    // Same for the release panel.
+    useEffect(() => {
+        if (!release) return;
+        const outside = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".cs-dm-release, .cs-dm-version")) setRelease(false); };
+        const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setRelease(false); };
+        document.addEventListener("pointerdown", outside);
+        document.addEventListener("keydown", esc);
+        return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", esc); };
+    }, [release]);
+
+    // Same for the + panel.
+    useEffect(() => {
+        if (!plus) return;
+        const outside = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".cs-dm-plus-wrap")) setPlus(false); };
+        const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPlus(false); };
+        document.addEventListener("pointerdown", outside);
+        document.addEventListener("keydown", esc);
+        return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", esc); };
+    }, [plus]);
+
     useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [msgs, open]);
 
     const commit = (next: TokenSource) => { setUndo((u) => [...u.slice(-29), tokens]); setTokens(next); };
@@ -127,8 +162,8 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
         try {
             const res = await fetch("/admin/design/agent/", {
                 method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ prompt: ask, tokens, history }),
+                headers: { "content-type": "application/json", ...(keys[agent].trim() ? { "x-agent-key": keys[agent].trim() } : {}) },
+                body: JSON.stringify({ prompt: ask, tokens, history, provider: agent }),
             });
             const data = await res.json().catch(() => ({ error: res.status === 401 ? "Your session ended. Sign in again." : "The agent isn't available here." }));
             if (!res.ok || data.error) throw new Error(data.error ?? `The agent failed (${res.status}).`);
@@ -147,15 +182,30 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
         }
     }
 
+    /* Release policy (README, "Releasing design changes from Admin"): a
+       download is a release candidate. It carries the next version and the
+       designer's notes, and stays "awaiting approval" until a second person
+       approves the PR in clayspace-tokens. No notes, no download. */
     function exportJson() {
+        const why = notes.trim();
+        if (why.length < NOTES_MIN) return;
         const out = clone(tokens);
         out.meta.version = nextPatch(version);
+        out.meta.release = {
+            version: out.meta.version,
+            previous: version,
+            date: new Date().toISOString().slice(0, 10),
+            status: "awaiting approval",
+            notes: why,
+            changes: changes.map((c) => `${c.path}: ${c.from} → ${c.to}`),
+        };
         const blob = new Blob([JSON.stringify(out, null, 2) + "\n"], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `tokens-v${out.meta.version}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
+        setRelease(false);
     }
 
     const reset = () => { if (changes.length && confirm(`Discard all ${changes.length} changes and go back to the package's values?`)) commit(clone(PACKAGE_SOURCE)); };
@@ -166,8 +216,8 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
     return (
         <div className="cs-dm">
             <nav className="clay-top-nav cs-dm-nav" aria-label="Designer">
-                <button type="button" className="clay-top-nav-signin cs-dm-version" onClick={exportJson} disabled={!changes.length}
-                    title={changes.length ? `Download tokens.json as v${nextPatch(version)} — ${changes.map((c) => `${shortName(c.path)}: ${c.from} → ${c.to}`).join(", ")}` : `@clayspace/tokens v${version}, as installed`}>
+                <button type="button" className="clay-top-nav-signin cs-dm-version" onClick={() => setRelease((r) => !r)} disabled={!changes.length} aria-expanded={release}
+                    title={changes.length ? `Prepare v${nextPatch(version)} for approval` : `@clayspace/tokens v${version}, as installed`}>
                     v{changes.length ? nextPatch(version) : version}
                     {!!changes.length && <span className="cs-dm-badge" aria-label={`${changes.length} unreleased changes`}>{changes.length}</span>}
                 </button>
@@ -205,6 +255,24 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
                     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3H4v14h4" /><path d="M13 6l4 4-4 4M17 10H8" /></svg>
                 </a>
             </nav>
+            {release && !!changes.length && (
+                <div className="cs-dm-release" role="dialog" aria-label={`Release v${nextPatch(version)}`}>
+                    <p className="cs-dm-panel-label">Release v{nextPatch(version)} · from v{version}</p>
+                    <ul className="cs-dm-release-list">
+                        {changes.map((c) => <li key={c.path}><code>{c.path}</code> {c.from} → <strong>{c.to}</strong></li>)}
+                    </ul>
+                    <label className="cs-dm-panel-label" htmlFor="cs-dm-notes">Change notes — what and why</label>
+                    <textarea id="cs-dm-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} maxLength={2000} />
+                    <p className="cs-dm-panel-note">
+                        Required. Nothing goes live from here: the download is a release candidate marked
+                        &ldquo;awaiting approval&rdquo;. Open a PR in clayspace-tokens with these notes; a second person approves it
+                        before it is tagged and synced to the site.
+                    </p>
+                    <button type="button" className="cs-dm-release-go" onClick={exportJson} disabled={notes.trim().length < NOTES_MIN}>
+                        Download v{nextPatch(version)} for approval
+                    </button>
+                </div>
+            )}
             <Link href="/admin/" className="cs-dm-logo" aria-label="Back to admin">
                 <Image width={84} src={clayspaceLogo} alt="" priority />
             </Link>
@@ -240,11 +308,38 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
                         {busy && <div className="cs-dm-msg" data-role="assistant"><span className="cs-dm-dots" aria-label="Working"><i /><i /><i /></span></div>}
                     </div>
                 )}
-                <form className="cs-dm-input" onSubmit={(e) => { e.preventDefault(); send(); }} onFocus={() => setOpen(true)}>
+                <form className="cs-dm-input" onSubmit={(e) => { e.preventDefault(); send(); }}>
+                    <div className="cs-dm-plus-wrap">
+                        <button type="button" className={`cs-dm-plus${plus ? " is-open" : ""}`} onClick={() => setPlus((p) => !p)} aria-expanded={plus}
+                            aria-label={`Agent settings — ${AGENTS.find(([a]) => a === agent)![1]}`} title={`Agent: ${AGENTS.find(([a]) => a === agent)![1]}`}>
+                            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                            <i className="cs-dm-plus-dot" data-agent={agent} aria-hidden="true" />
+                        </button>
+                        {plus && (
+                            <div className="cs-dm-panel" role="dialog" aria-label="Coding agent">
+                                <p className="cs-dm-panel-label">Coding agent</p>
+                                <div className="cs-dm-seg" role="radiogroup" aria-label="Coding agent">
+                                    {AGENTS.map(([a, label]) => (
+                                        <button key={a} type="button" role="radio" aria-checked={agent === a} className={agent === a ? "is-on" : ""} onClick={() => setAgent(a)}>
+                                            {label}{keys[a] && <i className="cs-dm-keyed" aria-label="key set" />}
+                                        </button>
+                                    ))}
+                                </div>
+                                <label className="cs-dm-panel-label" htmlFor="cs-dm-key">{AGENTS.find(([a]) => a === agent)![2]}</label>
+                                <div className="cs-dm-key">
+                                    <input id="cs-dm-key" type="password" autoComplete="off" spellCheck={false} value={keys[agent]}
+                                        onChange={(e) => setKeys((k) => ({ ...k, [agent]: e.target.value }))} />
+                                    {keys[agent] && <button type="button" onClick={() => setKeys((k) => ({ ...k, [agent]: "" }))}>Clear</button>}
+                                </div>
+                                <p className="cs-dm-panel-note">Kept for this tab only and sent with each request. Leave blank to use the host&rsquo;s key.</p>
+                            </div>
+                        )}
+                    </div>
                     <textarea
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
                         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
+                        onFocus={() => setOpen(true)}
                         rows={1}
                         maxLength={2000}
                         aria-label="Ask the design agent"
@@ -268,7 +363,7 @@ function Intro({ changes, version }: { changes: { path: string; from: string; to
                 <h1 style={{ fontSize: "var(--cs-size-display-l)", fontWeight: "var(--cs-weight-bold)", letterSpacing: "-.02em", color: "var(--cs-oxblood)", margin: 0 }}>Clay Space tokens</h1>
                 {!!changes.length && (
                     <p style={{ color: "var(--cs-oxblood-a60)", fontSize: "var(--cs-size-sm)", margin: "14px 0 0" }}>
-                        {changes.length} unreleased change{changes.length > 1 ? "s" : ""}, to ship as v{nextPatch(version)}: {changes.map((c) => c.path.split(".").pop()).join(", ")}.
+                        {changes.length} unreleased change{changes.length > 1 ? "s" : ""}, to release as v{nextPatch(version)} once approved: {changes.map((c) => c.path.split(".").pop()).join(", ")}.
                     </p>
                 )}
             </div>
@@ -283,6 +378,9 @@ const CSS = `
 body:has(.cs-dm){background:${EGGSHELL};padding-right:0!important}
 /* lines up with the page copy, which starts at the same clamp() */
 .cs-dm-nav{left:clamp(24px, 14vw, 140px);max-width:calc(100vw - clamp(24px, 14vw, 140px) - 130px);flex-wrap:wrap}
+/* tighter spacing until the bar has room, like the home menu's compact range */
+@media (min-width:900px) and (max-width:1199px){.cs-dm-nav{flex-wrap:nowrap}.cs-dm-nav .clay-top-nav-link{padding:11px 8px;font-size:var(--cs-size-xs)}
+  .cs-dm-nav .clay-top-nav-signin{padding:11px 10px;font-size:var(--cs-size-xs)}.cs-dm-nav .clay-top-nav-icon{width:32px}.cs-dm-nav .clay-top-nav-sep{margin:0 3px}}
 /* headings in designer mode are regular weight, inline styles included */
 .cs-dm :is(h1,h2,h3,h4,h5,h6){font-weight:var(--cs-weight-regular)!important}
 .cs-dm-nav .clay-top-nav-link,.cs-dm-nav .clay-top-nav-icon{text-decoration:none;color:var(--cs-oxblood)}
@@ -336,7 +434,7 @@ body:has(.cs-dm){background:${EGGSHELL};padding-right:0!important}
 .cs-dm-dots i{width:7px;height:7px;border-radius:50%;background:var(--cs-oxblood-a45);animation:cs-dm-bounce 1.1s ease-in-out infinite}
 .cs-dm-dots i:nth-child(2){animation-delay:.15s}.cs-dm-dots i:nth-child(3){animation-delay:.3s}
 @keyframes cs-dm-bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
-.cs-dm-input{display:flex;align-items:flex-end;gap:10px;padding:10px 10px 10px 22px;background:#fff;border-radius:30px;
+.cs-dm-input{display:flex;align-items:flex-end;gap:10px;padding:10px 10px 10px 8px;background:#fff;border-radius:30px;
   box-shadow:0 10px 34px var(--cs-shadow-a16),0 0 0 1px var(--cs-oxblood-a12);transition:box-shadow .2s ease}
 .cs-dm-input:focus-within{box-shadow:0 12px 40px var(--cs-shadow-a16),0 0 0 1px var(--cs-oxblood-a28)}
 .cs-dm-input textarea{flex:1;resize:none;height:24px;min-height:24px;box-shadow:none;border-radius:0;max-height:180px;margin:8px 0;padding:0;border:0;outline:none;background:transparent;
@@ -345,5 +443,34 @@ body:has(.cs-dm){background:${EGGSHELL};padding-right:0!important}
   background:var(--cs-oxblood);color:#fff;transition:background .2s ease,opacity .2s ease}
 .cs-dm-send:not(:disabled):hover{background:var(--cs-orange)}
 .cs-dm-send:disabled{opacity:.22;cursor:default}
-@media (max-width:899px){.cs-dm-nav{left:12px;top:12px;max-width:calc(100vw - 112px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--cs-cream)}.cs-dm-nav::-webkit-scrollbar{display:none}.cs-dm-dropdown{position:fixed;top:64px;left:12px}.cs-dm-logo{top:10px;right:12px}.cs-dm-logo img{width:72px;height:auto}}
+.cs-dm-release{position:fixed;z-index:1003;top:84px;left:clamp(24px, 14vw, 140px);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 200px);overflow:auto;
+  padding:20px;background:#fff;border-radius:var(--cs-radius-card);box-shadow:0 12px 40px var(--cs-shadow-a16),0 0 0 1px var(--cs-oxblood-a12);color:var(--cs-oxblood)}
+.cs-dm-release-list{margin:0 0 16px;padding:0;list-style:none;font-size:var(--cs-size-xs);line-height:1.6}
+.cs-dm-release-list code{font-size:inherit;color:var(--cs-oxblood-a60)}
+.cs-dm-release textarea{display:block;width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--cs-oxblood-a18);border-radius:0;resize:vertical;
+  background:var(--cs-form-fill);color:var(--cs-oxblood);font:inherit;box-shadow:none}
+.cs-dm-release textarea:focus{outline:none;border-color:var(--cs-oxblood)}
+.cs-dm-release-go{margin-top:14px;width:100%;padding:12px 16px;border:0;border-radius:0;background:var(--cs-orange);color:#fff;font:inherit;cursor:pointer}
+.cs-dm-release-go:disabled{opacity:.35;cursor:default}
+.cs-dm-plus-wrap{position:relative;flex:none;align-self:flex-end}
+.cs-dm-plus{position:relative;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:transparent;color:var(--cs-oxblood);transition:background .15s}
+.cs-dm-plus:hover,.cs-dm-plus.is-open{background:var(--cs-oxblood-a12)}
+.cs-dm-plus.is-open svg{transform:rotate(45deg)}
+.cs-dm-plus svg{transition:transform .15s}
+.cs-dm-plus-dot{position:absolute;right:7px;bottom:7px;width:7px;height:7px;border-radius:50%;background:var(--cs-orange);box-shadow:0 0 0 2px #fff}
+.cs-dm-plus-dot[data-agent=codex]{background:var(--cs-oxblood)}
+.cs-dm-panel{position:absolute;left:-10px;bottom:calc(100% + 18px);width:min(320px,calc(100vw - 32px));padding:18px;background:#fff;
+  border-radius:var(--cs-radius-card);box-shadow:0 12px 40px var(--cs-shadow-a16),0 0 0 1px var(--cs-oxblood-a12);color:var(--cs-oxblood);text-align:left}
+.cs-dm-panel-label{display:block;margin:0 0 8px;font-size:var(--cs-size-xs);font-weight:var(--cs-weight-medium);letter-spacing:.04em;text-transform:uppercase;color:var(--cs-oxblood-a60)}
+.cs-dm-seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;margin:0 0 16px;background:var(--cs-oxblood-a12);border-radius:999px}
+.cs-dm-seg button{position:relative;border:0;border-radius:999px;padding:8px 10px;background:transparent;color:var(--cs-oxblood);font:inherit;cursor:pointer}
+.cs-dm-seg button.is-on{background:#fff;box-shadow:0 1px 4px var(--cs-shadow-a16)}
+.cs-dm-keyed{display:inline-block;width:6px;height:6px;margin-left:6px;vertical-align:middle;border-radius:50%;background:var(--cs-ok)}
+.cs-dm-key{display:flex;gap:6px}
+.cs-dm-key input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid var(--cs-oxblood-a18);border-radius:0;background:var(--cs-form-fill);color:var(--cs-oxblood);font:inherit}
+.cs-dm-key input:focus{outline:none;border-color:var(--cs-oxblood)}
+.cs-dm-key button{flex:none;border:1px solid var(--cs-oxblood-a18);border-radius:0;background:transparent;padding:0 12px;color:var(--cs-oxblood);font:inherit;font-size:var(--cs-size-xs);cursor:pointer}
+.cs-dm-panel-note{margin:10px 0 0;font-size:var(--cs-size-xs);line-height:1.45;color:var(--cs-oxblood-a60)}
+@media (max-width:899px){.cs-dm-nav{left:12px;top:12px;max-width:calc(100vw - 112px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--cs-cream)}.cs-dm-nav::-webkit-scrollbar{display:none}.cs-dm-dropdown{position:fixed;top:64px;left:12px}.cs-dm-release{top:64px;left:12px}.cs-dm-logo{top:10px;right:12px}.cs-dm-logo img{width:72px;height:auto}}
 `;
