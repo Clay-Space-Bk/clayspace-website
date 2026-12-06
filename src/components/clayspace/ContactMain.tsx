@@ -121,7 +121,11 @@ const ContactMain = () => {
                 <section style={{ padding: "0 48px 90px clamp(24px, 14vw, 140px)" }}>
                     <div style={wrap}>
                         <h2 style={{ fontSize: "1.5rem", letterSpacing: "-.02em", margin: "0 0 16px" }}>Find us</h2>
-                        <div style={{ borderRadius: 18, overflow: "hidden", border: "1px solid var(--cs-oxblood-a18)", boxShadow: "0 12px 30px rgba(31,26,23,.08)" }}>
+                        {/* Google's embed can't be restyled from outside, so it is tinted
+                            to a clay duotone: greyscale, then cream multiplied over the
+                            lights and oxblood screened over the darks. The layers ignore
+                            the pointer, so the map still pans and zooms. */}
+                        <div className="cs-map" style={{ borderRadius: 18, overflow: "hidden", border: "1px solid var(--cs-oxblood-a18)", boxShadow: "0 12px 30px rgba(31,26,23,.08)" }}>
                             <iframe
                                 title="Clay Space — 275 Calyer Street, Greenpoint, Brooklyn"
                                 src="https://maps.google.com/maps?q=275%20Calyer%20Street%2C%20Brooklyn%2C%20NY%2011222&z=16&output=embed"
@@ -132,11 +136,15 @@ const ContactMain = () => {
                                 referrerPolicy="no-referrer-when-downgrade"
                                 allowFullScreen
                             />
+                            <span className="cs-map-tint cs-map-tint-light" aria-hidden="true" />
+                            <span className="cs-map-tint cs-map-tint-dark" aria-hidden="true" />
                         </div>
-                        <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".85rem", margin: "12px 0 0" }}>
-                            275 Calyer Street, Greenpoint, Brooklyn, NY 11222 ·{" "}
-                            <a href="https://maps.google.com/?q=275+Calyer+Street,+Brooklyn,+NY+11222" target="_blank" rel="noopener noreferrer" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>Get directions &rarr;</a>
-                        </p>
+                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px", marginTop: 16 }}>
+                            <a href="https://maps.google.com/?q=275+Calyer+Street,+Brooklyn,+NY+11222" target="_blank" rel="noopener noreferrer" className="cs-map-btn">Get directions &rarr;</a>
+                            <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".85rem" }}>
+                                275 Calyer Street, Greenpoint, Brooklyn, NY 11222
+                            </span>
+                        </div>
                     </div>
                 </section>
             </main>
