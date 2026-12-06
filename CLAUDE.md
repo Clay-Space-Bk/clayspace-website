@@ -112,7 +112,7 @@ are for reference.
 | Orange | `#EE552B` — not `#F95C20` |
 | Ink / dark grounds | `#5D1509` oxblood |
 | Ground | `#FAF1E0` cream |
-| Nav rail | taupe `#6B5D54`, `min(100vw, 460px)` |
+| Nav rail | taupe `#6B5D54`; mobile: 56px icon strip, opens on hover/tap to `min(100vw - 48px, 460px)` |
 | Typeface | Apfel Grotezk — 400 / 500 / 700, no 600 cut |
 | Cards | 18px radius; interactive elements square |
 | Organic blobs | brand marks only — logo and hero CTA |
