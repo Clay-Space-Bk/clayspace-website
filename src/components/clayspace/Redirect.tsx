@@ -36,7 +36,7 @@ export default function Redirect({ to, label }: { to: string; label?: string }) 
                     gap: 14,
                 }}
             >
-                <h1 style={{ fontSize: "1.5rem", margin: 0 }}>
+                <h1 style={{ fontSize: "var(--cs-size-3xl)", margin: 0 }}>
                     {label ? `${label} has moved` : "This page has moved"}
                 </h1>
                 <p style={{ margin: 0 }}>

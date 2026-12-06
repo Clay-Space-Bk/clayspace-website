@@ -73,7 +73,7 @@ const scssBody =
 writeFileSync(new URL('./dist/tokens.scss', import.meta.url), banner('scss') + scssBody);
 
 /* ── TypeScript — for theme objects that are JavaScript, not CSS. ── */
-const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const tsBody =
 	`export const tokens = {\n` +
 	tokens.map(([n, v]) => `\t${camel(n)}: ${JSON.stringify(v)},`).join('\n') +

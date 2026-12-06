@@ -6,7 +6,7 @@ const ShopModernFooter = () => {
     return (
         <footer>
             {/* -- footer area start -- */}
-            <div className="tp-footer-area tp-footer-shop-style pt-60 pb-30" style={{ backgroundColor: "#4D3D30" }}>
+            <div className="tp-footer-area tp-footer-shop-style pt-60 pb-30" style={{ backgroundColor: "var(--cs-brown)" }}>
                 <div className="container-fluid p-0">
                     <div className="tp-footer-shop-top">
                         <div className="row gx-0">
@@ -66,7 +66,7 @@ const ShopModernFooter = () => {
                     <div className="tp-footer-shop-big-text">
                         <div className="row">
                             <div className="col-lg-12">
-                                <div className="tp-hero-shop-title tp-char-animation" style={{ fontWeight: 400 }}>clay space</div>
+                                <div className="tp-hero-shop-title tp-char-animation" style={{ fontWeight: "var(--cs-weight-regular)" }}>clay space</div>
                             </div>
                         </div>
                     </div>

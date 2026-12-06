@@ -39,8 +39,8 @@ const SignInChoices = ({ onNavigate }: { onNavigate?: () => void }) => (
     <div>
     {doors.map((d) => (
         <div key={d.title} style={{ borderTop: `1px solid ${LINE}`, padding: "20px 0 22px" }}>
-            <h3 style={{ margin: "0 0 6px", fontSize: "1.05rem", fontWeight: 700 }}>{d.title}</h3>
-            <p style={{ margin: "0 0 14px", fontSize: ".9rem", lineHeight: 1.55, color: MUTED }}>{d.body}</p>
+            <h3 style={{ margin: "0 0 6px", fontSize: "var(--cs-size-lg)", fontWeight: "var(--cs-weight-bold)" }}>{d.title}</h3>
+            <p style={{ margin: "0 0 14px", fontSize: "var(--cs-size-sm)", lineHeight: 1.55, color: MUTED }}>{d.body}</p>
             {d.external ? (
                 <a href={d.href} target="_blank" rel="noopener" className="clay-auth-submit" style={btn}>
                     {d.cta} <span aria-hidden="true">&#8599;</span>
@@ -58,7 +58,7 @@ const SignInChoices = ({ onNavigate }: { onNavigate?: () => void }) => (
 const btn: React.CSSProperties = {
     display: "inline-flex", alignItems: "center", gap: 8, height: 46, padding: "0 20px",
     background: INK, color: "var(--cs-cream)", textDecoration: "none",
-    fontSize: ".92rem", fontWeight: 700, letterSpacing: ".01em",
+    fontSize: "var(--cs-size-sm)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".01em",
 };
 
 export default SignInChoices;

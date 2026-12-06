@@ -9,8 +9,8 @@ import { submitForm, formFields } from "@/lib/integrations/submitForm";
 
 const wrap: React.CSSProperties = { maxWidth: 1080, margin: 0, padding: 0 };
 const input: React.CSSProperties = {
-    width: "100%", border: "1px solid var(--cs-oxblood-a18)", borderRadius: 0, background: "var(--cs-form-fill)",
-    padding: "13px 14px", fontSize: ".98rem", color: "var(--cs-oxblood)", outline: "none", fontFamily: "inherit",
+    width: "100%", border: "1px solid var(--cs-oxblood-a18)", borderRadius: "var(--cs-radius-interactive)", background: "var(--cs-form-fill)",
+    padding: "13px 14px", fontSize: "var(--cs-size-base)", color: "var(--cs-oxblood)", outline: "none", fontFamily: "inherit",
 };
 
 const routing: [string, string][] = [
@@ -42,10 +42,10 @@ const ContactMain = () => {
 
             <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{ minHeight: "44vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: "linear-gradient(rgba(26,20,17,.32), rgba(26,20,17,.55)), url(/assets/img/clayspace/about/about-5.jpg)",
+                    backgroundImage: "linear-gradient(var(--cs-shadow-a30), var(--cs-shadow-a55)), url(/assets/img/clayspace/about/about-5.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 52px clamp(24px, 14vw, 140px)" }}>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.2rem,5.5vw,3.8rem)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>Contact us</h1>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-m)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>Contact us</h1>
                     </div>
                 </section>
 
@@ -54,48 +54,48 @@ const ContactMain = () => {
 
                         {/* left — studio info */}
                         <div>
-                            <h2 style={{ fontSize: "1.5rem", letterSpacing: "-.02em", margin: "0 0 4px" }}>Visit the studio</h2>
+                            <h2 style={{ fontSize: "var(--cs-size-3xl)", letterSpacing: "-.02em", margin: "0 0 4px" }}>Visit the studio</h2>
                             <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: "0 0 22px", lineHeight: 1.6 }}>
                                 275 Calyer Street, Greenpoint, Brooklyn, NY 11222 — a 7-minute walk from the Greenpoint Ave <b>G</b> stop.
                             </p>
-                            <p style={{ color: "var(--cs-oxblood)", fontWeight: 700, margin: "0 0 4px" }}>Hours</p>
+                            <p style={{ color: "var(--cs-oxblood)", fontWeight: "var(--cs-weight-bold)", margin: "0 0 4px" }}>Hours</p>
                             <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: "0 0 22px", lineHeight: 1.6 }}>
-                                Mon–Sat 10am–9:30pm · Sun 10am–9pm<br /><span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".9rem" }}>Summer: daily 10am–9pm · Members 24/7</span>
+                                Mon–Sat 10am–9:30pm · Sun 10am–9pm<br /><span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-sm)" }}>Summer: daily 10am–9pm · Members 24/7</span>
                             </p>
-                            <p style={{ color: "var(--cs-oxblood)", fontWeight: 700, margin: "0 0 6px" }}>Email</p>
+                            <p style={{ color: "var(--cs-oxblood)", fontWeight: "var(--cs-weight-bold)", margin: "0 0 6px" }}>Email</p>
                             <p style={{ margin: "0 0 26px", lineHeight: 1.9 }}>
-                                <a href="mailto:info@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>info@clayspacebk.com</a> — general<br />
-                                <a href="mailto:education@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>education@clayspacebk.com</a> — classes<br />
-                                <a href="mailto:support@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>support@clayspacebk.com</a> — firing & shop
+                                <a href="mailto:info@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>info@clayspacebk.com</a> — general<br />
+                                <a href="mailto:education@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>education@clayspacebk.com</a> — classes<br />
+                                <a href="mailto:support@clayspacebk.com" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>support@clayspacebk.com</a> — firing & shop
                             </p>
                             {/* Shown once a real studio line is set in src/lib/integrations
                                 (STUDIO_PHONE); add `telephone` to structured-data.ts then too. */}
                             {STUDIO_PHONE && (
                                 <>
-                                    <p style={{ color: "var(--cs-oxblood)", fontWeight: 700, margin: "0 0 6px" }}>Phone</p>
+                                    <p style={{ color: "var(--cs-oxblood)", fontWeight: "var(--cs-weight-bold)", margin: "0 0 6px" }}>Phone</p>
                                     <p style={{ margin: "0 0 26px", lineHeight: 1.9 }}>
-                                        <a href={`tel:${STUDIO_PHONE.replace(/[^+\d]/g, "")}`} style={{ color: "var(--cs-orange)", fontWeight: 700 }}>{STUDIO_PHONE}</a>
+                                        <a href={`tel:${STUDIO_PHONE.replace(/[^+\d]/g, "")}`} style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>{STUDIO_PHONE}</a>
                                     </p>
                                 </>
                             )}
-                            <p style={{ color: "var(--cs-oxblood)", fontWeight: 700, margin: "0 0 8px" }}>Who to reach</p>
+                            <p style={{ color: "var(--cs-oxblood)", fontWeight: "var(--cs-weight-bold)", margin: "0 0 8px" }}>Who to reach</p>
                             {routing.map(([t, d]) => (
                                 <div key={t} style={{ padding: "9px 0", borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
-                                    <div style={{ fontWeight: 700, fontSize: ".92rem" }}>{t}</div>
-                                    <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".82rem" }}>{d}</div>
+                                    <div style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-sm)" }}>{t}</div>
+                                    <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-xs)" }}>{d}</div>
                                 </div>
                             ))}
                         </div>
 
                         {/* right — form */}
                         <div style={{ background: "var(--cs-classes-ground)", borderRadius: 0, padding: "30px 30px 34px" }}>
-                            <h2 style={{ fontSize: "1.5rem", letterSpacing: "-.02em", margin: "0 0 18px" }}>Send us a note</h2>
+                            <h2 style={{ fontSize: "var(--cs-size-3xl)", letterSpacing: "-.02em", margin: "0 0 18px" }}>Send us a note</h2>
                             {sent ? (
                                 <div>
-                                    <p style={{ fontWeight: 700, fontSize: "1.1rem", margin: "0 0 8px" }}>
+                                    <p style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-lg)", margin: "0 0 8px" }}>
                                         {sent === "email" ? "Your email is ready — just press send." : "Thanks — we'll be in touch by email."}
                                     </p>
-                                    <button type="button" onClick={() => setSent(false)} className="cs-btn" style={{ fontWeight: 700, border: 0, padding: "12px 24px", marginTop: 10 }}>Send another</button>
+                                    <button type="button" onClick={() => setSent(false)} className="cs-btn" style={{ fontWeight: "var(--cs-weight-bold)", border: 0, padding: "12px 24px", marginTop: 10 }}>Send another</button>
                                 </div>
                             ) : (
                             <form onSubmit={onSubmit}>
@@ -106,11 +106,11 @@ const ContactMain = () => {
                                 <input style={{ ...input, marginBottom: 12 }} name="Email" type="email" placeholder="Email" aria-label="Email" required />
                                 <input style={{ ...input, marginBottom: 12 }} name="Subject" placeholder="Subject" aria-label="Subject" required />
                                 <textarea style={{ ...input, minHeight: 130, resize: "vertical", marginBottom: 8 }} name="Message" placeholder="Message" aria-label="Message" required />
-                                <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".86rem", margin: "6px 0 18px" }}>
-                                    Want news and updates? <a href={newsletter.hostedUrl()} target="_blank" rel="noopener" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>Join the mailing list</a>.
+                                <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-xs)", margin: "6px 0 18px" }}>
+                                    Want news and updates? <a href={newsletter.hostedUrl()} target="_blank" rel="noopener" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>Join the mailing list</a>.
                                 </p>
-                                {error && <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: 700, margin: "0 0 12px" }}>{error} Please try again, or email us directly.</p>}
-                                <button type="submit" disabled={busy} className="cs-btn" style={{ fontWeight: 700, border: 0, padding: "14px 30px", letterSpacing: ".02em", opacity: busy ? .6 : 1 }}>{busy ? "Sending…" : "Submit"}</button>
+                                {error && <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", margin: "0 0 12px" }}>{error} Please try again, or email us directly.</p>}
+                                <button type="submit" disabled={busy} className="cs-btn" style={{ fontWeight: "var(--cs-weight-bold)", border: 0, padding: "14px 30px", letterSpacing: ".02em", opacity: busy ? .6 : 1 }}>{busy ? "Sending…" : "Submit"}</button>
                             </form>
                             )}
                         </div>
@@ -120,12 +120,12 @@ const ContactMain = () => {
                 {/* map */}
                 <section style={{ padding: "0 48px 90px clamp(24px, 14vw, 140px)" }}>
                     <div style={wrap}>
-                        <h2 style={{ fontSize: "1.5rem", letterSpacing: "-.02em", margin: "0 0 16px" }}>Find us</h2>
+                        <h2 style={{ fontSize: "var(--cs-size-3xl)", letterSpacing: "-.02em", margin: "0 0 16px" }}>Find us</h2>
                         {/* Google's embed can't be restyled from outside, so it is tinted
                             to a clay duotone: greyscale, then cream multiplied over the
                             lights and oxblood screened over the darks. The layers ignore
                             the pointer, so the map still pans and zooms. */}
-                        <div className="cs-map" style={{ borderRadius: 18, overflow: "hidden", border: "1px solid var(--cs-oxblood-a18)", boxShadow: "0 12px 30px rgba(31,26,23,.08)" }}>
+                        <div className="cs-map" style={{ borderRadius: "var(--cs-radius-card)", overflow: "hidden", border: "1px solid var(--cs-oxblood-a18)", boxShadow: "0 12px 30px var(--cs-shadow-a10)" }}>
                             <iframe
                                 title="Clay Space — 275 Calyer Street, Greenpoint, Brooklyn"
                                 src="https://maps.google.com/maps?q=275%20Calyer%20Street%2C%20Brooklyn%2C%20NY%2011222&z=16&output=embed"
@@ -141,7 +141,7 @@ const ContactMain = () => {
                         </div>
                         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px", marginTop: 16 }}>
                             <a href="https://maps.google.com/?q=275+Calyer+Street,+Brooklyn,+NY+11222" target="_blank" rel="noopener noreferrer" className="cs-map-btn">Get directions &rarr;</a>
-                            <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".85rem" }}>
+                            <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-xs)" }}>
                                 275 Calyer Street, Greenpoint, Brooklyn, NY 11222
                             </span>
                         </div>

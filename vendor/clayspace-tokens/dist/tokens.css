@@ -20,6 +20,11 @@
 	--cs-classes-ground: #E9E0D6; /* Classes section — a step down from cream */
 	--cs-hero-backing: #F2EBE5; /* Sampled from homev3.jpg so the art blends */
 	--cs-form-fill: #FFFCF6; /* Form field fill */
+	--cs-peach: #F7DFCE; /* Card and tile fill on cream; Studio Map rooms */
+	--cs-peach-deep: #F2C9B0; /* Studio Map features; shared member/student zones */
+	--cs-blush: #E9A98F; /* Studio Map members-only zones */
+	--cs-apricot: #FFB894; /* Light accent text on oxblood and other dark grounds */
+	--cs-shadow: #1A1411; /* Warm ink for shadows, scrims and backdrops — use the alpha variants */
 	--cs-ok: #404E41;
 	--cs-warn: #805D1B;
 	--cs-bad: #85233C;
@@ -33,8 +38,28 @@
 	--cs-accent-edge: rgba(238, 85, 43, 0.35);
 	--cs-ff: 'ApfelGrotezk', 'Apfel Grotezk', 'Helvetica Neue', Arial, sans-serif; /* Both @font-face spellings are in the stack on purpose: consumers registered this face under two different names. Align their @font-face declarations and this collapses to one. */
 	--cs-track-label: 0.12em; /* Letter-spacing on small caps labels */
+	--cs-size-3xs: 0.7rem; /* Badges, legal small print */
+	--cs-size-2xs: 0.78rem; /* Captions, eyebrows, meta */
+	--cs-size-xs: 0.84rem; /* Small UI text, labels */
+	--cs-size-sm: 0.9rem; /* Secondary body, helper text */
+	--cs-size-md: 0.95rem; /* Navigation, compact body */
+	--cs-size-base: 1rem; /* Body */
+	--cs-size-lg: 1.08rem; /* Lead paragraphs, card titles */
+	--cs-size-xl: 1.15rem; /* Small headings */
+	--cs-size-2xl: 1.25rem; /* Subheadings */
+	--cs-size-3xl: 1.45rem; /* Section titles */
+	--cs-size-4xl: 2rem; /* Large section titles */
+	--cs-size-subheading: clamp(1.1rem, 2.6vw, 1.5rem); /* Fluid subheading */
+	--cs-size-heading: clamp(1.6rem, 3.2vw, 2.3rem); /* Fluid H2 */
+	--cs-size-display-s: clamp(2rem, 5vw, 3.25rem); /* Fluid H1, compact pages */
+	--cs-size-display-m: clamp(2.2rem, 5.25vw, 3.6rem); /* Fluid H1 */
+	--cs-size-display-l: clamp(2.4rem, 6vw, 4.2rem); /* Fluid H1, feature pages */
+	--cs-size-display-xl: clamp(2.4rem, 6vw, 4.5rem); /* Fluid H1, hero */
+	--cs-weight-regular: 400; /* Apfel Grotezk Regular */
+	--cs-weight-medium: 500; /* Apfel Grotezk Medium */
+	--cs-weight-bold: 700; /* Apfel Grotezk Bold. There is no 600 cut. */
 	--cs-radius-card: 18px;
-	--cs-radius-interactive: 2px; /* Interactive elements are square */
+	--cs-radius-interactive: 0; /* Interactive elements (buttons, inputs, chips, selects) are square */
 	--cs-oxblood-a12: rgba(93, 21, 9, 0.12);
 	--cs-oxblood-a15: rgba(93, 21, 9, 0.15);
 	--cs-oxblood-a18: rgba(93, 21, 9, 0.18);
@@ -48,6 +73,14 @@
 	--cs-cream-a72: rgba(250, 241, 224, 0.72);
 	--cs-cream-a90: rgba(250, 241, 224, 0.9);
 	--cs-hero-backing-a75: rgba(242, 235, 229, 0.75);
+	--cs-shadow-a10: rgba(26, 20, 17, 0.1);
+	--cs-shadow-a16: rgba(26, 20, 17, 0.16);
+	--cs-shadow-a30: rgba(26, 20, 17, 0.3);
+	--cs-shadow-a35: rgba(26, 20, 17, 0.35);
+	--cs-shadow-a45: rgba(26, 20, 17, 0.45);
+	--cs-shadow-a55: rgba(26, 20, 17, 0.55);
+	--cs-shadow-a62: rgba(26, 20, 17, 0.62);
+	--cs-shadow-a80: rgba(26, 20, 17, 0.8);
 }
 
 /* Dark scheme — for consumers that have one. */

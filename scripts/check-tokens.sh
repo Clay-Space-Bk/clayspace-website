@@ -31,6 +31,32 @@ for pat in "$HEX" "$RGB"; do
   fi
 done
 
+# Beyond the brand palette: inside src/, every colour, font size, weight and
+# card corner comes from the package too, so one edit to tokens.json reaches
+# the whole site. Pure white and black are allowed; so is any line carrying a
+# "tokens:allow" comment explaining why it is the exception.
+EXCL=(--exclude=icon.svg)
+scan() {  # scan <message> <regex> [filter-regex]
+  local hits
+  hits=$(grep -rnE "$2" src "${EXCL[@]}" 2>/dev/null | grep -v 'tokens:allow' || true)
+  [ -n "${3:-}" ] && hits=$(echo "$hits" | grep -vE "$3" || true)
+  if [ -n "$hits" ]; then
+    echo "$1"
+    echo "$hits" | sed 's/^/  /' | cut -c1-200
+    echo
+    fail=1
+  fi
+}
+scan "Colour literals — use a var(--cs-*) token (add one to tokens.json if none fits):" \
+  '#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?\b|["'"'"' :(]#[0-9A-Fa-f]{3}\b|rgba?\( *[0-9]' \
+  '#(fff|FFF|ffffff|FFFFFF|000|000000)\b[^0-9A-Fa-f]|rgba?\( *(255 *, *255 *, *255|0 *, *0 *, *0) *[,)]'
+scan "Font sizes — use var(--cs-size-*):" \
+  'fontSize: *("[^v"]|'"'"'[^v]|[0-9])|font-size: *[0-9.]|font-size: *clamp'
+scan "Font weights — use var(--cs-weight-regular|medium|bold):" \
+  'fontWeight: *"?[0-9]|font-weight: *[0-9]'
+scan "Card corners — use var(--cs-radius-card):" \
+  'borderRadius: *"?18(px)?"?[,} ]|border-radius: *18px'
+
 # Every var(--cs-*) must resolve to something the package defines. An unresolved
 # custom property makes the whole declaration invalid and the colour silently
 # disappears — no error, no warning, just a missing border. This check exists
@@ -49,10 +75,21 @@ if [ -f "$PKG" ]; then
   fi
 fi
 
+# var() is not allowed in @font-face descriptors. The browser drops the
+# descriptor, every cut registers as the default weight, and the last one
+# declared (the heaviest) wins everywhere: the whole site turns bold.
+facevar=$(awk '/^[[:space:]]*@font-face/{f=1} f&&/var\(/{print FILENAME": "$0} f&&/}/{f=0}' $(grep -rl "@font-face" "${ROOTS[@]}" 2>/dev/null) 2>/dev/null)
+if [ -n "$facevar" ]; then
+  echo "@font-face descriptors can't use var() — write the number:"
+  echo "$facevar" | sed 's/^/  /'
+  echo
+  fail=1
+fi
+
 if [ "$fail" -eq 1 ]; then
   echo "The palette is @clayspace/tokens. Edit tokens.json there, not here."
   echo "For transparency use the alpha tokens, e.g. var(--cs-oxblood-a18)."
   exit 1
 fi
 
-echo "No brand colour literals outside the token package (hex or rgb/rgba)."
+echo "Colours, font sizes, weights and card corners all come from @clayspace/tokens."

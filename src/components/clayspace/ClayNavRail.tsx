@@ -143,10 +143,10 @@ const CSS = `
   width:var(--clay-rail-w);background:var(--cs-taupe);color:#fff;overflow:hidden;
   display:flex;flex-direction:column;padding-top:22px;
   transition:width .42s cubic-bezier(.2,.7,.2,1),box-shadow .42s ease}
-.clay-nav-rail[data-open="true"]{width:min(calc(100vw - 48px),460px);box-shadow:-16px 0 50px rgba(26,20,17,.28)}
+.clay-nav-rail[data-open="true"]{width:min(calc(100vw - 48px),460px);box-shadow:-16px 0 50px var(--cs-shadow-a30)}
 body:has(.clay-nav-rail[data-open="true"]) .clay-logo-mobile{opacity:0;pointer-events:none}
 .clay-logo-mobile{transition:opacity .2s ease}
-.clay-rail-backdrop{position:fixed;inset:0;z-index:998;background:rgba(26,20,17,.45);
+.clay-rail-backdrop{position:fixed;inset:0;z-index:998;background:var(--cs-shadow-a45);
   opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
 .clay-rail-backdrop[data-open="true"]{opacity:1;visibility:visible}
 .clay-rail-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;
@@ -154,24 +154,24 @@ body:has(.clay-nav-rail[data-open="true"]) .clay-logo-mobile{opacity:0;pointer-e
 .clay-rail-list::-webkit-scrollbar{display:none}
 .clay-rail-gap{height:14px}
 .clay-rail-link{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-align:left;
-  background:none;border:0;cursor:pointer;text-decoration:none;color:#fff;font-family:inherit;font-weight:400;
-  font-size:clamp(1.26rem,3.24vw,1.68rem);line-height:1.15;letter-spacing:-.02em;white-space:nowrap;
+  background:none;border:0;cursor:pointer;text-decoration:none;color:#fff;font-family:inherit;font-weight:var(--cs-weight-regular);
+  font-size:clamp(1.26rem,3.24vw,1.68rem);/* tokens:allow fluid rail size, scales with the phone */line-height:1.15;letter-spacing:-.02em;white-space:nowrap;
   padding:8px 0 8px calc((var(--clay-rail-w) - 30px) / 2)}
 .clay-rail-icon{width:30px;height:30px;flex:none;filter:brightness(0) invert(1)}
 .clay-rail-label{opacity:0;transition:opacity .2s ease}
 .clay-nav-rail[data-open="true"] .clay-rail-label{opacity:1;transition-delay:.12s}
-.clay-rail-chevron{display:inline-block;margin-right:28px;font-size:1.3rem;line-height:1;color:rgba(255,255,255,.6);
+.clay-rail-chevron{display:inline-block;margin-right:28px;font-size:var(--cs-size-2xl);line-height:1;color:rgba(255,255,255,.6);
   transition:opacity .2s ease,transform .25s ease}
 .clay-rail-chevron[data-open="true"]{transform:rotate(90deg)}
 .clay-rail-sublist{list-style:none;margin:0;padding:0;overflow:hidden;max-height:0;transition:max-height .32s ease}
 .clay-rail-sublist[data-open="true"]{max-height:420px}
-.clay-rail-sub{display:block;white-space:nowrap;text-decoration:none;color:rgba(255,255,255,.82);font-weight:400;
-  font-size:1.22rem;letter-spacing:-.01em;padding:5px 0 5px calc((var(--clay-rail-w) - 30px) / 2 + 44px)}
-.clay-rail-link:hover,.clay-rail-sub:hover{color:#F98A5B}
-.clay-rail-cart{flex:none;background:#82736A;border-top:1px solid rgba(255,255,255,.14);padding-top:18px;padding-bottom:22px}
+.clay-rail-sub{display:block;white-space:nowrap;text-decoration:none;color:rgba(255,255,255,.82);font-weight:var(--cs-weight-regular);
+  font-size:var(--cs-size-2xl);letter-spacing:-.01em;padding:5px 0 5px calc((var(--clay-rail-w) - 30px) / 2 + 44px)}
+.clay-rail-link:hover,.clay-rail-sub:hover{color:var(--cs-orange-light)}
+.clay-rail-cart{flex:none;background:color-mix(in srgb, var(--cs-taupe) 85%, #fff);border-top:1px solid rgba(255,255,255,.14);padding-top:18px;padding-bottom:22px}
 .clay-rail-badge{background:var(--cs-orange);color:#fff;min-width:30px;height:30px;display:inline-flex;align-items:center;
-  justify-content:center;font-size:1rem;font-weight:700;padding:0 9px;margin-right:28px;box-sizing:border-box}
-.clay-rail-badge-dot{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 4px;margin:0;font-size:.7rem;
+  justify-content:center;font-size:var(--cs-size-base);font-weight:var(--cs-weight-bold);padding:0 9px;margin-right:28px;box-sizing:border-box}
+.clay-rail-badge-dot{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 4px;margin:0;font-size:var(--cs-size-3xs);
   transition:opacity .2s ease}
 .clay-nav-rail[data-open="true"] .clay-rail-badge-dot{opacity:0}
 @media (prefers-reduced-motion:reduce){.clay-nav-rail,.clay-rail-label,.clay-rail-sublist{transition:none}}

@@ -18,6 +18,8 @@ source of truth and are worth opening before non-trivial work:
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Recipes, conventions, traps |
 | [docs/DEPLOYING.md](docs/DEPLOYING.md) | Build, branches, CI |
 | [docs/SITEMAP.md](docs/SITEMAP.md) | Every route and how search treats it |
+| [docs/FEATURES.md](docs/FEATURES.md) | What the site does, area by area |
+| [docs/API.md](docs/API.md) | The design agent endpoint, Sawyer API + MCP, outbound integrations |
 | [docs/WBS.md](docs/WBS.md) | Work breakdown — what is left, in dependency order |
 | [STYLE-GUIDE.md](STYLE-GUIDE.md) | Brand tokens; renders live at `/style-guide` |
 
@@ -43,6 +45,16 @@ source of truth and are worth opening before non-trivial work:
   The proxy only runs where Next serves the app, so `next.config.ts` drops
   `output: "export"` on Vercel and in `next dev`. **Static exports are not
   gated.** Remove the proxy and the conditional at launch.
+  Signing in lands on **`/admin/`**: designer mode or the live site.
+  **Designer mode** (`/admin/design/`) is the style guide on a working copy
+  of the tokens, with a prompt bar. The proxy answers its agent at
+  `POST /admin/design/agent/` (`src/lib/design/agent.ts`, Claude API, needs
+  `ANTHROPIC_API_KEY` on Vercel). Edits are a browser-only preview applied
+  as `--cs-*` overrides; the **version button** (installed package version)
+  downloads `tokens.json` stamped with the next patch to release through
+  clayspace-tokens. Its nav also renders README, SITEMAP, FEATURES and API
+  markdown at build time (`src/app/admin/design/page.tsx`). `src/lib/design/tokens.ts#toVars` mirrors the
+  package's `build.mjs` — keep them in step.
 
 - **The token package is vendored.** `@clayspace/tokens` installs from
   `vendor/clayspace-tokens` (`file:`), so CI and Vercel need no access to the

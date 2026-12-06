@@ -18,10 +18,10 @@ const SingleProductCard = ({ product }: { product: ProductDT }) => {
             <div className="tp-product-item-thumb">
                 {/* Every thumb shares one aspect so rows line up; goods without a
                     photo yet get a cream tile (café icon or the logo). */}
-                <Link href={product.link} style={{ display: "block", aspectRatio: "415 / 460", overflow: "hidden", borderRadius: 18 }}>
+                <Link href={product.link} style={{ display: "block", aspectRatio: "415 / 460", overflow: "hidden", borderRadius: "var(--cs-radius-card)" }}>
                     {product.cafeIcon || product.logoTile ? (
                         <div role="img" aria-label={product.alt}
-                            style={{ width: "100%", height: "100%", background: "#F7DFCE", color: "var(--cs-oxblood)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            style={{ width: "100%", height: "100%", background: "var(--cs-peach)", color: "var(--cs-oxblood)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                             {product.cafeIcon
                                 ? <CafeIcon name={product.cafeIcon} size="46%" />
                                 : <Image src="/assets/img/logo/clayspace-logo.webp" alt="" width={240} height={176} style={{ width: "46%", height: "auto" }} />}

@@ -40,7 +40,7 @@
   top: -50px;
   right: 0;
   color: white;
-  font-size: 30px;
+  font-size: var(--cs-size-4xl);
   background: none;
   border: none;
   cursor: pointer;
@@ -65,9 +65,9 @@
 /* Clay Space primary button — brown, white text, card-matched 12px corners, orange on hover */
 .cs-btn,
 a.cs-btn {
-  background: #3E3429 !important;
+  background: var(--cs-oxblood) !important;
   color: #fff !important;
-  border-radius: 0 !important;
+  border-radius: var(--cs-radius-interactive) !important;
   transition: background .18s ease;
   cursor: pointer;
 }
@@ -86,7 +86,7 @@ a.cs-btn:hover {
 }
 .cs-footer-meta p {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--cs-size-sm);
   line-height: 1.75;
   word-spacing: normal;
   letter-spacing: 0;
@@ -137,7 +137,7 @@ a.cs-btn:hover {
 .cartmini__area {
   width: min(100vw, 460px) !important;
   background: var(--cs-cream) !important;
-  box-shadow: -16px 0 50px rgba(26, 20, 17, .28);
+  box-shadow: -16px 0 50px var(--cs-shadow-a30);
   transition: transform .42s cubic-bezier(.2, .7, .2, 1) !important;
   font-family: 'ApfelGrotezk', 'Poppins', 'Helvetica Neue', Arial, sans-serif;
   color: var(--cs-oxblood);
@@ -151,8 +151,8 @@ a.cs-btn:hover {
   border-bottom-color: var(--cs-oxblood-a18);
 }
 .cartmini__top-title h4 {
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: var(--cs-size-2xl);
+  font-weight: var(--cs-weight-bold);
   letter-spacing: -.01em;
   color: var(--cs-oxblood);
 }
@@ -177,7 +177,7 @@ a.cs-btn:hover {
   overflow: hidden;
   margin-right: 16px;
   border: 1px solid var(--cs-oxblood-a15);
-  background: #EFE6D9;
+  background: var(--cs-classes-ground);
 }
 .cartmini__thumb a {
   display: block;
@@ -192,18 +192,18 @@ a.cs-btn:hover {
 }
 .cartmini__title a {
   color: var(--cs-oxblood);
-  font-weight: 700;
+  font-weight: var(--cs-weight-bold);
 }
 .cartmini__title a:hover {
   color: var(--cs-orange);
 }
 .cartmini__price {
   color: var(--cs-orange);
-  font-weight: 700;
+  font-weight: var(--cs-weight-bold);
 }
 .cartmini__quantity {
   color: var(--cs-oxblood-a50);
-  font-size: .82rem;
+  font-size: var(--cs-size-xs);
   margin-left: 5px;
 }
 .cartmini__stepper button:hover {
@@ -227,7 +227,7 @@ a.cs-btn:hover {
 .cartmini__checkout-title h4,
 .cartmini__checkout-title span {
   color: var(--cs-oxblood);
-  font-weight: 700;
+  font-weight: var(--cs-weight-bold);
 }
 
 /* the two actions, in the same language as the auth panel's submit */
@@ -235,12 +235,12 @@ a.cs-btn:hover {
 .cartmini__empty-btn {
   display: block;
   width: 100%;
-  border-radius: 0 !important;
+  border-radius: var(--cs-radius-interactive) !important;
   padding: 16px 24px !important;
-  font-weight: 700;
+  font-weight: var(--cs-weight-bold);
   letter-spacing: .04em;
   text-transform: uppercase;
-  font-size: .92rem;
+  font-size: var(--cs-size-sm);
   text-align: center;
   transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
@@ -306,14 +306,14 @@ a.cs-btn:hover {
 }
 .cs-mailing-copy h4 {
   margin: 0 0 4px;
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--cs-size-xl);
+  font-weight: var(--cs-weight-bold);
   color: var(--cs-cream);
   letter-spacing: -.01em;
 }
 .cs-mailing-copy p {
   margin: 0;
-  font-size: .92rem;
+  font-size: var(--cs-size-sm);
   color: rgba(255, 255, 255, .6);
 }
 .cs-mailing-form {
@@ -327,12 +327,12 @@ a.cs-btn:hover {
   height: 50px;
   border: 1px solid rgba(255, 255, 255, .28);
   border-right: 0;
-  border-radius: 0;
+  border-radius: var(--cs-radius-interactive);
   background: rgba(255, 255, 255, .06);
   color: var(--cs-cream);
   padding: 0 16px;
   font-family: inherit;
-  font-size: .95rem;
+  font-size: var(--cs-size-md);
   outline: none;
 }
 .cs-mailing-form input::placeholder {
@@ -344,13 +344,13 @@ a.cs-btn:hover {
 .cs-mailing-form button {
   height: 50px;
   border: 1px solid var(--cs-orange);
-  border-radius: 0;
+  border-radius: var(--cs-radius-interactive);
   background: var(--cs-orange);
   color: var(--cs-cream);
   padding: 0 30px;
   font-family: inherit;
-  font-size: .9rem;
-  font-weight: 700;
+  font-size: var(--cs-size-sm);
+  font-weight: var(--cs-weight-bold);
   letter-spacing: .04em;
   text-transform: uppercase;
   cursor: pointer;
@@ -365,6 +365,6 @@ a.cs-btn:hover {
   margin: 0;
   flex: 0 1 420px;
   color: var(--cs-butter);
-  font-size: .95rem;
+  font-size: var(--cs-size-md);
   line-height: 1.6;
 }

@@ -6,9 +6,9 @@ import SearchArea from "@/components/search-area/SearchArea";
 import Link from "next/link";
 
 const wrap: React.CSSProperties = { maxWidth: 940, margin: 0, padding: 0 };
-const kicker: React.CSSProperties = { color: "var(--cs-orange)", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", fontSize: ".72rem" };
-const h2: React.CSSProperties = { fontSize: "clamp(1.7rem,3.4vw,2.4rem)", letterSpacing: "-.02em", margin: ".3rem 0 1rem" };
-const p: React.CSSProperties = { color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "1.02rem", lineHeight: 1.65, margin: "0 0 14px" };
+const kicker: React.CSSProperties = { color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", fontSize: "var(--cs-size-3xs)" };
+const h2: React.CSSProperties = { fontSize: "var(--cs-size-heading)", letterSpacing: "-.02em", margin: ".3rem 0 1rem" };
+const p: React.CSSProperties = { color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-base)", lineHeight: 1.65, margin: "0 0 14px" };
 const sec = (bg = "var(--cs-cream)"): React.CSSProperties => ({ padding: "72px 48px 72px clamp(24px, 14vw, 140px)", background: bg, scrollMarginTop: 90 });
 
 const values = [
@@ -59,10 +59,10 @@ const AboutMain = () => {
             <main>
                 {/* hero */}
                 <section style={{ minHeight: "62vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: "linear-gradient(rgba(26,20,17,.30), rgba(26,20,17,.55)), url(/assets/img/clayspace/studio/studio-wheel-room.jpg)",
+                    backgroundImage: "linear-gradient(var(--cs-shadow-a30), var(--cs-shadow-a55)), url(/assets/img/clayspace/studio/studio-wheel-room.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 70px clamp(24px, 14vw, 140px)" }}>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.4rem,6vw,4.5rem)", margin: 0, lineHeight: 1.02, letterSpacing: "-.02em" }}>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-xl)", margin: 0, lineHeight: 1.02, letterSpacing: "-.02em" }}>
                             About Clay Space
                         </h1>
                     </div>
@@ -85,8 +85,8 @@ const AboutMain = () => {
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 22, marginTop: 10 }}>
                             {values.map(([t, d]) => (
                                 <div key={t}>
-                                    <h4 style={{ fontSize: "1.1rem", margin: "0 0 5px", letterSpacing: "-.01em" }}>{t}</h4>
-                                    <p style={{ ...p, fontSize: ".92rem", margin: 0 }}>{d}</p>
+                                    <h4 style={{ fontSize: "var(--cs-size-lg)", margin: "0 0 5px", letterSpacing: "-.01em" }}>{t}</h4>
+                                    <p style={{ ...p, fontSize: "var(--cs-size-sm)", margin: 0 }}>{d}</p>
                                 </div>
                             ))}
                         </div>
@@ -101,12 +101,12 @@ const AboutMain = () => {
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 2, marginTop: 12 }}>
                             {team.map(([n, pr, role]) => (
                                 <div key={n} style={{ padding: "12px 0", borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
-                                    <b style={{ fontSize: ".98rem" }}>{n}</b> <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".78rem" }}>{pr}</span>
-                                    <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".85rem" }}>{role}</div>
+                                    <b style={{ fontSize: "var(--cs-size-base)" }}>{n}</b> <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-2xs)" }}>{pr}</span>
+                                    <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-xs)" }}>{role}</div>
                                 </div>
                             ))}
                         </div>
-                        <p style={{ ...p, fontSize: ".9rem", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 16 }}>Plus a deep bench of instructors, studio techs, and support staff who keep the kilns firing and the community thriving. <Link href="/team" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>Meet the full team &rarr;</Link></p>
+                        <p style={{ ...p, fontSize: "var(--cs-size-sm)", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", marginTop: 16 }}>Plus a deep bench of instructors, studio techs, and support staff who keep the kilns firing and the community thriving. <Link href="/team" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>Meet the full team &rarr;</Link></p>
                     </div>
                 </section>
 
@@ -115,12 +115,12 @@ const AboutMain = () => {
                     <div style={wrap}>
                         <h2 style={h2}>Amenities &amp; Perks</h2>
                         <p style={p}>A fully equipped ceramic center filled with natural light — no basement vibes. Glaze application room with 30+ house-made glazes, a glaze kitchen and spray booth, a full clay &amp; tool shop, MERV-13 HVAC, and <b>six kilns</b> ranging 1.4&ndash;16 cu ft.</p>
-                        <p style={{ ...p, fontSize: ".95rem" }}><b>For students:</b> a 12-wheel throwing classroom, handbuilding classroom, Northstar extruder &amp; slab roller, and weekly bench time. <b>For members:</b> a dedicated 24/7 work area with 10 wheels, Brent slab roller, private entrance, kitchenette, class discounts, and event inclusion.</p>
+                        <p style={{ ...p, fontSize: "var(--cs-size-md)" }}><b>For students:</b> a 12-wheel throwing classroom, handbuilding classroom, Northstar extruder &amp; slab roller, and weekly bench time. <b>For members:</b> a dedicated 24/7 work area with 10 wheels, Brent slab roller, private entrance, kitchenette, class discounts, and event inclusion.</p>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14, marginTop: 26 }}>
                             {amenityPhotos.map(([src, alt]) => (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img key={src} src={src} alt={alt} loading="lazy"
-                                    style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: 18, display: "block" }} />
+                                    style={{ width: "100%", aspectRatio: "4 / 5", objectFit: "cover", borderRadius: "var(--cs-radius-card)", display: "block" }} />
                             ))}
                         </div>
                     </div>
@@ -129,13 +129,13 @@ const AboutMain = () => {
                 {/* Studio map callout — the map has its own page */}
                 <section id="studio-map" style={sec()}>
                     <div style={wrap}>
-                        <Link href="/studio-map" className="cs-map-callout" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", alignItems: "center", gap: 24, padding: "28px 32px", background: "var(--cs-oxblood)", color: "var(--cs-cream)", borderRadius: 18, textDecoration: "none" }}>
+                        <Link href="/studio-map" className="cs-map-callout" style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", alignItems: "center", gap: 24, padding: "28px 32px", background: "var(--cs-oxblood)", color: "var(--cs-cream)", borderRadius: "var(--cs-radius-card)", textDecoration: "none" }}>
                             <span>
-                                <span style={{ display: "block", fontSize: ".78rem", fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>Both halves of the studio</span>
-                                <span style={{ display: "block", fontSize: "clamp(1.5rem,3vw,2.1rem)", fontWeight: 700, letterSpacing: "-.02em", margin: "6px 0 6px" }}>Explore the Studio Map</span>
-                                <span style={{ display: "block", fontSize: ".98rem", opacity: .85 }}>The main floor and the members’ studio, room by room — find your way before you arrive.</span>
+                                <span style={{ display: "block", fontSize: "var(--cs-size-2xs)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--cs-orange)" }}>Both halves of the studio</span>
+                                <span style={{ display: "block", fontSize: "var(--cs-size-heading)", fontWeight: "var(--cs-weight-bold)", letterSpacing: "-.02em", margin: "6px 0 6px" }}>Explore the Studio Map</span>
+                                <span style={{ display: "block", fontSize: "var(--cs-size-base)", opacity: .85 }}>The main floor and the members’ studio, room by room — find your way before you arrive.</span>
                             </span>
-                            <span aria-hidden style={{ fontSize: "2rem", lineHeight: 1 }}>&rarr;</span>
+                            <span aria-hidden style={{ fontSize: "var(--cs-size-4xl)", lineHeight: 1 }}>&rarr;</span>
                         </Link>
                     </div>
                 </section>
@@ -147,9 +147,9 @@ const AboutMain = () => {
                         <p style={p}>Not a current member or student? We offer <b>outside firings</b> at 8&cent; per cubic inch per firing (3-week turnaround; rush available), plus <b>kiln rentals</b> and member <b>commissions</b>.</p>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 16, marginTop: 12 }}>
                             {kilns.map(([n, price]) => (
-                                <div key={n} style={{ border: "1px solid var(--cs-oxblood-a18)", borderRadius: 18, padding: "16px 18px", background: "var(--cs-form-fill)" }}>
-                                    <div style={{ fontWeight: 700, fontSize: ".95rem" }}>{n}</div>
-                                    <div style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: ".85rem", marginTop: 4 }}>{price}</div>
+                                <div key={n} style={{ border: "1px solid var(--cs-oxblood-a18)", borderRadius: "var(--cs-radius-card)", padding: "16px 18px", background: "var(--cs-form-fill)" }}>
+                                    <div style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-md)" }}>{n}</div>
+                                    <div style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-xs)", marginTop: 4 }}>{price}</div>
                                 </div>
                             ))}
                         </div>
@@ -161,7 +161,7 @@ const AboutMain = () => {
                     <div style={wrap}>
                         <h2 style={{ ...h2, color: "#fff" }}>Our residency program</h2>
                         <p style={{ ...p, color: "rgba(255,255,255,.82)" }}>To fulfill our mission more intentionally, Clay Space is building a BIPOC initiative to support ceramic artists bound to a historical lack of access and resources. Our Residency Program addresses financial and racial disparity in the ceramic arts — creating opportunities for intersectionality and equity by giving artists the time and space to develop, create, and share their work with the wider community.</p>
-                        <p style={{ ...p, color: "#ffb894", fontWeight: 700, margin: 0 }}>Launched January 2024.</p>
+                        <p style={{ ...p, color: "var(--cs-apricot)", fontWeight: "var(--cs-weight-bold)", margin: 0 }}>Launched January 2024.</p>
                     </div>
                 </section>
 
@@ -171,10 +171,10 @@ const AboutMain = () => {
                         <h2 style={h2}>Frequently Asked Questions</h2>
                         <div style={{ columns: 2, columnGap: 30 }}>
                             {faqs.map((q) => (
-                                <div key={q} style={{ breakInside: "avoid", padding: "9px 0", borderBottom: "1px solid var(--cs-oxblood-a18)", color: "var(--cs-oxblood)", fontSize: ".92rem", fontWeight: 500 }}>{q}</div>
+                                <div key={q} style={{ breakInside: "avoid", padding: "9px 0", borderBottom: "1px solid var(--cs-oxblood-a18)", color: "var(--cs-oxblood)", fontSize: "var(--cs-size-sm)", fontWeight: "var(--cs-weight-medium)" }}>{q}</div>
                             ))}
                         </div>
-                        <p style={{ ...p, marginTop: 22 }}><Link href="/contact" style={{ color: "var(--cs-orange)", fontWeight: 700 }}>Contact us &rarr;</Link> for anything not answered here.</p>
+                        <p style={{ ...p, marginTop: 22 }}><Link href="/contact" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)" }}>Contact us &rarr;</Link> for anything not answered here.</p>
                     </div>
                 </section>
             </main>

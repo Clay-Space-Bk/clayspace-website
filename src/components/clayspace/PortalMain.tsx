@@ -29,13 +29,13 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", loginHref = 
                         minHeight: "60vh",
                         display: "flex",
                         alignItems: "flex-end",
-                        backgroundImage: `linear-gradient(rgba(26,20,17,.35), rgba(26,20,17,.55)), url(${heroImg})`,
+                        backgroundImage: `linear-gradient(var(--cs-shadow-a35), var(--cs-shadow-a55)), url(${heroImg})`,
                         backgroundSize: "cover",
                         backgroundPosition: "center",
                     }}
                 >
                     <div style={{ padding: "0 48px 70px clamp(24px, 14vw, 140px)" }}>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.4rem,6vw,4.5rem)", margin: 0, lineHeight: 1.02, letterSpacing: "-.02em" }}>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-xl)", margin: 0, lineHeight: 1.02, letterSpacing: "-.02em" }}>
                             {title}
                         </h1>
                     </div>
@@ -44,14 +44,14 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", loginHref = 
                 {/* intro + login */}
                 <section style={{ padding: "80px 48px 40px clamp(24px, 14vw, 140px)" }}>
                     <div style={{ maxWidth: 820, margin: 0 }}>
-                        <p style={{ fontSize: "1.25rem", lineHeight: 1.6, color: "var(--cs-oxblood)", margin: 0 }}>{intro}</p>
+                        <p style={{ fontSize: "var(--cs-size-2xl)", lineHeight: 1.6, color: "var(--cs-oxblood)", margin: 0 }}>{intro}</p>
 
                         {bullets && bullets.length > 0 && (
                             <ul style={{ listStyle: "none", padding: 0, margin: "36px 0 0" }}>
                                 {bullets.map((b, i) => (
                                     <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "12px 0", borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
-                                        <span style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: "1rem", lineHeight: 1.5, flex: "none" }}>&mdash;</span>
-                                        <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "1.02rem", lineHeight: 1.55 }}>{b}</span>
+                                        <span style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-base)", lineHeight: 1.5, flex: "none" }}>&mdash;</span>
+                                        <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-base)", lineHeight: 1.55 }}>{b}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -59,16 +59,16 @@ const PortalMain = ({ title, intro, bullets, loginLabel = "Log in", loginHref = 
 
                         <div style={{ marginTop: 40 }}>
                             {/^https?:/.test(loginHref) ? (
-                                <a href={loginHref} target="_blank" rel="noopener" className="cs-btn" style={{ display: "inline-block", fontWeight: 700, padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em" }}>
+                                <a href={loginHref} target="_blank" rel="noopener" className="cs-btn" style={{ display: "inline-block", fontWeight: "var(--cs-weight-bold)", padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em" }}>
                                     {loginLabel} <span aria-hidden="true">&#8599;</span>
                                 </a>
                             ) : (
-                                <Link href={loginHref} className="cs-btn" style={{ display: "inline-block", fontWeight: 700, padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em" }}>
+                                <Link href={loginHref} className="cs-btn" style={{ display: "inline-block", fontWeight: "var(--cs-weight-bold)", padding: "13px 28px", textDecoration: "none", letterSpacing: ".02em" }}>
                                     {loginLabel}
                                 </Link>
                             )}
-                            <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: ".9rem", marginTop: 18 }}>
-                                Need help getting in? <Link href="/contact" style={{ color: "var(--cs-orange)", fontWeight: 700, textDecoration: "none" }}>Contact the studio</Link>.
+                            <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-sm)", marginTop: 18 }}>
+                                Need help getting in? <Link href="/contact" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", textDecoration: "none" }}>Contact the studio</Link>.
                             </p>
                         </div>
                     </div>

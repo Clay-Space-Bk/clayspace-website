@@ -85,9 +85,9 @@ const STAFF = [
 const INK = "var(--cs-oxblood)";
 const MUTED = "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)";
 const ORANGE = "var(--cs-orange)";
-const ROOM = "#F7DFCE";
-const FEATURE = "#F2C9B0";
-const STAFF_FILL = "#E4D9CF";
+const ROOM = "var(--cs-peach)";
+const FEATURE = "var(--cs-peach-deep)";
+const STAFF_FILL = "var(--cs-classes-ground)";
 
 export const accessLabel = (a: Access) =>
     a === "Everyone" ? "Open to everyone" : a === "Kids & families" ? "Kids & families" : `${a}`;
@@ -154,7 +154,7 @@ export default function StudioMap({ active, onSelect }: { active: string | null;
 
             {/* street + entrances */}
             <text x="118" y="354" fontSize="13" fill={MUTED} letterSpacing="3" fontWeight="700" textAnchor="middle" transform="rotate(-90 118 354)">CALYER STREET</text>
-            <line x1="136" y1="98" x2="136" y2="611" stroke="#D8C3B4" strokeWidth="2" strokeDasharray="6 6" />
+            <line x1="136" y1="98" x2="136" y2="611" stroke="var(--cs-oxblood-a18)" strokeWidth="2" strokeDasharray="6 6" />
             <g fill={ORANGE}>
                 <polygon points="150,401 136,392 136,410" />
                 <text x="100" y="435" fontSize="13" fontWeight="700" textAnchor="end">Main Entrance</text>

@@ -10,10 +10,10 @@ const INK = "var(--cs-oxblood)";
 const MUTED = "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)";
 const LINE = "var(--cs-oxblood-a22)";
 
-const label: React.CSSProperties = { display: "block", fontSize: ".82rem", fontWeight: 700, color: INK, marginBottom: 7 };
+const label: React.CSSProperties = { display: "block", fontSize: "var(--cs-size-xs)", fontWeight: "var(--cs-weight-bold)", color: INK, marginBottom: 7 };
 const field: React.CSSProperties = {
-    width: "100%", height: 50, padding: "0 14px", border: `1px solid ${LINE}`, borderRadius: 0,
-    background: "var(--cs-form-fill)", color: INK, fontFamily: "inherit", fontSize: ".98rem", outline: "none", boxSizing: "border-box",
+    width: "100%", height: 50, padding: "0 14px", border: `1px solid ${LINE}`, borderRadius: "var(--cs-radius-interactive)",
+    background: "var(--cs-form-fill)", color: INK, fontFamily: "inherit", fontSize: "var(--cs-size-base)", outline: "none", boxSizing: "border-box",
 };
 
 const MESSAGES: Record<string, string> = {
@@ -39,7 +39,7 @@ export default function AdminGate() {
         <main style={{ minHeight: "100vh", background: "var(--cs-classes-ground)", display: "flex", justifyContent: "flex-end" }}>
             <div className="cs-admin-panel" style={{
                 minHeight: "100vh", background: "var(--cs-cream)", color: INK,
-                boxShadow: "-18px 0 60px rgba(26,20,17,.16)", padding: "56px 40px 60px",
+                boxShadow: "-18px 0 60px var(--cs-shadow-a16)", padding: "56px 40px 60px",
                 display: "flex", flexDirection: "column",
             }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- the gate renders before the app; keep it dependency-free */}
@@ -58,17 +58,17 @@ export default function AdminGate() {
                         <div style={{ position: "relative" }}>
                             <input id="cs-admin-pass" name="password" style={{ ...field, paddingRight: 64 }} type={show ? "text" : "password"} autoComplete="current-password" required autoFocus />
                             <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"}
-                                style={{ position: "absolute", right: 0, top: 0, height: 50, padding: "0 14px", background: "none", border: 0, cursor: "pointer", color: MUTED, fontFamily: "inherit", fontSize: ".8rem", fontWeight: 700 }}>
+                                style={{ position: "absolute", right: 0, top: 0, height: 50, padding: "0 14px", background: "none", border: 0, cursor: "pointer", color: MUTED, fontFamily: "inherit", fontSize: "var(--cs-size-2xs)", fontWeight: "var(--cs-weight-bold)" }}>
                                 {show ? "Hide" : "Show"}
                             </button>
                         </div>
                     </div>
 
-                    {error && <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: 700, fontSize: ".9rem", margin: "0 0 18px" }}>{error}</p>}
+                    {error && <p role="alert" style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-sm)", margin: "0 0 18px" }}>{error}</p>}
 
                     <button type="submit" className="cs-admin-submit" style={{
-                        width: "100%", height: 52, border: 0, borderRadius: 0, cursor: "pointer",
-                        background: INK, color: "var(--cs-cream)", fontFamily: "inherit", fontSize: ".98rem", fontWeight: 700,
+                        width: "100%", height: 52, border: 0, borderRadius: "var(--cs-radius-interactive)", cursor: "pointer",
+                        background: INK, color: "var(--cs-cream)", fontFamily: "inherit", fontSize: "var(--cs-size-base)", fontWeight: "var(--cs-weight-bold)",
                     }}>
                         Sign in
                     </button>

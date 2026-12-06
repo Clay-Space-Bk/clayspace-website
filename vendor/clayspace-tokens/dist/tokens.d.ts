@@ -20,6 +20,11 @@ export declare const tokens: {
 	readonly classesGround: string;
 	readonly heroBacking: string;
 	readonly formFill: string;
+	readonly peach: string;
+	readonly peachDeep: string;
+	readonly blush: string;
+	readonly apricot: string;
+	readonly shadow: string;
 	readonly ok: string;
 	readonly warn: string;
 	readonly bad: string;
@@ -33,6 +38,26 @@ export declare const tokens: {
 	readonly accentEdge: string;
 	readonly ff: string;
 	readonly trackLabel: string;
+	readonly size3xs: string;
+	readonly size2xs: string;
+	readonly sizeXs: string;
+	readonly sizeSm: string;
+	readonly sizeMd: string;
+	readonly sizeBase: string;
+	readonly sizeLg: string;
+	readonly sizeXl: string;
+	readonly size2xl: string;
+	readonly size3xl: string;
+	readonly size4xl: string;
+	readonly sizeSubheading: string;
+	readonly sizeHeading: string;
+	readonly sizeDisplayS: string;
+	readonly sizeDisplayM: string;
+	readonly sizeDisplayL: string;
+	readonly sizeDisplayXl: string;
+	readonly weightRegular: string;
+	readonly weightMedium: string;
+	readonly weightBold: string;
 	readonly radiusCard: string;
 	readonly radiusInteractive: string;
 	readonly oxbloodA12: string;
@@ -48,6 +73,14 @@ export declare const tokens: {
 	readonly creamA72: string;
 	readonly creamA90: string;
 	readonly heroBackingA75: string;
+	readonly shadowA10: string;
+	readonly shadowA16: string;
+	readonly shadowA30: string;
+	readonly shadowA35: string;
+	readonly shadowA45: string;
+	readonly shadowA55: string;
+	readonly shadowA62: string;
+	readonly shadowA80: string;
 };
 
 export declare const tokensDark: {

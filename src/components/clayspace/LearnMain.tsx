@@ -75,7 +75,7 @@ const sections: Sec[] = [
 ];
 
 const wrap: React.CSSProperties = { maxWidth: 1120, margin: 0, padding: 0 };
-const listStyle: React.CSSProperties = { margin: 0, paddingLeft: 18, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: ".92rem", lineHeight: 1.6 };
+const listStyle: React.CSSProperties = { margin: 0, paddingLeft: 18, color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-sm)", lineHeight: 1.6 };
 
 const LearnMain = () => {
     return (
@@ -86,11 +86,11 @@ const LearnMain = () => {
 
             <main style={{ background: "var(--cs-cream)" }}>
                 <section style={{ minHeight: "50vh", display: "flex", alignItems: "flex-end",
-                    backgroundImage: "linear-gradient(rgba(26,20,17,.34), rgba(26,20,17,.58)), url(/assets/img/clayspace/products/product-09.jpg)",
+                    backgroundImage: "linear-gradient(var(--cs-shadow-a35), var(--cs-shadow-a55)), url(/assets/img/clayspace/products/product-09.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 56px clamp(24px, 14vw, 140px)" }}>
-                        <h1 style={{ color: "#fff", fontSize: "clamp(2.1rem,5vw,3.6rem)", margin: 0, lineHeight: 1.05, letterSpacing: "-.02em" }}>Pottery &amp; Ceramics — Techniques and Tools</h1>
-                        <p style={{ color: "rgba(255,255,255,.85)", margin: "12px 0 0", fontSize: "1.05rem", maxWidth: 680 }}>Each technique paired with the equipment it actually requires.</p>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-m)", margin: 0, lineHeight: 1.05, letterSpacing: "-.02em" }}>Pottery &amp; Ceramics — Techniques and Tools</h1>
+                        <p style={{ color: "rgba(255,255,255,.85)", margin: "12px 0 0", fontSize: "var(--cs-size-lg)", maxWidth: 680 }}>Each technique paired with the equipment it actually requires.</p>
                     </div>
                 </section>
 
@@ -99,14 +99,14 @@ const LearnMain = () => {
                     <div style={{ maxWidth: 780, margin: 0 }}>
                         {sections.map((s) => (
                             <details key={s.num} className="learn-item" style={{ borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
-                                <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px 2px", fontWeight: 700, fontSize: "clamp(1.1rem,2.6vw,1.5rem)", color: "var(--cs-oxblood)", letterSpacing: "-.01em" }}>
+                                <summary style={{ listStyle: "none", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "22px 2px", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-subheading)", color: "var(--cs-oxblood)", letterSpacing: "-.01em" }}>
                                     {s.title}
-                                    <span className="learn-plus" style={{ color: "var(--cs-orange)", fontSize: "1.7rem", lineHeight: 1, flex: "none", transition: "transform .2s ease" }}>+</span>
+                                    <span className="learn-plus" style={{ color: "var(--cs-orange)", fontSize: "var(--cs-size-4xl)", lineHeight: 1, flex: "none", transition: "transform .2s ease" }}>+</span>
                                 </summary>
                                 <div style={{ padding: "2px 2px 30px" }}>
-                                    <h3 style={{ fontSize: ".74rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: "0 0 10px" }}>Techniques</h3>
+                                    <h3 style={{ fontSize: "var(--cs-size-3xs)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".1em", textTransform: "uppercase", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: "0 0 10px" }}>Techniques</h3>
                                     <ul style={listStyle}>{s.techniques.map((t, j) => <li key={j} style={{ marginBottom: 4 }}>{t}</li>)}</ul>
-                                    <h3 style={{ fontSize: ".74rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: "24px 0 10px" }}>Tools</h3>
+                                    <h3 style={{ fontSize: "var(--cs-size-3xs)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".1em", textTransform: "uppercase", color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", margin: "24px 0 10px" }}>Tools</h3>
                                     <ul style={listStyle}>{s.tools.map((t, j) => <li key={j} style={{ marginBottom: 4 }}>{t}</li>)}</ul>
                                 </div>
                             </details>

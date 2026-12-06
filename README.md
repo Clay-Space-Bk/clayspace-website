@@ -6,6 +6,11 @@ memberships, outside firing, a shop and a café.
 
 Next.js 16 · React 19 · TypeScript · Sass · **static export**.
 
+| | |
+|---|---|
+| **Code** | [github.com/Clay-Space-Bk/clayspace-website](https://github.com/Clay-Space-Bk/clayspace-website) |
+| **Hosting** | [Vercel — clayspace-website](https://vercel.com/cmanguns-projects/clayspace-website) · preview at [clayspace-website.vercel.app](https://clayspace-website.vercel.app) (behind the admin gate). *Temporary: moving to Google Cloud (GCP).* |
+
 ---
 
 ## Quickstart

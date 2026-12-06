@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { designAgent } from "@/lib/design/agent";
 
 /* --------------------------------------------------------------------------
    Pre-launch gate: one admin login in front of the whole site.
@@ -12,10 +13,16 @@ import { NextResponse, type NextRequest } from "next/server";
      ADMIN_USERNAME   optional, default "admin".
    A session is a signed cookie keyed on the password, so changing
    ADMIN_PASSWORD signs everyone out.
+
+   Signing in lands on /admin/, which offers designer mode or the live site.
+   Designer mode's agent (POST /admin/design/agent/) is answered here too,
+   for a signed-in admin only — see src/lib/design/agent.ts.
    -------------------------------------------------------------------------- */
 
 const LOGIN = "/admin-login/";
 const LOGOUT = "/admin-logout/";
+const HOME = "/admin/";
+const AGENT = "/admin/design/agent/";
 const COOKIE = "cs_admin";
 const SESSION_DAYS = 30;
 
@@ -54,7 +61,14 @@ function toLogin(req: NextRequest, params: Record<string, string>) {
     return NextResponse.redirect(url, 303);
 }
 
-function noindex(res: NextResponse) {
+/** The chooser after sign-in; `next` is where "Live site" goes. */
+function toHome(req: NextRequest, next: string) {
+    const url = new URL(HOME, req.url);
+    if (next !== "/") url.searchParams.set("next", next);
+    return url;
+}
+
+function noindex<T extends Response>(res: T): T {
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
     return res;
 }
@@ -80,7 +94,7 @@ export async function proxy(req: NextRequest) {
         const ok = (await same(user, username, secret)) && (await same(pass, password, secret));
         if (!ok) return noindex(toLogin(req, { error: "1", next }));
         const exp = Date.now() + SESSION_DAYS * 864e5;
-        const res = NextResponse.redirect(new URL(next, req.url), 303);
+        const res = NextResponse.redirect(toHome(req, next), 303);
         res.cookies.set(COOKIE, `${exp}.${await hmac(secret, `admin.${exp}`)}`, {
             httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: SESSION_DAYS * 86400,
         });
@@ -90,8 +104,14 @@ export async function proxy(req: NextRequest) {
     const signedIn = !!password && (await validSession(req.cookies.get(COOKIE)?.value, secret));
 
     if (pathname === LOGIN) {
-        if (signedIn) return noindex(NextResponse.redirect(new URL(safeNext(req.nextUrl.searchParams.get("next")), req.url), 303));
+        if (signedIn) return noindex(NextResponse.redirect(toHome(req, safeNext(req.nextUrl.searchParams.get("next"))), 303));
         return noindex(NextResponse.next());
+    }
+
+    if (pathname === AGENT) {
+        const sameOrigin = req.headers.get("origin") === req.nextUrl.origin;
+        if (!signedIn || req.method !== "POST" || !sameOrigin) return noindex(new NextResponse(null, { status: signedIn ? 405 : 401 }));
+        return noindex(await designAgent(req));
     }
 
     if (!signedIn) {
