@@ -28,8 +28,8 @@ const StartupAgencyHero = () => {
                     <div className="col-xl-12">
                         <div className="st-hero-heading-box z-index-1">
                             <h1 className="clay-hero-line">
-                                Clay Space is a Greenpoint ceramic center <br />
-                                offering memberships, classes &amp; community events.
+                                Clay Space is a ceramic center <br />
+                                offering memberships, classes &amp; community events for all ages in Greenpoint, Brooklyn.
                             </h1>
                         </div>
                     </div>
