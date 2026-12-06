@@ -5,135 +5,176 @@ import { useEffect, useState } from "react";
 
 import { nav, navIcon as ic } from "./navData";
 
-// shared row styling so every item looks uniform
-const row: React.CSSProperties = {
-    display: "flex", alignItems: "center", gap: 14, width: "100%", textAlign: "left",
-    background: "none", border: 0, cursor: "pointer", textDecoration: "none", color: "#FFFFFF",
-    fontWeight: 400, fontSize: "clamp(1.26rem, 3.24vw, 1.68rem)", lineHeight: 1.15,
-    letterSpacing: "-.02em", padding: "5px 0", fontFamily: "inherit",
-};
-const subRow: React.CSSProperties = {
-    display: "block", width: "100%", textDecoration: "none", color: "rgba(255,255,255,.82)",
-    fontWeight: 400, fontSize: "1.22rem", letterSpacing: "-.01em", padding: "5px 0 5px 44px",
-};
-// icons are dark line-art SVGs — invert to white so they read on the taupe rail
-const iconStyle: React.CSSProperties = { width: 30, height: 30, flex: "none", filter: "brightness(0) invert(1)" };
+/* Mobile navigation (under 900px). A taupe strip of icons stays pinned to the
+   right edge of every page. It slides out to the full rail, with each icon's
+   name and the sub-menus, when:
+     - a mouse hovers it (collapses again when the pointer leaves), or
+     - it is tapped (the first tap on a collapsed rail only opens it), or
+     - the floating logo is tapped.
+   Open, it leaves a strip of page on the left; tapping that, Escape or any
+   link closes it. The logo hides while it is open, since it would sit on it.
+   The page keeps a gutter the width of the strip (clayspace-brand.scss), so
+   the strip never covers content. */
 
 interface Props {
     open: boolean;
+    onOpen: () => void;
     onClose: () => void;
     onAuth: () => void;
 }
 
-const ClayNavRail: React.FC<Props> = ({ open, onClose, onAuth }) => {
+const Icon = ({ src }: { src: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element -- line-art SVGs, inverted to white for the taupe rail
+    <img src={src} alt="" width={30} height={30} className="clay-rail-icon" />
+);
+
+const ClayNavRail: React.FC<Props> = ({ open, onOpen, onClose, onAuth }) => {
     const { toggleSearch, toggleCartOffcanvas, cartCount } = useGlobalContext();
-    const [expanded, setExpanded] = useState<string | null>(null);
+    const [hovered, setHovered] = useState(false);
+    const [section, setSection] = useState<string | null>(null);
+    const expanded = open || hovered;
+
+    const collapse = () => { setHovered(false); setSection(null); onClose(); };
 
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") collapse(); };
         document.addEventListener("keydown", onKey);
+        // lock the page only when opened by a tap; hovering shouldn't stop scrolling
         document.body.style.overflow = open ? "hidden" : "";
         return () => {
             document.removeEventListener("keydown", onKey);
             document.body.style.overflow = "";
         };
-    }, [open, onClose]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open]);
+
+    // A tap on the collapsed strip opens it instead of following the icon's link.
+    const tapToOpen = (e: React.MouseEvent) => {
+        if (expanded) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onOpen();
+    };
 
     return (
         <>
-            {/* backdrop */}
-            <div
-                onClick={onClose}
-                style={{
-                    position: "fixed", inset: 0, background: "rgba(26,20,17,.45)", zIndex: 998,
-                    opacity: open ? 1 : 0, visibility: open ? "visible" : "hidden",
-                    transition: "opacity .3s ease, visibility .3s ease",
-                }}
-            />
+            <div className="clay-rail-backdrop" data-open={expanded} onClick={collapse} />
 
-            {/* right rail — taupe to match the home background. Full-width on mobile, 460px on desktop. */}
             <nav
                 className="clay-nav-rail"
-                aria-hidden={!open}
-                style={{
-                    position: "fixed", top: 0, right: open ? 0 : "-100vw", height: "100%",
-                    background: "var(--cs-taupe)", zIndex: 999, boxShadow: "-16px 0 50px rgba(26,20,17,.28)",
-                    transition: "right .42s cubic-bezier(.2,.7,.2,1)",
-                    display: "flex", flexDirection: "column", padding: "74px 40px 22px",
-                }}
+                data-open={expanded}
+                aria-label="Main"
+                onClickCapture={tapToOpen}
+                onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }}
+                onPointerLeave={(e) => { if (e.pointerType === "mouse") { setHovered(false); setSection(null); } }}
             >
-                {/* top-aligned stack (scrolls if tall): Login, Search, then the nav tree */}
-                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 2, flex: 1, minHeight: 0, overflowY: "auto" }}>
+                <ul className="clay-rail-list">
                     <li>
-                        <button onClick={() => { onClose(); onAuth(); }} className="clay-rail-link" style={row}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={ic("login")} alt="" width={30} height={30} style={iconStyle} />
-                            <span>Sign Up / Sign In</span>
+                        <button onClick={() => { collapse(); onAuth(); }} className="clay-rail-link" aria-label="Sign Up / Sign In">
+                            <Icon src={ic("login")} />
+                            <span className="clay-rail-label">Sign Up / Sign In</span>
                         </button>
                     </li>
                     <li>
-                        <button onClick={() => { toggleSearch(); onClose(); }} className="clay-rail-link" style={row}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={ic("search")} alt="" width={30} height={30} style={iconStyle} />
-                            <span>Search</span>
+                        <button onClick={() => { collapse(); toggleSearch(); }} className="clay-rail-link" aria-label="Search">
+                            <Icon src={ic("search")} />
+                            <span className="clay-rail-label">Search</span>
                         </button>
                     </li>
                     <li>
-                        <Link href="/" onClick={onClose} className="clay-rail-link" style={row}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={ic("home")} alt="" width={30} height={30} style={iconStyle} />
-                            <span>Home</span>
+                        <Link href="/" onClick={collapse} className="clay-rail-link" aria-label="Home">
+                            <Icon src={ic("home")} />
+                            <span className="clay-rail-label">Home</span>
                         </Link>
                     </li>
 
-                    <li aria-hidden style={{ height: 10 }} />
+                    <li aria-hidden className="clay-rail-gap" />
 
                     {nav.map((item) => (
                         <li key={item.label}>
                             {item.children ? (
                                 <>
                                     <button
-                                        onClick={() => setExpanded(expanded === item.label ? null : item.label)}
-                                        aria-expanded={expanded === item.label}
+                                        onClick={() => setSection(section === item.label ? null : item.label)}
+                                        aria-expanded={expanded && section === item.label}
+                                        aria-label={item.label}
                                         className="clay-rail-link"
-                                        style={row}
                                     >
-                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img src={item.icon} alt="" width={30} height={30} style={iconStyle} />
-                                        <span style={{ marginRight: "auto" }}>{item.label}</span>
-                                        <span style={{ display: "inline-block", transition: "transform .25s ease", transform: expanded === item.label ? "rotate(90deg)" : "rotate(0deg)", fontSize: "1.3rem", color: "rgba(255,255,255,.6)", lineHeight: 1 }}>›</span>
+                                        <Icon src={item.icon} />
+                                        <span className="clay-rail-label" style={{ marginRight: "auto" }}>{item.label}</span>
+                                        <span className="clay-rail-label clay-rail-chevron" data-open={section === item.label}>›</span>
                                     </button>
-                                    <ul style={{ listStyle: "none", margin: 0, padding: 0, overflow: "hidden", maxHeight: expanded === item.label ? 420 : 0, transition: "max-height .32s ease" }}>
+                                    <ul className="clay-rail-sublist" data-open={expanded && section === item.label}>
                                         {item.children.map((c) => (
                                             <li key={c.label}>
-                                                <Link href={c.href} onClick={onClose} className="clay-rail-sub" style={subRow}>{c.label}</Link>
+                                                <Link href={c.href} onClick={collapse} className="clay-rail-sub" tabIndex={expanded ? undefined : -1}>{c.label}</Link>
                                             </li>
                                         ))}
                                     </ul>
                                 </>
                             ) : (
-                                <Link href={item.href!} onClick={onClose} className="clay-rail-link" style={row}>
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={item.icon} alt="" width={30} height={30} style={iconStyle} />
-                                    <span>{item.label}</span>
+                                <Link href={item.href!} onClick={collapse} className="clay-rail-link" aria-label={item.label}>
+                                    <Icon src={item.icon} />
+                                    <span className="clay-rail-label">{item.label}</span>
                                 </Link>
                             )}
                         </li>
                     ))}
                 </ul>
 
-                {/* Shopping Cart — pinned at the bottom in a lighter strip so it stands apart */}
-                <button onClick={() => { toggleCartOffcanvas(); onClose(); }} className="clay-rail-link clay-rail-cart" style={{ ...row, background: "#82736A", borderTop: "1px solid rgba(255,255,255,.14)", width: "calc(100% + 80px)", margin: "14px -40px -22px", padding: "18px 40px 22px", boxSizing: "border-box" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ic("cart")} alt="" width={30} height={30} style={iconStyle} />
-                    <span>Shopping Cart</span>
-                    <span style={{ marginLeft: "auto", background: "var(--cs-orange)", color: "#fff", minWidth: 30, height: 30, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", fontWeight: 700, padding: "0 9px" }}>{cartCount}</span>
+                {/* Shopping Cart — pinned at the bottom in a lighter strip */}
+                <button onClick={() => { collapse(); toggleCartOffcanvas(); }} className="clay-rail-link clay-rail-cart" aria-label={`Shopping Cart, ${cartCount} items`}>
+                    <span style={{ position: "relative", lineHeight: 0, flex: "none" }}>
+                        <Icon src={ic("cart")} />
+                        {cartCount > 0 && <span className="clay-rail-badge clay-rail-badge-dot">{cartCount}</span>}
+                    </span>
+                    <span className="clay-rail-label" style={{ marginRight: "auto" }}>Shopping Cart</span>
+                    <span className="clay-rail-label clay-rail-badge">{cartCount}</span>
                 </button>
             </nav>
 
-            <style dangerouslySetInnerHTML={{ __html: ".clay-rail-link:hover{color:#F98A5B !important}.clay-rail-sub:hover{color:#F98A5B !important}.clay-nav-rail{width:min(100vw,460px);box-sizing:border-box}.clay-rail-cart{margin:14px -40px -22px;width:calc(100% + 80px);padding:18px 40px 22px;box-sizing:border-box}@media(max-width:600px){.clay-nav-rail{width:100% !important;padding-left:28px !important;padding-right:28px !important}.clay-rail-cart{margin:14px -28px -22px !important;width:calc(100% + 56px) !important;padding:18px 28px 22px !important}}" }} />
+            <style dangerouslySetInnerHTML={{ __html: CSS }} />
         </>
     );
 };
+
+const CSS = `
+.clay-nav-rail{position:fixed;top:0;right:0;height:100%;z-index:999;box-sizing:border-box;
+  width:var(--clay-rail-w);background:var(--cs-taupe);color:#fff;overflow:hidden;
+  display:flex;flex-direction:column;padding-top:22px;
+  transition:width .42s cubic-bezier(.2,.7,.2,1),box-shadow .42s ease}
+.clay-nav-rail[data-open="true"]{width:min(calc(100vw - 48px),460px);box-shadow:-16px 0 50px rgba(26,20,17,.28)}
+body:has(.clay-nav-rail[data-open="true"]) .clay-logo-mobile{opacity:0;pointer-events:none}
+.clay-logo-mobile{transition:opacity .2s ease}
+.clay-rail-backdrop{position:fixed;inset:0;z-index:998;background:rgba(26,20,17,.45);
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+.clay-rail-backdrop[data-open="true"]{opacity:1;visibility:visible}
+.clay-rail-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;
+  overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.clay-rail-list::-webkit-scrollbar{display:none}
+.clay-rail-gap{height:14px}
+.clay-rail-link{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-align:left;
+  background:none;border:0;cursor:pointer;text-decoration:none;color:#fff;font-family:inherit;font-weight:400;
+  font-size:clamp(1.26rem,3.24vw,1.68rem);line-height:1.15;letter-spacing:-.02em;white-space:nowrap;
+  padding:8px 0 8px calc((var(--clay-rail-w) - 30px) / 2)}
+.clay-rail-icon{width:30px;height:30px;flex:none;filter:brightness(0) invert(1)}
+.clay-rail-label{opacity:0;transition:opacity .2s ease}
+.clay-nav-rail[data-open="true"] .clay-rail-label{opacity:1;transition-delay:.12s}
+.clay-rail-chevron{display:inline-block;margin-right:28px;font-size:1.3rem;line-height:1;color:rgba(255,255,255,.6);
+  transition:opacity .2s ease,transform .25s ease}
+.clay-rail-chevron[data-open="true"]{transform:rotate(90deg)}
+.clay-rail-sublist{list-style:none;margin:0;padding:0;overflow:hidden;max-height:0;transition:max-height .32s ease}
+.clay-rail-sublist[data-open="true"]{max-height:420px}
+.clay-rail-sub{display:block;white-space:nowrap;text-decoration:none;color:rgba(255,255,255,.82);font-weight:400;
+  font-size:1.22rem;letter-spacing:-.01em;padding:5px 0 5px calc((var(--clay-rail-w) - 30px) / 2 + 44px)}
+.clay-rail-link:hover,.clay-rail-sub:hover{color:#F98A5B}
+.clay-rail-cart{flex:none;background:#82736A;border-top:1px solid rgba(255,255,255,.14);padding-top:18px;padding-bottom:22px}
+.clay-rail-badge{background:var(--cs-orange);color:#fff;min-width:30px;height:30px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:1rem;font-weight:700;padding:0 9px;margin-right:28px;box-sizing:border-box}
+.clay-rail-badge-dot{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;padding:0 4px;margin:0;font-size:.7rem;
+  transition:opacity .2s ease}
+.clay-nav-rail[data-open="true"] .clay-rail-badge-dot{opacity:0}
+@media (prefers-reduced-motion:reduce){.clay-nav-rail,.clay-rail-label,.clay-rail-sublist{transition:none}}
+`;
 
 export default ClayNavRail;

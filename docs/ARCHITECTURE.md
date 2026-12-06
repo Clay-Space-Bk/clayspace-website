@@ -163,8 +163,12 @@ none. Add `telephone` when a real studio line exists.
 architecture: five branches — Membership, Classes, Shop, Events, About — plus
 Login, Search and Home, and a pinned cart row.
 
-Its width, `min(100vw, 460px)`, is deliberately matched to Studio ONE's admin
-nav. Change one and consider the other.
+Under 900px it is always on screen as a 56px strip of icons pinned to the
+right edge (`--clay-rail-w`; the body keeps a matching right gutter). Hovering
+it with a mouse, tapping it, or tapping the floating logo slides it open to
+`min(100vw - 48px, 460px)` with labels and sub-menus. That open width is
+deliberately matched to Studio ONE's admin nav. Change one and consider the
+other.
 
 Five of its icons are built at runtime from a template literal:
 

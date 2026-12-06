@@ -406,8 +406,11 @@ body {
 @media (max-width: 899px) {
   .clay-mega,
   .clay-logo-desktop { display: none !important; }
-  .clay-logo-mobile { display: block !important; }
+  .clay-logo-mobile { display: block !important; right: calc(var(--clay-rail-w) + 14px) !important; }
+  /* the icon rail is pinned to the right edge; keep page content clear of it */
+  body { padding-right: var(--clay-rail-w); }
 }
+:root { --clay-rail-w: 56px; }
 /* the rail only exists on mobile; if a window is widened with it open, hide it */
 @media (min-width: 900px) {
   .clay-nav-rail { display: none !important; }

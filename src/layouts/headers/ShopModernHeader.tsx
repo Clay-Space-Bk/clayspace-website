@@ -30,8 +30,8 @@ const ShopModernHeader: React.FC<ShopModernHeaderProps> = () => {
                 <Image width={84} src={clayspaceLogo} alt="" priority />
             </Link>
 
-            {/* Mobile (under 900px): the floating logo toggles the right rail,
-                and stays layered on top so it's visible over the rail. */}
+            {/* Mobile (under 900px): the icon rail is always on the right edge;
+                the floating logo sits beside it and toggles it open. */}
             <button
                 onClick={() => setNavOpen((o) => !o)}
                 aria-label="Toggle menu"
@@ -42,6 +42,7 @@ const ShopModernHeader: React.FC<ShopModernHeaderProps> = () => {
             </button>
             <ClayNavRail
                 open={navOpen}
+                onOpen={() => setNavOpen(true)}
                 onClose={() => setNavOpen(false)}
                 onAuth={() => setAuthOpen(true)}
             />
