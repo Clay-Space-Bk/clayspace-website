@@ -17,6 +17,12 @@ const eslintConfig = [
       ],
     },
   },
+  {
+    // The eval driver imports Studio ONE's modules at runtime from another
+    // checkout, so their types aren't available here.
+    files: ["documents/**/eval/**/*.mts"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
 ];
 
 export default eslintConfig;

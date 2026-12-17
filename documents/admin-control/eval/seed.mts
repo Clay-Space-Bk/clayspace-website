@@ -222,7 +222,7 @@ await check('E2E-12', 'nav reorder: one call, one version + audit row (reorder:t
 	assert(res.map((n: any) => n.key).join() === swapped.map((n: any) => n.key).join(), 'order not applied');
 	assert(res.every((n: any, i: number) => n.sortOrder === (i + 1) * 10), 'sortOrder not 10,20,30…');
 	const auditMid = await count(`SELECT count(*) n FROM website.audit_log WHERE entity='nav' AND (after->>'reorder')::boolean`);
-	const moved = top.filter((n: any, i: number) => n.sortOrder !== (swapped.indexOf(n) + 1) * 10).length;
+	const moved = top.filter((n: any) => n.sortOrder !== (swapped.indexOf(n) + 1) * 10).length;
 	assert(auditMid - auditBefore === moved, `reorder audit rows ${auditMid - auditBefore}, expected ${moved} (items whose position changed)`);
 	// a stale reorder is refused and writes nothing
 	await expectThrow(
