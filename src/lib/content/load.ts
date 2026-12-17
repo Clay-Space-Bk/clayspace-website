@@ -7,9 +7,14 @@
      CONTENT_SNAPSHOT_URL   an https URL Studio ONE publishes to.
    Neither set → the built-in content (fallback.ts).
 
-   The loader never throws. A missing setting, network error, non-200, bad
-   JSON or a schema failure all fall back to the built-in content and print
-   one `[content]` line in the build log saying why. The result is memoised,
+   resolveContent() never throws. A missing setting, network error, non-200,
+   bad JSON or a schema failure all resolve to the built-in content with the
+   reason. loadContent() then applies the fail-loud policy (policy.ts): when
+   CONTENT_SNAPSHOT_URL is set, any of those failures — or a kind:"preview"
+   snapshot without CONTENT_ALLOW_PREVIEW=1 — STOPS THE BUILD with a clear
+   message, unless CONTENT_ALLOW_FALLBACK=1. With only CONTENT_SNAPSHOT_FILE
+   (dev) it falls back with a warning unless CONTENT_STRICT=1. Either way the
+   build log gets one `[content]` line saying what was used and why. The result is memoised,
    so each build process fetches once (Next may use several workers for static
    generation; each fetches once and logs once).
 
@@ -26,6 +31,7 @@ import { readFile } from "node:fs/promises";
 import { get as httpGet } from "node:http";
 import { get as httpsGet } from "node:https";
 import { fallbackSnapshot } from "./fallback";
+import { applyPolicy, liveSnapshot, type LiveSnapshot } from "./policy";
 import type { ContentSnapshot } from "./types";
 import { validateSnapshot } from "./validate";
 
@@ -217,14 +223,31 @@ export function describeFilled(c: LoadedContent): string | undefined {
 
 let pending: Promise<LoadedContent> | undefined;
 
-/** The snapshot for this build: fetched and validated once per process. */
+/**
+ * The snapshot for this build: fetched and validated once per process, then
+ * put through the fail-loud policy (policy.ts). Rejects — failing every page
+ * that awaits it, and so the build — when the policy says the build must stop.
+ */
 export function loadContent(): Promise<LoadedContent> {
     if (!pending) {
-        pending = resolveContent({
+        const env = {
             CONTENT_SNAPSHOT_FILE: process.env.CONTENT_SNAPSHOT_FILE,
             CONTENT_SNAPSHOT_URL: process.env.CONTENT_SNAPSHOT_URL,
-        }).then((c) => {
+            CONTENT_STRICT: process.env.CONTENT_STRICT,
+            CONTENT_ALLOW_FALLBACK: process.env.CONTENT_ALLOW_FALLBACK,
+            CONTENT_ALLOW_PREVIEW: process.env.CONTENT_ALLOW_PREVIEW,
+        };
+        pending = resolveContent(env).then((loaded) => {
+            let decided;
+            try {
+                decided = applyPolicy(loaded, env);
+            } catch (err) {
+                console.error((err as Error).message);
+                throw err;
+            }
+            const c = decided.content;
             (c.source === "fallback" && c.reason !== "CONTENT_SNAPSHOT_URL is not set" ? console.warn : console.log)(describe(c));
+            if (decided.overridden) console.warn("[content] CONTENT_ALLOW_FALLBACK=1: building from the built-in content despite the failure above. Remove the override once the snapshot is fixed.");
             const filled = describeFilled(c);
             if (filled) console.warn(filled);
             return c;
@@ -235,3 +258,6 @@ export function loadContent(): Promise<LoadedContent> {
 
 /** Shorthand for pages: the snapshot itself. */
 export const getSnapshot = async (): Promise<ContentSnapshot> => (await loadContent()).snapshot;
+
+/** Which snapshot this build is serving: the content-snapshot meta tag and /content-snapshot.json. */
+export const getLiveSnapshot = async (): Promise<LiveSnapshot> => liveSnapshot(await loadContent());

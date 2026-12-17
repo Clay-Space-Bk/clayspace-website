@@ -21,7 +21,8 @@ import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
 import ShopModernHeader from '@/layouts/headers/ShopModernHeader';
 import ShopModernFooter from '@/layouts/footers/ShopModernFooter';
 
-const ClaySpaceHome = ({ heroTitle, sections }: { heroTitle?: string; sections?: SectionKey<"/">[] }) => {
+// `copy`: published page copy for "/" (slots.ts); absent when none.
+const ClaySpaceHome = ({ heroTitle, sections, copy }: { heroTitle?: string; sections?: SectionKey<"/">[]; copy?: Record<string, string> }) => {
     return (
         <ScrollSmoothProvider>
             <CursorAndBackgroundProvider bgColor='var(--cs-cream)'>
@@ -48,7 +49,7 @@ const ClaySpaceHome = ({ heroTitle, sections }: { heroTitle?: string; sections?:
                                     programs: <ClayClassCards />,
                                     work: <StartupAgencyPortfolio />,
                                     workshops: <StartupAgencyAward />,
-                                    amenities: <StartupAgencyChoose />,
+                                    amenities: <StartupAgencyChoose copy={copy} />,
                                     numbers: <StartupAgencyCounter />,
                                     news: <StartupAgencyBlog />,
                                     cta: <StartupAgencyCta />,

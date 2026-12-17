@@ -7,8 +7,11 @@ import ShopModernHeader from '@/layouts/headers/ShopModernHeader';
 import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import SearchArea from '@/components/search-area/SearchArea';
+import { slotText, type PageCopy } from '@/lib/content/slot-text';
 
-const ShopMain = () => {
+// `copy`: published page copy for /shop (slots.ts); absent when none.
+const ShopMain = ({ copy }: { copy?: PageCopy }) => {
+    const t = slotText(copy);
     return (
         <ScrollSmoothProvider>
             <CursorAndBackgroundProvider bgColor='var(--cs-cream)'>
@@ -32,11 +35,10 @@ const ShopMain = () => {
                                     this one is listed in the sitemap. */}
                                 <div style={{ padding: "48px clamp(24px, 8vw, 90px) 0" }}>
                                     <h1 style={{ fontSize: "var(--cs-size-display-s)", margin: "0 0 12px" }}>
-                                        Shop
+                                        {t("hero.title", "Shop")}
                                     </h1>
                                     <p style={{ margin: 0, maxWidth: "58ch" }}>
-                                        Clay, tools and finished ceramics from the Clay Space studio
-                                        in Greenpoint, Brooklyn.
+                                        {t("lede", "Clay, tools and finished ceramics from the Clay Space studio in Greenpoint, Brooklyn.")}
                                     </p>
                                 </div>
                                 <ShopProductArea />

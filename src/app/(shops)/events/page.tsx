@@ -1,11 +1,9 @@
 import ProgramMain, { Offering } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
-import { eventOffering, getSnapshot, programCopyFrom, programSectionsFrom, upcomingEvents, type ProgramPage } from '@/lib/content';
+import { eventOffering, getSnapshot, pageMetadata, programCopyFrom, programSectionsFrom, upcomingEvents, type ProgramPage } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Events",
-    description: "Markets, open studios and community events at 275 Calyer: the Great Brooklyn Throw Down, Greenpoint Open Studios and the Members' Holiday Market.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/events");
 
 // Dated events come from the published snapshot and render as "Upcoming" —
 // only when there are some that have not ended by build time. The recurring
@@ -40,5 +38,5 @@ const build = (upcoming: Offering[]): ProgramPage<"/events"> => ({
 export default async function page() {
     const snapshot = await getSnapshot();
     const data = build(upcomingEvents(snapshot).map(eventOffering));
-    return <ProgramMain data={programCopyFrom(snapshot, "/events", programSectionsFrom(snapshot, "/events", data))} />;
+    return <ProgramMain data={programSectionsFrom(snapshot, "/events", programCopyFrom(snapshot, "/events", data))} />;
 }

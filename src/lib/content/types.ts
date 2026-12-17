@@ -87,6 +87,15 @@ export interface ContentPageCopy {
     blocks: Record<string, string>;
     /** v1.2. Unknown keys are ignored; locked sections cannot be hidden or moved. */
     sections?: ContentSection[];
+    /** v1.2. Overrides the page's <title>, description and social image (seo.ts). */
+    seo?: ContentSeo;
+}
+
+/** v1.2. Per-page search and social metadata. Limits are the contract's. */
+export interface ContentSeo {
+    title?: string; // ≤ 70
+    description?: string; // ≤ 160
+    image?: ContentImage;
 }
 
 export interface ContentSnapshot {
@@ -99,4 +108,6 @@ export interface ContentSnapshot {
     team: ContentPerson[];
     nav: ContentNavItem[];
     pages: ContentPageCopy[];
+    /** v1.2. Absent means "published". A "preview" snapshot is refused unless CONTENT_ALLOW_PREVIEW=1 (policy.ts). */
+    kind?: "published" | "preview";
 }

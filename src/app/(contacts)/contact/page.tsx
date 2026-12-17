@@ -1,13 +1,12 @@
 import ContactMain from '@/components/clayspace/ContactMain';
-import { Metadata } from 'next';
+import { copyProps, pageCopy, pageMetadata } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Contact",
-    description: "Visit Clay Space at 275 Calyer Street, Greenpoint, Brooklyn, near the Greenpoint Ave G stop. Hours, who to email, and a form to send us a note.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/contact");
 
-const page = () => {
-    return <ContactMain />;
+const page = async () => {
+    return <ContactMain {...copyProps(await pageCopy("/contact"))} />;
 };
 
 export default page;

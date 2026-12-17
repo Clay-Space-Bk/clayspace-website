@@ -1,11 +1,9 @@
 import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
-import { classOfferings, getSnapshot, programCopyFrom } from '@/lib/content';
+import { classOfferings, getSnapshot, pageMetadata, programCopyFrom } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Clay Play After School Program",
-    description: "Clay Play After School: a fall 2026 handbuilding program for grades K–5, Sept 14 – Dec 17, 3–5pm, nine students per class, with school pick-up.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/after-school-program");
 
 // Clay Play days (kids · class) come from the published snapshot, or the
 // built-in list in src/lib/content/builtin/classes.ts.

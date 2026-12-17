@@ -1,11 +1,9 @@
 import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
-import { classOfferings, getSnapshot, programCopyFrom } from '@/lib/content';
+import { classOfferings, getSnapshot, pageMetadata, programCopyFrom } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Workshops",
-    description: "Single-topic ceramics workshops for adults in 2026, led by visiting artists and studio experts: mold-making, slip casting, glaze chemistry and more.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/workshops");
 
 // Workshops (adult · workshop) come from the published snapshot, or the
 // built-in list in src/lib/content/builtin/classes.ts.

@@ -7,6 +7,7 @@ import { useState } from "react";
 import useGlobalContext from "@/hooks/useContext";
 import CafeIcon, { CafeIconName } from "./CafeIcons";
 import { builtinKeys, type SectionKey } from "@/lib/content/sections";
+import { slotText, type PageCopy } from "@/lib/content/slot-text";
 
 // Café photography is not shot yet. Each item shows a line drawing of itself
 // instead (CafeIcons). When real photos exist, add an `img` per item and render
@@ -51,7 +52,9 @@ const wrap: React.CSSProperties = { maxWidth: 1500, margin: 0, padding: 0 };
 const secPad = (bg: string): React.CSSProperties => ({ padding: "60px clamp(24px, 8vw, 90px)", background: bg, scrollMarginTop: 84 });
 
 // Clicking an item adds it to the cart (pay at pickup, like the rest of the shop).
-const CafePageMain = ({ sections }: { sections?: SectionKey<"/cafe">[] }) => {
+// `copy`: published page copy for /cafe (slots.ts); absent when none.
+const CafePageMain = ({ sections, copy }: { sections?: SectionKey<"/cafe">[]; copy?: PageCopy }) => {
+    const t = slotText(copy);
     const { addToCart } = useGlobalContext();
     const [added, setAdded] = useState<number | null>(null);
     const add = (it: CafeItem) => {
@@ -72,7 +75,7 @@ const CafePageMain = ({ sections }: { sections?: SectionKey<"/cafe">[] }) => {
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 60px clamp(24px, 8vw, 90px)" }}>
                         <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-l)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>
-                            The Clay Space Café
+                            {t("hero.title", "The Clay Space Café")}
                         </h1>
                     </div>
                 </section>

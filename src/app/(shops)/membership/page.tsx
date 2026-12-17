@@ -1,11 +1,9 @@
 import ProgramMain from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
-import { getSnapshot, programSectionsFrom, type ProgramPage } from '@/lib/content';
+import { getSnapshot, pageMetadata, programCopyFrom, programSectionsFrom, type ProgramPage } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Membership",
-    description: "24/7 studio access in Greenpoint, from a shared work-table to a private studio. Four levels, $210–$650 a month.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/membership");
 
 // Section keys are the catalog in src/lib/content/sections.ts ("/membership").
 const data: ProgramPage<"/membership"> = {
@@ -102,6 +100,9 @@ const data: ProgramPage<"/membership"> = {
     ],
 };
 
+// Copy slots first, while sections still carry their catalog keys (copy.ts),
+// then the snapshot's section order (sections.ts).
 export default async function page() {
-    return <ProgramMain data={programSectionsFrom(await getSnapshot(), "/membership", data)} />;
+    const snapshot = await getSnapshot();
+    return <ProgramMain data={programSectionsFrom(snapshot, "/membership", programCopyFrom(snapshot, "/membership", data))} />;
 }

@@ -36,6 +36,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Every editable text slot's built-in text (src/lib/content/slots.ts) is
+      # what the export shows, every SEO page has its built-in title and
+      # description, and the build reports it serves "builtin" content
+      # (<meta name="content-snapshot">, out/content-snapshot.json).
+      - name: Slot catalog matches the export
+        run: npm run check:slots -- out
+
       - name: Typecheck
         run: npm run typecheck
 

@@ -1,11 +1,9 @@
 import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
-import { classOfferings, getSnapshot, programCopyFrom } from '@/lib/content';
+import { classOfferings, getSnapshot, pageMetadata, programCopyFrom } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Clay Camp",
-    description: "Clay Camp: one-week summer 2026 ceramics camps for ages 6–12 in Greenpoint, Monday to Thursday 9am–1:30pm, with four themed sessions in July and August.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/clay-camp");
 
 // Camp sessions (kids · camp) come from the published snapshot, or the
 // built-in list in src/lib/content/builtin/classes.ts.

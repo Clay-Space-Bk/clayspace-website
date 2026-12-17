@@ -1,12 +1,10 @@
 import ProgramMain, { Offering } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
 import { sawyerUrl } from '@/lib/integrations';
-import { classOfferings, getSnapshot, programCopyFrom, programSectionsFrom, type ProgramPage } from '@/lib/content';
+import { classOfferings, getSnapshot, pageMetadata, programCopyFrom, programSectionsFrom, type ProgramPage } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Semester Classes",
-    description: "Fall 2026 semester ceramics classes for adults in Greenpoint: wheel throwing and handbuilding from beginner to advanced, plus TryNights and private lessons.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/classes");
 
 // Classes come from the published snapshot (or the built-in list in
 // src/lib/content/builtin/classes.ts): adult · class and adult · tryday.
@@ -54,5 +52,5 @@ export default async function page() {
         classOfferings(snapshot, "adult", "class", { ctaLabel: "Book", defaultHref: "#book" }),
         classOfferings(snapshot, "adult", "tryday", { ctaLabel: "Book" }),
     );
-    return <ProgramMain data={programCopyFrom(snapshot, "/classes", programSectionsFrom(snapshot, "/classes", data))} />;
+    return <ProgramMain data={programSectionsFrom(snapshot, "/classes", programCopyFrom(snapshot, "/classes", data))} />;
 }

@@ -7,18 +7,16 @@ import type { Metadata } from "next";
 import "swiper/css/bundle";
 import "./globals.scss";
 
-const SITE = "https://www.clayspacebk.com";
-const BLURB =
-  "Clay Space is a community ceramic center in Greenpoint, Brooklyn — pottery classes, workshops, kids camps, memberships, a shop, and a café.";
-
 import JsonLd from "@/components/seo/JsonLd";
 import Analytics from "@/components/seo/Analytics";
 import { organizationSchema } from "@/lib/structured-data";
 import { NavProvider } from "@/components/clayspace/NavContext";
 import { resolveNav } from "@/components/clayspace/navData";
 import { getSnapshot } from "@/lib/content";
+import { getLiveSnapshot } from "@/lib/content/load";
+import { BLURB, DEFAULT_SOCIAL_IMAGE, OPEN_GRAPH_BASE, SITE, SOCIAL_TITLE } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   // metadataBase resolves every relative og/twitter image to an absolute URL.
   // www is canonical: the apex 301-redirects here.
   metadataBase: new URL(SITE),
@@ -26,26 +24,29 @@ export const metadata: Metadata = {
   description: BLURB,
   alternates: { canonical: "/" },
   openGraph: {
-    type: "website",
-    siteName: "Clay Space",
-    locale: "en_US",
+    ...OPEN_GRAPH_BASE,
     url: SITE,
-    title: "Clay Space — ceramic center in Greenpoint, Brooklyn",
+    title: SOCIAL_TITLE,
     description: BLURB,
-    images: [{
-      url: "/assets/img/clayspace/og-default.jpg",
-      width: 1200,
-      height: 630,
-      alt: "The Clay Space storefront on Calyer Street at dusk",
-    }],
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Clay Space — ceramic center in Greenpoint, Brooklyn",
+    title: SOCIAL_TITLE,
     description: BLURB,
-    images: ["/assets/img/clayspace/og-default.jpg"],
+    images: [DEFAULT_SOCIAL_IMAGE.url],
   },
 };
+
+// Which content snapshot this build serves, for Studio ONE to read back
+// (WBS N5): <meta name="content-snapshot" content="<snapshotId | builtin>">
+// and <meta name="content-snapshot-kind" content="published | preview | builtin">.
+// Pages never set `other`, so these survive Next's per-page metadata merge.
+// The same values are at /content-snapshot.json (src/app/content-snapshot.json).
+export async function generateMetadata(): Promise<Metadata> {
+  const live = await getLiveSnapshot();
+  return { ...metadata, other: { "content-snapshot": live.snapshotId, "content-snapshot-kind": live.kind } };
+}
 
 // The nav comes from the published content snapshot when it has one, else
 // navData.ts (see src/lib/content). Resolved once here, at build time.
