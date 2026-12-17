@@ -5,3 +5,5 @@ export { copy, copyFrom, programCopyFrom } from "./copy";
 export { classOfferings, upcomingEvents, eventOffering, teamGroups } from "./select";
 export type { TeamExtra, TeamGroup, TeamRow } from "./select";
 export type { ContentSnapshot } from "./types";
+export { programSectionsFrom, sectionOrder, SECTION_CATALOG } from "./sections";
+export type { KeyedSection, ProgramPage, SectionKey, SectionPath } from "./sections";

@@ -1,7 +1,7 @@
 import ClaySpaceHome from "@/components/pages/ClaySpaceHome";
 import { Metadata } from "next";
 import { HERO_TITLE } from "@/components/hero-banner/StartupAgencyHero";
-import { copy } from "@/lib/content";
+import { copyFrom, getSnapshot, sectionOrder } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Clay Space — Ceramic Center in Greenpoint, Brooklyn",
@@ -9,5 +9,8 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  return <ClaySpaceHome heroTitle={await copy("/", "hero.title", HERO_TITLE)} />;
+  const snapshot = await getSnapshot();
+  // Section order is passed only when the snapshot changes it (src/lib/content/sections.ts).
+  const sections = sectionOrder(snapshot, "/");
+  return <ClaySpaceHome heroTitle={copyFrom(snapshot, "/", "hero.title", HERO_TITLE)} {...(sections ? { sections } : {})} />;
 }

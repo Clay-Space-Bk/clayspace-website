@@ -1,6 +1,6 @@
 import AboutMain from '@/components/clayspace/AboutMain';
 import { Metadata } from 'next';
-import { getSnapshot, teamGroups } from '@/lib/content';
+import { getSnapshot, sectionOrder, teamGroups } from '@/lib/content';
 import { TEAM_GROUPS } from '@/lib/content/builtin/team';
 
 export const metadata: Metadata = {
@@ -10,8 +10,12 @@ export const metadata: Metadata = {
 
 // "A team effort" lists the admin team — the first group on /team.
 const page = async () => {
-    const admin = teamGroups(await getSnapshot()).find((g) => g.title === TEAM_GROUPS[0]);
-    return <AboutMain team={admin?.people ?? []} />;
+    const snapshot = await getSnapshot();
+    const admin = teamGroups(snapshot).find((g) => g.title === TEAM_GROUPS[0]);
+    // Section order is passed only when the snapshot changes it, so the
+    // built-in page's props (and HTML) are untouched.
+    const sections = sectionOrder(snapshot, "/about");
+    return <AboutMain team={admin?.people ?? []} {...(sections ? { sections } : {})} />;
 };
 
 export default page;
