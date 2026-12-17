@@ -16,6 +16,10 @@
    A valid snapshot with an empty classes, team or nav list gets the built-in
    list for that collection (EMPTY_MEANS_BUILTIN below) and one more
    `[content]` line naming them. Empty events stay empty.
+
+   The URL is fetched with `?build=<ms timestamp>` appended (cacheBustedUrl):
+   Studio ONE overwrites one fixed Blob pathname and fires the deploy hook at
+   once, and Blob's CDN can serve the previous copy for up to ~60 s.
    -------------------------------------------------------------------------- */
 
 import { readFile } from "node:fs/promises";
@@ -45,6 +49,8 @@ export interface LoaderDeps {
     fetch: (url: string, init: { signal: AbortSignal; headers: Record<string, string> }) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
     readFile: (path: string) => Promise<string>;
     timeoutMs: number;
+    /** Clock for the cache-busting parameter; defaults to Date.now. */
+    now?: () => number;
 }
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -54,7 +60,8 @@ const MAX_BYTES = 5 * 1024 * 1024;
  * and keeps build-time responses in .next/cache/fetch-cache, which survives
  * between builds (and Vercel restores it), so a rebuild would serve the old
  * snapshot. Opting out with `cache: "no-store"` would make every page dynamic
- * and break the static export. Follows up to 3 redirects; caps the body.
+ * and break the static export. Follows up to 3 redirects, carrying a numeric
+ * `build` parameter to the target (cacheBustedUrl); caps the body.
  */
 function nodeGet(url: string, init: { signal: AbortSignal; headers: Record<string, string> }, redirects = 3): ReturnType<LoaderDeps["fetch"]> {
     return new Promise((resolve, reject) => {
@@ -63,7 +70,10 @@ function nodeGet(url: string, init: { signal: AbortSignal; headers: Record<strin
             const status = res.statusCode ?? 0;
             if (status >= 300 && status < 400 && res.headers.location && redirects > 0) {
                 res.resume();
-                resolve(nodeGet(new URL(res.headers.location, url).toString(), init, redirects - 1));
+                // Carry the cache-busting parameter to the target, under the same rules.
+                const build = new URL(url).searchParams.get("build");
+                const next = new URL(res.headers.location, url).toString();
+                resolve(nodeGet(build && /^\d+$/.test(build) ? cacheBustedUrl(next, Number(build)) : next, init, redirects - 1));
                 return;
             }
             const chunks: Buffer[] = [];
@@ -121,6 +131,23 @@ export function fillEmptyCollections(snapshot: ContentSnapshot): { snapshot: Con
     return { snapshot: out, filled };
 }
 
+/** Query parameters that mean the URL is signed or otherwise must not change. */
+const CONFLICTING_PARAM = /^(build|expires|x-amz-.*|x-goog-.*|.*(sig|token|credential).*)$/i;
+
+/**
+ * The snapshot URL with `build=<ms>` appended, so a CDN edge cannot answer
+ * with the copy it cached before Studio ONE overwrote the blob. Left alone
+ * when it already has a `build` parameter or looks signed (an extra parameter
+ * can invalidate a signature, or the owner chose the query on purpose).
+ */
+export function cacheBustedUrl(url: string, now: number): string {
+    let u: URL;
+    try { u = new URL(url); } catch { return url; }
+    for (const name of u.searchParams.keys()) if (CONFLICTING_PARAM.test(name)) return url;
+    u.searchParams.append("build", String(now));
+    return u.toString();
+}
+
 function parse(text: string, from: string, source: ContentSource): LoadedContent {
     let data: unknown;
     try {
@@ -158,7 +185,7 @@ export async function resolveContent(env: LoaderEnv, deps: LoaderDeps = defaultD
 
         let res: Awaited<ReturnType<LoaderDeps["fetch"]>>;
         try {
-            res = await deps.fetch(url, { signal: AbortSignal.timeout(deps.timeoutMs), headers: { accept: "application/json" } });
+            res = await deps.fetch(cacheBustedUrl(url, (deps.now ?? Date.now)()), { signal: AbortSignal.timeout(deps.timeoutMs), headers: { accept: "application/json" } });
         } catch (err) {
             return fallback(`CONTENT_SNAPSHOT_URL (${where(url)}) could not be fetched (${(err as Error).message})`);
         }
