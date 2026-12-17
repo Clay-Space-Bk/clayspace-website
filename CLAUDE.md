@@ -73,10 +73,12 @@ source of truth and are worth opening before non-trivial work:
   private tokens repo. Never edit it there: release a tag in clayspace-tokens,
   then `npm run tokens:sync -- <tag>`. The admin app should pin the same tag.
 
-- **Tests are `npm test`** — `node --test` on `tests/*.test.ts`, no extra
-  dependency (`tests/register.mjs` resolves `@/`, extensionless imports and
-  JSON). They cover the gate per path in both modes and the release endpoint
-  with `fetch` mocked; they never call GitHub.
+- **Tests are `npm test`** — `node --import tsx --test` on
+  `tests/**/*.test.ts`; `tsx` (a devDependency) handles the TypeScript, the
+  `@/` alias, extensionless imports and JSON. They cover the content loader
+  and nav (including Studio ONE's real dry-run snapshot, whose ids are UUIDs),
+  the gate per path in both modes, and the release endpoint with `fetch`
+  mocked; they never call the network.
 - **`next build` and `next dev` share `.next/`.** Stop the dev server before
   building or the directory is corrupted.
 - **The nav rail is the hydration canary.** After any change to the export or
