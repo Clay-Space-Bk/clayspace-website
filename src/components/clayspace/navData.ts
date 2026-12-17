@@ -1,11 +1,17 @@
 // The site's information architecture: seven branches, everything else nested
 // underneath. Both the mobile rail (ClayNavRail) and the desktop mega menu
 // (ClayMegaMenu) render from this one list, so they cannot drift apart.
+//
+// A published content snapshot can replace the labels, order and links
+// (resolveNav below, fed by src/app/layout.tsx through NavContext). Icons,
+// blurbs, images, CTAs and sub-menu groups stay here, keyed by `id`.
 
 export const navIcon = (name: string) => `/assets/img/ceramic-icons/${name}.svg`;
 
 export type NavSub = { label: string; href: string; group?: string };
 export type NavItem = {
+    /** Stable key a content snapshot's nav uses to pick up this item's icon and panel. */
+    id: string;
     label: string;
     href?: string;
     icon: string;
@@ -20,7 +26,7 @@ const img = (name: string) => `/assets/img/clayspace/studio/${name}.jpg`;
 
 export const nav: NavItem[] = [
     {
-        label: "Membership", icon: navIcon("membership"),
+        id: "membership", label: "Membership", icon: navIcon("membership"),
         blurb: "A bench of your own in a fully equipped ceramic center, with round-the-clock access.",
         cta: { label: "See levels & pricing", href: "/membership" },
         image: { src: img("studio-wheel-room-overhead"), alt: "Members throwing on wheels beside shelves of greenware" },
@@ -32,7 +38,7 @@ export const nav: NavItem[] = [
         ],
     },
     {
-        label: "Classes", icon: navIcon("classes"),
+        id: "classes", label: "Classes", icon: navIcon("classes"),
         blurb: "Wheel, handbuilding and glaze classes for adults at every level, from a first TryNight to independent study.",
         cta: { label: "Browse classes", href: "/classes" },
         image: { src: img("studio-throwing-vase"), alt: "A potter throwing a vase on the wheel" },
@@ -44,7 +50,7 @@ export const nav: NavItem[] = [
         ],
     },
     {
-        label: "Kid Camps", icon: navIcon("camps"),
+        id: "kid-camps", label: "Kid Camps", icon: navIcon("camps"),
         blurb: "After-school Clay Play, summer camps, TryDays and parties for ages 5 and up.",
         cta: { label: "All kids classes", href: "/camps" },
         image: { src: "/assets/img/clayspace/products/product-06.jpg", alt: "An adult and child rolling a clay slab with leaves" },
@@ -58,7 +64,7 @@ export const nav: NavItem[] = [
         ],
     },
     {
-        label: "Shop", icon: navIcon("ceramics"),
+        id: "shop", label: "Shop", icon: navIcon("ceramics"),
         blurb: "Clay, tools and finished ceramics, plus gift cards and firing for outside work.",
         cta: { label: "Shop all", href: "/shop" },
         image: { src: img("studio-glaze-tiles"), alt: "Rows of glaze test tiles in every colour" },
@@ -71,7 +77,7 @@ export const nav: NavItem[] = [
         ],
     },
     {
-        label: "Events", icon: navIcon("workshops"),
+        id: "events", label: "Events", icon: navIcon("workshops"),
         blurb: "Open studios, markets, residency shows and community nights at 275 Calyer Street.",
         cta: { label: "See what's on", href: "/events" },
         image: { src: img("studio-wedging-clay"), alt: "Wedging clay at the studio tool wall" },
@@ -81,7 +87,7 @@ export const nav: NavItem[] = [
         ],
     },
     {
-        label: "Café", icon: navIcon("cafe"),
+        id: "cafe", label: "Café", icon: navIcon("cafe"),
         blurb: "Coffee, tea and pastries, right inside the studio at 275 Calyer Street.",
         cta: { label: "See the menu", href: "/cafe" },
         image: { src: "/assets/img/clayspace/products/product-10.jpg", alt: "The Clay Space café" },
@@ -92,7 +98,7 @@ export const nav: NavItem[] = [
         ],
     },
     {
-        label: "About", icon: navIcon("about"),
+        id: "about", label: "About", icon: navIcon("about"),
         blurb: "A communal clay studio since 2006, now in the Greenpoint Industrial Center.",
         cta: { label: "Our story", href: "/about#story" },
         image: { src: img("studio-wheel-room"), alt: "The Clay Space wheel room under tall factory windows" },
@@ -109,3 +115,39 @@ export const nav: NavItem[] = [
         ],
     },
 ];
+
+/* --------------------------------------------------------------------------
+   Published nav (src/lib/content). The snapshot's `nav` decides labels, order
+   and links; empty or absent means this file's `nav` as is. Code keeps what a
+   snapshot cannot carry, keyed by id: the icon (an unknown id gets the About
+   icon), the mega-menu blurb, CTA and photo, and sub-menu groups — a child
+   gets the group of the built-in child whose slug(label) or href matches.
+   A top-level item with no children renders as a plain link.
+   -------------------------------------------------------------------------- */
+
+export interface PublishedNavItem { id: string; label: string; href: string; order: number; children?: PublishedNavItem[] }
+
+const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const byOrder = (a: PublishedNavItem, b: PublishedNavItem) => a.order - b.order;
+
+export function resolveNav(published: PublishedNavItem[] | undefined, builtin: NavItem[] = nav): NavItem[] {
+    if (!published?.length) return builtin;
+    return [...published].sort(byOrder).map((item) => {
+        const base = builtin.find((n) => n.id === item.id);
+        const children = item.children?.length
+            ? [...item.children].sort(byOrder).map((c): NavSub => {
+                const match = base?.children?.find((b) => slug(b.label) === c.id || b.href === c.href);
+                return { label: c.label, href: c.href, ...(match?.group ? { group: match.group } : {}) };
+            })
+            : undefined;
+        return {
+            id: item.id,
+            label: item.label,
+            icon: base?.icon ?? navIcon("about"),
+            ...(children ? { children } : { href: item.href }),
+            ...(base?.blurb ? { blurb: base.blurb } : {}),
+            ...(base?.cta ? { cta: base.cta } : {}),
+            ...(base?.image ? { image: base.image } : {}),
+        };
+    });
+}

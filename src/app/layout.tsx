@@ -14,6 +14,9 @@ const BLURB =
 import JsonLd from "@/components/seo/JsonLd";
 import Analytics from "@/components/seo/Analytics";
 import { organizationSchema } from "@/lib/structured-data";
+import { NavProvider } from "@/components/clayspace/NavContext";
+import { resolveNav } from "@/components/clayspace/navData";
+import { getSnapshot } from "@/lib/content";
 
 export const metadata: Metadata = {
   // metadataBase resolves every relative og/twitter image to an absolute URL.
@@ -44,23 +47,28 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+// The nav comes from the published content snapshot when it has one, else
+// navData.ts (see src/lib/content). Resolved once here, at build time.
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nav = resolveNav((await getSnapshot()).nav);
   return (
     <html lang="en" className="no-js clayspace-light" data-scroll-behavior="smooth" suppressHydrationWarning={true}>
       <body suppressHydrationWarning={true} className="tp-magic-cursor">
         <JsonLd data={organizationSchema()} />
         <AppProvider>
-          <Wrapper>
-            <HashScroll />
-            <VideoProvider>
-                {children}
-            </VideoProvider>
-            <GlobalVideoModal />
-          </Wrapper>
+          <NavProvider nav={nav}>
+            <Wrapper>
+              <HashScroll />
+              <VideoProvider>
+                  {children}
+              </VideoProvider>
+              <GlobalVideoModal />
+            </Wrapper>
+          </NavProvider>
           <Analytics />
         </AppProvider>
       </body>

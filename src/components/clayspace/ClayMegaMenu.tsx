@@ -3,7 +3,8 @@ import useGlobalContext from "@/hooks/useContext";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { nav, navIcon, NavSub } from "./navData";
+import { navIcon, NavSub } from "./navData";
+import { useNav } from "./NavContext";
 
 // Desktop navigation (900px and up — the CSS hides it below that, where the
 // right rail takes over). Each branch opens a full-width panel on hover, click
@@ -28,6 +29,7 @@ interface Props {
 
 const ClayMegaMenu: React.FC<Props> = ({ onAuth }) => {
     const { toggleSearch, toggleCartOffcanvas, cartCount } = useGlobalContext();
+    const nav = useNav();
     const [open, setOpen] = useState<string | null>(null);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pathname = usePathname();
@@ -53,7 +55,7 @@ const ClayMegaMenu: React.FC<Props> = ({ onAuth }) => {
         return () => { document.removeEventListener("keydown", onKey); cancelClose(); };
     }, []);
 
-    const active = nav.find((n) => n.label === open);
+    const active = nav.find((n) => n.label === open && n.children?.length);
 
     return (
         <div className="clay-mega" onMouseLeave={closeSoon}>
@@ -63,7 +65,13 @@ const ClayMegaMenu: React.FC<Props> = ({ onAuth }) => {
                     Sign in
                 </button>
                 <span className="clay-top-nav-sep" aria-hidden="true" />
-                {nav.map((item) => (
+                {nav.map((item) => !item.children?.length ? (
+                    // a published top-level link with no sub-menu
+                    <Link key={item.label} href={item.href ?? "/"} className="clay-top-nav-link"
+                        style={{ textDecoration: "none" }} onMouseEnter={closeSoon} onClick={closeNow}>
+                        {item.label}
+                    </Link>
+                ) : (
                     <button
                         key={item.label}
                         type="button"
