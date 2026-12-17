@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://clayspacebk.com/schemas/website-content/v1.json",
   "title": "Clay Space published website content, v1",
-  "description": "The only thing Studio ONE sends to the website. Published content only: no drafts, no member data, no credentials. Studio ONE writes it; the website validates it at build time and falls back to its built-in content if it is missing or invalid. v1.1 (Dec 2026): additive only — nav paths may end in #fragment; person.group and person.pronouns; event.whenLabel. Every v1.0 snapshot is still valid. v1.2 (Dec 2026): additive — visibleFrom on class/event/person; pages[].sections and pages[].seo; envelope kind (published|preview). Every v1.0/v1.1 snapshot is still valid.",
+  "description": "The only thing Studio ONE sends to the website. Published content only: no drafts, no member data, no credentials. Studio ONE writes it; the website validates it at build time and falls back to its built-in content if it is missing or invalid. v1.1 (Dec 2026): additive only — nav paths may end in #fragment; person.group and person.pronouns; event.whenLabel. Every v1.0 snapshot is still valid. v1.2 (Dec 2026): additive — visibleFrom on class/event/person; pages[].sections and pages[].seo; envelope kind (published|preview). Every v1.0/v1.1 snapshot is still valid. v1.3 (Dec 2026): additive — image.variants for responsive sizes; top-level footer (secondary navigation). Every earlier snapshot is still valid.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -69,6 +69,14 @@
         "preview"
       ],
       "description": "Absent means published. A preview snapshot is never served to the public site."
+    },
+    "footer": {
+      "type": "array",
+      "maxItems": 12,
+      "description": "Footer and secondary navigation groups. Each group is a navItem whose children are the links. Empty or absent means the built-in footer.",
+      "items": {
+        "$ref": "#/$defs/navItem"
+      }
     }
   },
   "$defs": {
@@ -116,6 +124,28 @@
         "height": {
           "type": "integer",
           "minimum": 1
+        },
+        "variants": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Smaller copies of the same image for responsive srcset. Each is the same picture resized; url must be https.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "width"
+            ],
+            "properties": {
+              "url": {
+                "$ref": "#/$defs/httpsUrl"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
         }
       }
     },
