@@ -312,7 +312,7 @@ GitHub reports, not the clock, so a late-started run still fires and the
 other still skips. Manual runs ("Run workflow", optional dry run) always
 fire. The hook URL is never printed; 5xx and network errors retry twice, a
 4xx fails at once, and a failed run shows red in Actions (GitHub emails the
-repo's admins about failed scheduled runs). `tests/cron.test.ts` checks the
+person who last edited the schedule in the workflow file). `tests/cron.test.ts` checks the
 two schedules and `REBUILD_AT` agree for every day of a year.
 
 Why GitHub Actions rather than a Vercel Cron calling an endpoint in
