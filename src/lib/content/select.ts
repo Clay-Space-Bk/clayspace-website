@@ -22,9 +22,21 @@ export const photoOf = (image: ContentImage): OfferingPhoto => ({
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 
+/**
+ * Scheduled publishing (v1.2): an item with `visibleFrom` later than `now`
+ * (the build) is left out. The site rebuilds daily (.github/workflows/
+ * daily-rebuild.yml), so it appears with the first build after that time.
+ * An unparseable time cannot pass the contract; if one did, it stays hidden.
+ */
+export function isVisible(item: { visibleFrom?: string }, now: Date = new Date()): boolean {
+    if (item.visibleFrom === undefined) return true;
+    const t = Date.parse(item.visibleFrom);
+    return Number.isFinite(t) && t <= now.getTime();
+}
+
 /** Classes for one page section, in `order`. */
-export function classesFor(snapshot: ContentSnapshot, audience: ClassAudience, category: ClassCategory): ContentClass[] {
-    return snapshot.classes.filter((c) => c.audience === audience && c.category === category).sort(byOrder);
+export function classesFor(snapshot: ContentSnapshot, audience: ClassAudience, category: ClassCategory, now: Date = new Date()): ContentClass[] {
+    return snapshot.classes.filter((c) => c.audience === audience && c.category === category && isVisible(c, now)).sort(byOrder);
 }
 
 /**
@@ -62,7 +74,7 @@ export function eventWhen(e: ContentEvent): string {
 export function upcomingEvents(snapshot: ContentSnapshot, now: Date = new Date()): ContentEvent[] {
     const t = now.getTime();
     return snapshot.events
-        .filter((e) => new Date(e.endsAt ?? e.startsAt).getTime() >= t)
+        .filter((e) => new Date(e.endsAt ?? e.startsAt).getTime() >= t && isVisible(e, now))
         .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
 }
 
@@ -102,8 +114,8 @@ export function personPronouns(p: ContentPerson): string {
  * person appears, then the trailing "Team" group for people with neither.
  * An empty `pronouns` string is kept: it means "none shown".
  */
-export function teamGroups(snapshot: ContentSnapshot): TeamGroup[] {
-    const people = [...snapshot.team].sort(byOrder);
+export function teamGroups(snapshot: ContentSnapshot, now: Date = new Date()): TeamGroup[] {
+    const people = snapshot.team.filter((p) => isVisible(p, now)).sort(byOrder);
     const known: string[] = [...TEAM_GROUPS];
     const added = people.map(personGroup).filter((g) => !known.includes(g) && g !== TEAM_FALLBACK_GROUP);
     const titles = [...new Set([...known, ...added, TEAM_FALLBACK_GROUP])];
