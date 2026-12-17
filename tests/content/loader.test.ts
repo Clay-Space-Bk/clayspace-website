@@ -177,8 +177,9 @@ test("default network path: real HTTP GET, follows a redirect, falls back on 500
     let hits = 0;
     const server = createServer((req, res) => {
         hits++;
-        if (req.url === "/moved") { res.writeHead(302, { location: "/snapshot.json" }); res.end(); return; }
-        if (req.url === "/snapshot.json") { res.writeHead(200, { "content-type": "application/json" }); res.end(validText); return; }
+        const path = new URL(req.url ?? "/", "http://x").pathname; // the loader adds ?build=
+        if (path === "/moved") { res.writeHead(302, { location: "/snapshot.json" }); res.end(); return; }
+        if (path === "/snapshot.json") { res.writeHead(200, { "content-type": "application/json" }); res.end(validText); return; }
         res.writeHead(500); res.end("no");
     });
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));

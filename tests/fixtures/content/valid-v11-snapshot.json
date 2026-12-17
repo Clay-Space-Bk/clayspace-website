@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "fixture-v11-0001",
+  "publishedAt": "2026-12-17T16:00:00Z",
+  "publishedBy": "Fixture Editor",
+  "classes": [
+    {
+      "id": "center-and-throw",
+      "slug": "center-and-throw",
+      "title": "Center & Throw",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Wheel · Beginner",
+      "order": 10
+    }
+  ],
+  "events": [
+    {
+      "id": "fixture-friday-social",
+      "slug": "fixture-friday-social",
+      "title": "Fixture Friday Social",
+      "startsAt": "2030-01-04T00:00:00Z",
+      "whenLabel": "Every Friday, 7pm",
+      "location": "The café",
+      "summary": "A recurring event: startsAt is the next occurrence."
+    },
+    {
+      "id": "fixture-blank-label",
+      "slug": "fixture-blank-label",
+      "title": "Fixture Blank Label",
+      "startsAt": "2030-02-14T23:00:00Z",
+      "whenLabel": "  ",
+      "summary": "A blank whenLabel falls back to the formatted date."
+    }
+  ],
+  "team": [
+    { "id": "janine-sopp", "name": "Janine Sopp", "role": "Founder & Director", "order": 10 },
+    { "id": "michael-gundlach", "name": "Michael Gundlach", "role": "Studio Manager", "order": 20, "group": "Tech Team", "pronouns": "he/they" },
+    { "id": "fixture-resident", "name": "Fixture Resident", "role": "Artist in Residence", "order": 30, "group": "Residents", "pronouns": "they/them" },
+    { "id": "fixture-no-pronouns", "name": "Fixture Quiet", "role": "Studio Monitor", "order": 40, "group": "Residents", "pronouns": "" },
+    { "id": "fixture-new-hire", "name": "Fixture Newhire", "role": "Studio Tech", "order": 50 }
+  ],
+  "nav": [
+    {
+      "id": "about", "label": "About", "href": "/about#story", "order": 10,
+      "children": [
+        { "id": "meet-the-team", "label": "Meet the Team", "href": "/about#team", "order": 10 },
+        { "id": "faq", "label": "FAQ", "href": "/about#faq", "order": 20 }
+      ]
+    },
+    { "id": "cafe-coffee", "label": "Coffee", "href": "/cafe#coffee", "order": 20 }
+  ],
+  "pages": [
+    { "path": "/about#team", "blocks": { "lede": "Fragments are valid paths in v1.1; the site ignores unknown slots." } }
+  ]
+}

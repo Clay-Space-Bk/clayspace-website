@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "fixture-invalid-v11",
+  "publishedAt": "2026-12-17T16:00:00Z",
+  "publishedBy": "Fixture Editor",
+  "classes": [],
+  "events": [
+    {
+      "id": "too-long-label",
+      "slug": "too-long-label",
+      "title": "whenLabel over 80 characters",
+      "startsAt": "2030-01-04T00:00:00Z",
+      "whenLabel": "Every Friday at seven in the evening, except holidays, studio closures and kiln days",
+      "summary": "Invalid."
+    }
+  ],
+  "team": [
+    { "id": "x", "name": "X", "role": "Y", "order": 10, "pronouns": "a string that is far longer than thirty characters" }
+  ],
+  "nav": [
+    { "id": "about", "label": "About", "href": "/about#Our Story", "order": 10 },
+    { "id": "two", "label": "Two", "href": "/about#a#b", "order": 20 }
+  ],
+  "pages": []
+}
