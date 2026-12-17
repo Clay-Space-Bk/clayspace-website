@@ -37,7 +37,7 @@ describe("/content-snapshot.json is public in both modes (Studio ONE readback)",
         "/content-snapshot.json/../admin/", "/content-snapshot.json/%2e%2e/admin/", "/content-snapshot.json%2f..%2fadmin%2f",
         "/content-snapshot.json%252f..%252fadmin", "/content-snapshot.json/", "/content-snapshot.json/x", "/content-snapshot.json.bak",
         "/content-snapshot.jsonx", "/x/content-snapshot.json", "/admin/content-snapshot.json", "/content-snapshot.json?/../admin/",
-        "/content-snapshot.json;/admin/", "/content-snapshot.json%00", "/content-snapshot.json\\..\\admin",
+        "/content-snapshot.json;/admin/", "/content-snapshot.json%00", "/CONTENT-SNAPSHOT.JSON", "/Content-Snapshot.json", "/content-snapshot.json%", "/content-snapshot.json\\..\\admin",
     ];
     test("exactly the file, GET and HEAD, in both modes", () => {
         for (const mode of [false, true]) {

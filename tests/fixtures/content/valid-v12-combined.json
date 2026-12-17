@@ -1,0 +1,1256 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "fixture-v12-combined-0001",
+  "publishedAt": "2026-12-17T18:00:00Z",
+  "publishedBy": "Fixture Editor",
+  "classes": [
+    {
+      "id": "exploring-ceramic-techniques",
+      "slug": "exploring-ceramic-techniques",
+      "title": "Exploring Ceramic Techniques",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Foundation · Beginner",
+      "priceLabel": "$760",
+      "order": 10
+    },
+    {
+      "id": "center-and-throw",
+      "slug": "center-and-throw",
+      "title": "Center & Throw",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Wheel · Beginner–Intermediate",
+      "priceLabel": "$760",
+      "order": 20,
+      "visibleFrom": "2020-01-01T05:00:00Z"
+    },
+    {
+      "id": "wheel-throwing-and-handbuilding-for-all",
+      "slug": "wheel-throwing-and-handbuilding-for-all",
+      "title": "Wheel Throwing & Handbuilding for All",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Beginner–Intermediate",
+      "priceLabel": "$760",
+      "order": 30
+    },
+    {
+      "id": "leveling-up-handbuilding",
+      "slug": "leveling-up-handbuilding",
+      "title": "Leveling Up Handbuilding",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Intermediate–Advanced",
+      "priceLabel": "$760",
+      "order": 40
+    },
+    {
+      "id": "coil-and-slab",
+      "slug": "coil-and-slab",
+      "title": "Coil & Slab",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Handbuilding · Beginner–Intermediate",
+      "priceLabel": "$760",
+      "order": 50
+    },
+    {
+      "id": "handbuilding-tableware",
+      "slug": "handbuilding-tableware",
+      "title": "Handbuilding Tableware",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Beginner–Intermediate",
+      "priceLabel": "$760",
+      "order": 60
+    },
+    {
+      "id": "next-level",
+      "slug": "next-level",
+      "title": "Next Level",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Wheel · Intermediate–Advanced",
+      "priceLabel": "$760",
+      "order": 70,
+      "visibleFrom": "2099-01-01T05:00:00Z"
+    },
+    {
+      "id": "independent-study-ceramics",
+      "slug": "independent-study-ceramics",
+      "title": "Independent Study Ceramics",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Intermediate–Advanced · prerequisite",
+      "priceLabel": "$900",
+      "order": 80
+    },
+    {
+      "id": "wheel-throwing-trynight",
+      "slug": "wheel-throwing-trynight",
+      "title": "Wheel Throwing TryNight",
+      "audience": "adult",
+      "category": "tryday",
+      "summary": "2 hours · all levels",
+      "priceLabel": "$90",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules/appointments/c0a14013-b6c9-47a1-9ba6-6c33c64f2fc5/?access=public",
+      "order": 10
+    },
+    {
+      "id": "handbuilding-trynight",
+      "slug": "handbuilding-trynight",
+      "title": "Handbuilding TryNight",
+      "audience": "adult",
+      "category": "tryday",
+      "summary": "2 hours · all levels",
+      "priceLabel": "$90",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules/appointments/c0a14013-b6c9-47a1-9ba6-6c33c64f2fc5/?access=public",
+      "order": 20
+    },
+    {
+      "id": "ready-for-retail-ceramics-edition",
+      "slug": "ready-for-retail-ceramics-edition",
+      "title": "Ready for Retail — Ceramics Edition",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Perri Salka, The WonderMart · Jun 12",
+      "priceLabel": "$185",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 10
+    },
+    {
+      "id": "small-batch-production",
+      "slug": "small-batch-production",
+      "title": "Small Batch Production: Design to Sale",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Joanne Lee, Sunday Studio · Fall 2026",
+      "priceLabel": "$225",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 20
+    },
+    {
+      "id": "make-your-own-mold",
+      "slug": "make-your-own-mold",
+      "title": "Make Your Own Mold!",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Catalina Parra, Base Ceramics · Jun 20–21",
+      "priceLabel": "$265",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 30
+    },
+    {
+      "id": "mold-making-101",
+      "slug": "mold-making-101",
+      "title": "Mold Making 101",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Catalina Parra · Fall 2026",
+      "priceLabel": "$225",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 40
+    },
+    {
+      "id": "slip-casting-for-beginners",
+      "slug": "slip-casting-for-beginners",
+      "title": "Slip Casting for Beginners",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Catalina Parra · Fall 2026",
+      "priceLabel": "$225",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 50
+    },
+    {
+      "id": "on-the-surface",
+      "slug": "on-the-surface",
+      "title": "On the Surface: Decorative Techniques",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Nina Berinstein · Jul 10–31 (4 weeks)",
+      "priceLabel": "$340",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 60
+    },
+    {
+      "id": "nerikomi-and-neriage",
+      "slug": "nerikomi-and-neriage",
+      "title": "Nerikomi & Neriage",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with a/d gayle · Jul 18–19",
+      "priceLabel": "$265",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 70
+    },
+    {
+      "id": "glaze-chemistry-and-application",
+      "slug": "glaze-chemistry-and-application",
+      "title": "Glaze Chemistry & Application",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Michael Gundlach · Aug 29–30 + Sep 2",
+      "priceLabel": "$295",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 80
+    },
+    {
+      "id": "body-mechanics",
+      "slug": "body-mechanics",
+      "title": "Body Mechanics",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with HanaKyle Moranz · dates tba",
+      "priceLabel": "$95",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 90
+    },
+    {
+      "id": "teapots",
+      "slug": "teapots",
+      "title": "Teapots!",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Ian Privett",
+      "priceLabel": "$185",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 100
+    },
+    {
+      "id": "get-a-handle-on-mugs",
+      "slug": "get-a-handle-on-mugs",
+      "title": "Get a Handle on Mugs",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with Barbara Stone",
+      "priceLabel": "$150",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 110
+    },
+    {
+      "id": "get-lit-lamp-making",
+      "slug": "get-lit-lamp-making",
+      "title": "Get Lit: Lamp Making",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with TBD",
+      "priceLabel": "$185",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "order": 120
+    },
+    {
+      "id": "camp-city-dwellers",
+      "slug": "camp-city-dwellers",
+      "title": "Session I — City Dwellers",
+      "audience": "kids",
+      "category": "camp",
+      "summary": "July 13–16",
+      "priceLabel": "$525",
+      "body": "Campers build their world in clay: a city street as a group project, plus their own room or building, neighbourhood animals, figurines and clay cars. They'll also draw the community they'd most like to live in.",
+      "order": 10
+    },
+    {
+      "id": "camp-wearable-clay",
+      "slug": "camp-wearable-clay",
+      "title": "Session II — Wearable Clay",
+      "audience": "kids",
+      "category": "camp",
+      "summary": "July 27–31",
+      "priceLabel": "$525",
+      "body": "Pushing what clay can be — buttons, pins, wands and fantasy objects, with wire loops embedded for jewellery, keychains and masks. Everyone leaves with fresh clay bling.",
+      "order": 20
+    },
+    {
+      "id": "camp-art-and-archeology",
+      "slug": "camp-art-and-archeology",
+      "title": "Session III — Art & Archeology",
+      "audience": "kids",
+      "category": "camp",
+      "summary": "August 10–13",
+      "priceLabel": "$525",
+      "body": "Ceramic artists in the ancient world. Before plastic, clay made toys, storage vessels and decoration for tombs and temples. Projects include writing stamps, tile decoration, figurines and jars drawn from ancient cultures.",
+      "order": 30
+    },
+    {
+      "id": "camp-art-and-environment",
+      "slug": "camp-art-and-environment",
+      "title": "Session IV — Art & Environment",
+      "audience": "kids",
+      "category": "camp",
+      "summary": "August 17–20",
+      "priceLabel": "$525",
+      "body": "Clay's relationship with plant life and the earth — coil-pot planters, seed sculptures and plant figurines, plus a field trip to the Newtown Creek Alliance's Kingsland Wildflower space.",
+      "order": 40
+    },
+    {
+      "id": "clay-play-mondays",
+      "slug": "clay-play-mondays",
+      "title": "Clay Play Mondays",
+      "audience": "kids",
+      "category": "class",
+      "summary": "Grades 1–4 (ages 6–9) · Ian Privett",
+      "priceLabel": "$650",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "body": "No classes Sept 21 and Oct 12.",
+      "order": 10
+    },
+    {
+      "id": "clay-play-tuesdays",
+      "slug": "clay-play-tuesdays",
+      "title": "Clay Play Tuesdays",
+      "audience": "kids",
+      "category": "class",
+      "summary": "Grades K–2 (ages 5–7) · Olive Hock",
+      "priceLabel": "$650",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "body": "No pick-up Nov 3 — election day, remote learning.",
+      "order": 20
+    },
+    {
+      "id": "clay-play-wednesdays",
+      "slug": "clay-play-wednesdays",
+      "title": "Clay Play Wednesdays",
+      "audience": "kids",
+      "category": "class",
+      "summary": "Grades 2–5 (ages 7–10) · Jacob Reinstein",
+      "priceLabel": "$650",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "body": "No classes Nov 11.",
+      "order": 30
+    },
+    {
+      "id": "clay-play-thursdays",
+      "slug": "clay-play-thursdays",
+      "title": "Clay Play Thursdays",
+      "audience": "kids",
+      "category": "class",
+      "summary": "Grades 2–5 (ages 6–9) · Amanda Gale",
+      "priceLabel": "$650",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "body": "No classes Nov 26 and Dec 24. Early dismissal, no pick-up Nov 5.",
+      "order": 40
+    }
+  ],
+  "events": [
+    {
+      "id": "fixture-open-studio",
+      "slug": "fixture-open-studio",
+      "title": "Fixture Open Studio",
+      "startsAt": "2099-06-01T22:00:00Z",
+      "summary": "Visible: no visibleFrom."
+    },
+    {
+      "id": "fixture-scheduled-market",
+      "slug": "fixture-scheduled-market",
+      "title": "Fixture Scheduled Market",
+      "startsAt": "2099-12-01T22:00:00Z",
+      "visibleFrom": "2099-11-01T04:00:00Z",
+      "summary": "Hidden until 2099-11-01."
+    },
+    {
+      "id": "fixture-announced-show",
+      "slug": "fixture-announced-show",
+      "title": "Fixture Announced Show",
+      "startsAt": "2099-07-01T22:00:00Z",
+      "visibleFrom": "2021-01-01T05:00:00Z",
+      "summary": "visibleFrom in the past: shown."
+    }
+  ],
+  "team": [
+    {
+      "id": "janine-sopp",
+      "name": "Janine Sopp",
+      "role": "Founding Director, Owner",
+      "order": 10,
+      "group": "Admin Team",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "olivia-hock",
+      "name": "Olivia Hock",
+      "role": "Admin Assistant, Youth Coordinator, Social Media",
+      "order": 20,
+      "group": "Admin Team",
+      "pronouns": "she/her",
+      "visibleFrom": "2099-01-01T05:00:00Z"
+    },
+    {
+      "id": "michael-gundlach",
+      "name": "Michael Gundlach",
+      "role": "Studio Manager",
+      "order": 30,
+      "group": "Admin Team",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "gabrielle-tang",
+      "name": "Gabrielle Tang",
+      "role": "Director of Education",
+      "order": 40,
+      "group": "Admin Team",
+      "pronouns": "she/they"
+    },
+    {
+      "id": "liam-kelly",
+      "name": "Liam Kelly",
+      "role": "Events Coordinator, Social Media",
+      "order": 50,
+      "group": "Admin Team",
+      "pronouns": "they/them"
+    },
+    {
+      "id": "amanda-gayle",
+      "name": "Amanda Gayle",
+      "role": "Youth Instructor",
+      "order": 60,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "atlas-thomas",
+      "name": "Atlas Thomas",
+      "role": "Adult Instructor",
+      "order": 70,
+      "group": "Instructors",
+      "pronouns": "he/they"
+    },
+    {
+      "id": "barbara-stone",
+      "name": "Barbara Stone",
+      "role": "Adult Instructor",
+      "order": 80,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "dalia-tomilchiki",
+      "name": "Dalia Tomilchiki",
+      "role": "Adult Instructor",
+      "order": 90,
+      "group": "Instructors",
+      "pronouns": "they/them"
+    },
+    {
+      "id": "carmen-cespedes",
+      "name": "Carmen Cespedes",
+      "role": "Adult Instructor",
+      "order": 100,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "jacob-reinstein",
+      "name": "Jacob Reinstein",
+      "role": "Adult + Youth Instructor",
+      "order": 110,
+      "group": "Instructors",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "jessica-thompson-lee",
+      "name": "Jessica Thompson-Lee",
+      "role": "Adult Instructor",
+      "order": 120,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "joanne-lee",
+      "name": "Joanne Lee",
+      "role": "Adult Instructor",
+      "order": 130,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "johnathan-huang",
+      "name": "Johnathan Huang",
+      "role": "Adult Instructor",
+      "order": 140,
+      "group": "Instructors",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "ian-privett",
+      "name": "Ian Privett",
+      "role": "Adult + Youth Instructor",
+      "order": 150,
+      "group": "Instructors",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "nina-berinstein",
+      "name": "Nina Berinstein",
+      "role": "Adult Instructor",
+      "order": 160,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "shauna-fahley",
+      "name": "Shauna Fahley",
+      "role": "Adult Instructor",
+      "order": 170,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "minkyung-choi",
+      "name": "Minkyung Choi",
+      "role": "Adult Instructor",
+      "order": 180,
+      "group": "Instructors",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "hannah-groff",
+      "name": "Hannah Groff",
+      "role": "TryNights, Private Lessons",
+      "order": 190,
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "kat-lee",
+      "name": "Kat Lee",
+      "role": "TryNights, Private Lessons",
+      "order": 200,
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "maya-blair",
+      "name": "Maya Blair",
+      "role": "Private Lessons",
+      "order": 210,
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "nikki-brown",
+      "name": "Nikki Brown",
+      "role": "TryNights, Private Lessons",
+      "order": 220,
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "ryan-chang",
+      "name": "Ryan Chang",
+      "role": "TryNights, Private Lessons",
+      "order": 230,
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "senia-cade",
+      "name": "Senia Cade",
+      "role": "Private Lessons",
+      "order": 240,
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "caroline-vieregge",
+      "name": "Caroline Vieregge",
+      "role": "Studio Tech",
+      "order": 250,
+      "group": "Tech Team",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "ian-privett-tech",
+      "name": "Ian Privett",
+      "role": "Assistant Studio Manager",
+      "order": 260,
+      "group": "Tech Team",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "haley-kay",
+      "name": "Haley Kay",
+      "role": "Assistant Studio Manager",
+      "order": 270,
+      "group": "Tech Team",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "holland-meyer",
+      "name": "Holland Meyer",
+      "role": "Studio Tech",
+      "order": 280,
+      "group": "Tech Team",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "monty-mattison",
+      "name": "Monty Mattison",
+      "role": "Studio Tech, Maintenance",
+      "order": 290,
+      "group": "Tech Team",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "siri-burt",
+      "name": "Siri Burt",
+      "role": "Studio Tech",
+      "order": 300,
+      "group": "Tech Team",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "dalia-tomilchik-tech",
+      "name": "Dalia Tomilchik",
+      "role": "Studio Tech",
+      "order": 310,
+      "group": "Tech Team",
+      "pronouns": "any"
+    },
+    {
+      "id": "elly-cimperman",
+      "name": "Elly Cimperman",
+      "role": "Kids' Class Assistant",
+      "order": 320,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "elsa-zanandrea-stern",
+      "name": "Elsa Zanandrea-Stern",
+      "role": "Clay Operations",
+      "order": 330,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "emily-brodrick",
+      "name": "Emily Brodrick",
+      "role": "Kids' Class Assistant",
+      "order": 340,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "ivonne-tejada",
+      "name": "Ivonne Tejada",
+      "role": "Studio Monitor",
+      "order": 350,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "melina-minaya",
+      "name": "Melina Minaya",
+      "role": "Studio Monitor",
+      "order": 360,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "nazuk-kochhar",
+      "name": "Nazuk Kochhar",
+      "role": "Studio Monitor",
+      "order": 370,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "nicky-fuganjananon",
+      "name": "Nicky Fuganjananon",
+      "role": "Studio Monitor",
+      "order": 380,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "odile-henriques",
+      "name": "Odile Henriques",
+      "role": "Clay Operations",
+      "order": 390,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "peter-carmine",
+      "name": "Peter Carmine",
+      "role": "Studio Monitor",
+      "order": 400,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "he/him"
+    },
+    {
+      "id": "sahiba-johar",
+      "name": "Sahiba Johar",
+      "role": "Clay Operations",
+      "order": 410,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "seyeon-k-seon",
+      "name": "Seyeon K Seon",
+      "role": "Clay Operations",
+      "order": 420,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    },
+    {
+      "id": "spinks",
+      "name": "Spinks",
+      "role": "Studio Monitor",
+      "order": 430,
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "pronouns": "she/her"
+    }
+  ],
+  "nav": [
+    {
+      "id": "membership",
+      "label": "Membership",
+      "href": "/membership",
+      "order": 10,
+      "children": [
+        {
+          "id": "levels-pricing",
+          "label": "Levels & Pricing",
+          "href": "/membership",
+          "order": 10
+        },
+        {
+          "id": "apply-for-membership",
+          "label": "Apply for Membership",
+          "href": "/membership/apply",
+          "order": 20
+        },
+        {
+          "id": "amenities-perks",
+          "label": "Amenities & Perks",
+          "href": "/about#amenities",
+          "order": 30
+        },
+        {
+          "id": "member-portal",
+          "label": "Member Portal",
+          "href": "/member-portal",
+          "order": 40
+        }
+      ]
+    },
+    {
+      "id": "classes",
+      "label": "Classes",
+      "href": "/classes",
+      "order": 20,
+      "children": [
+        {
+          "id": "semester-classes",
+          "label": "Semester Classes",
+          "href": "/classes",
+          "order": 10
+        },
+        {
+          "id": "trynight-claydate",
+          "label": "TryNight & ClayDate",
+          "href": "/classes",
+          "order": 20
+        },
+        {
+          "id": "workshops",
+          "label": "Workshops",
+          "href": "/workshops",
+          "order": 30
+        },
+        {
+          "id": "student-portal",
+          "label": "Student Portal",
+          "href": "/student-portal",
+          "order": 40
+        }
+      ]
+    },
+    {
+      "id": "kid-camps",
+      "label": "Kid Camps",
+      "href": "/camps",
+      "order": 30,
+      "children": [
+        {
+          "id": "all-kids-classes",
+          "label": "All Kids Classes",
+          "href": "/camps",
+          "order": 10
+        },
+        {
+          "id": "clay-play-after-school",
+          "label": "Clay Play After School",
+          "href": "/after-school-program",
+          "order": 20
+        },
+        {
+          "id": "trydays-kids-workshops",
+          "label": "TryDays & Kids Workshops",
+          "href": "/trydays",
+          "order": 30
+        },
+        {
+          "id": "clay-camp",
+          "label": "Clay Camp",
+          "href": "/clay-camp",
+          "order": 40
+        },
+        {
+          "id": "clay-date",
+          "label": "Clay Date",
+          "href": "/clay-date",
+          "order": 50
+        },
+        {
+          "id": "private-lessons-parties",
+          "label": "Private Lessons & Parties",
+          "href": "/private-lessons-events-kids",
+          "order": 60
+        }
+      ]
+    },
+    {
+      "id": "shop",
+      "label": "Shop",
+      "href": "/shop",
+      "order": 40,
+      "children": [
+        {
+          "id": "shop-all",
+          "label": "Shop All",
+          "href": "/shop",
+          "order": 10
+        },
+        {
+          "id": "ceramics",
+          "label": "Ceramics",
+          "href": "/ceramics",
+          "order": 20
+        },
+        {
+          "id": "gift-cards",
+          "label": "Gift Cards",
+          "href": "/gift-cards",
+          "order": 30
+        },
+        {
+          "id": "outside-firing",
+          "label": "Outside Firing",
+          "href": "/firing-inquiry",
+          "order": 40
+        },
+        {
+          "id": "commissions",
+          "label": "Commissions",
+          "href": "/commissions",
+          "order": 50
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "label": "Events",
+      "href": "/events",
+      "order": 50,
+      "children": [
+        {
+          "id": "upcoming-events",
+          "label": "Upcoming Events",
+          "href": "/events",
+          "order": 10
+        },
+        {
+          "id": "journal",
+          "label": "Journal",
+          "href": "/journal",
+          "order": 20
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "label": "Café",
+      "href": "/cafe",
+      "order": 60,
+      "children": [
+        {
+          "id": "coffee",
+          "label": "Coffee",
+          "href": "/cafe#coffee",
+          "order": 10
+        },
+        {
+          "id": "tea-more",
+          "label": "Tea & More",
+          "href": "/cafe#tea",
+          "order": 20
+        },
+        {
+          "id": "pastries-bites",
+          "label": "Pastries & Bites",
+          "href": "/cafe#bites",
+          "order": 30
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "href": "/about#story",
+      "order": 70,
+      "children": [
+        {
+          "id": "our-story",
+          "label": "Our Story",
+          "href": "/about#story",
+          "order": 10
+        },
+        {
+          "id": "meet-the-team",
+          "label": "Meet the Team",
+          "href": "/about#team",
+          "order": 20
+        },
+        {
+          "id": "studio-map",
+          "label": "Studio Map",
+          "href": "/studio-map",
+          "order": 30
+        },
+        {
+          "id": "services-firing",
+          "label": "Services & Firing",
+          "href": "/about#services",
+          "order": 40
+        },
+        {
+          "id": "centered-in-equity",
+          "label": "Centered in Equity",
+          "href": "/centered-in-equity",
+          "order": 50
+        },
+        {
+          "id": "faq",
+          "label": "FAQ",
+          "href": "/about#faq",
+          "order": 60
+        },
+        {
+          "id": "rules-policies",
+          "label": "Rules & Policies",
+          "href": "/rules-policies",
+          "order": 70
+        },
+        {
+          "id": "careers",
+          "label": "Careers",
+          "href": "/careers",
+          "order": 80
+        },
+        {
+          "id": "contact-us",
+          "label": "Contact us",
+          "href": "/contact",
+          "order": 90
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "blocks": {
+        "hero.title": "Published first line [slothero-title]\nsecond line",
+        "amenities.body": "Published first line [slotamenities-body]\nsecond line"
+      },
+      "sections": [
+        {
+          "key": "hero",
+          "visible": false,
+          "order": 99
+        },
+        {
+          "key": "cta",
+          "visible": true,
+          "order": 1
+        },
+        {
+          "key": "quote",
+          "visible": true,
+          "order": 2
+        },
+        {
+          "key": "numbers",
+          "visible": false,
+          "order": 3
+        },
+        {
+          "key": "no-such-section",
+          "visible": true,
+          "order": 0
+        }
+      ],
+      "seo": {
+        "title": "SEO Home [slotseo]",
+        "description": "Published description for Home [slotseo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotseo.jpg",
+          "alt": "Social image for Home",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/classes",
+      "blocks": {
+        "hero.title": "Published hero heading [slotclasses-hero-title]",
+        "lede": "Published intro paragraph (none today; adding one shows it) [slotclasses-lede]",
+        "privateLessons.body": "Published Private Lessons intro [slotclasses-privatelessons-body]"
+      },
+      "sections": [
+        {
+          "key": "private",
+          "visible": true,
+          "order": 1
+        },
+        {
+          "key": "classes",
+          "visible": true,
+          "order": 2
+        },
+        {
+          "key": "notes",
+          "visible": false,
+          "order": 3
+        },
+        {
+          "key": "book",
+          "visible": false,
+          "order": 4
+        }
+      ],
+      "seo": {
+        "title": "SEO Classes [slotclasses-seo]",
+        "description": "Published description for Classes [slotclasses-seo-d]"
+      }
+    },
+    {
+      "path": "/about",
+      "blocks": {
+        "hero.title": "Published hero heading [slotabout-hero-title]",
+        "story.heading": "Published story heading [slotabout-story-heading]",
+        "story.body": "Published story, first paragraph [slotabout-story-body]"
+      },
+      "sections": [
+        {
+          "key": "faq",
+          "visible": true,
+          "order": 1
+        },
+        {
+          "key": "story",
+          "visible": true,
+          "order": 2
+        },
+        {
+          "key": "values",
+          "visible": false,
+          "order": 3
+        },
+        {
+          "key": "equity",
+          "visible": false,
+          "order": 4
+        },
+        {
+          "key": "team",
+          "visible": false,
+          "order": 5
+        }
+      ],
+      "seo": {
+        "title": "SEO About [slotabout-seo]",
+        "description": "Published description for About [slotabout-seo-d]"
+      }
+    },
+    {
+      "path": "/cafe",
+      "blocks": {
+        "hero.title": "Published hero heading [slotcafe-hero-title]"
+      },
+      "sections": [
+        {
+          "key": "bites",
+          "visible": true,
+          "order": 1
+        },
+        {
+          "key": "coffee",
+          "visible": true,
+          "order": 2
+        },
+        {
+          "key": "tea",
+          "visible": false,
+          "order": 3
+        }
+      ],
+      "seo": {
+        "title": "SEO Café [slotcafe-seo]",
+        "description": "Published description for Café [slotcafe-seo-d]"
+      }
+    },
+    {
+      "path": "/membership",
+      "blocks": {
+        "hero.title": "Published hero heading [slotmembership-hero-title]",
+        "lede": "Published intro paragraph [slotmembership-lede]",
+        "beforeYouApply.body": "Published Before you apply [slotmembership-beforeyouapply-body]"
+      },
+      "sections": [
+        {
+          "key": "apply",
+          "visible": true,
+          "order": 0
+        },
+        {
+          "key": "levels",
+          "visible": true,
+          "order": 1
+        }
+      ],
+      "seo": {
+        "title": "SEO Membership [slotmembership-seo]",
+        "description": "Published description for Membership [slotmembership-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotmembership-seo.jpg",
+          "alt": "Social image for Membership",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/events",
+      "blocks": {
+        "hero.title": "Published hero heading [slotevents-hero-title]",
+        "lede": "Published intro paragraph [slotevents-lede]",
+        "hostWithUs.body": "Published Host with us [slotevents-hostwithus-body]"
+      },
+      "sections": [
+        {
+          "key": "host",
+          "visible": true,
+          "order": 0
+        },
+        {
+          "key": "upcoming",
+          "visible": true,
+          "order": 1
+        }
+      ],
+      "seo": {
+        "title": "SEO Events [slotevents-seo]",
+        "description": "Published description for Events [slotevents-seo-d]"
+      }
+    },
+    {
+      "path": "/workshops",
+      "blocks": {
+        "hero.title": "Published hero heading [slotworkshops-hero-title]",
+        "lede": "Published intro paragraph [slotworkshops-lede]"
+      },
+      "seo": {
+        "title": "SEO Workshops [slotworkshops-seo]",
+        "description": "Published description for Workshops [slotworkshops-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotworkshops-seo.jpg",
+          "alt": "Social image for Workshops",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/clay-camp",
+      "blocks": {
+        "hero.title": "Published hero heading [slotclay-camp-hero-title]",
+        "lede": "Published intro paragraph [slotclay-camp-lede]",
+        "whatToExpect.body": "Published What to expect [slotclay-camp-whattoexpect-body]"
+      },
+      "seo": {
+        "title": "SEO Clay Camp [slotclay-camp-seo]",
+        "description": "Published description for Clay Camp [slotclay-camp-seo-d]"
+      }
+    },
+    {
+      "path": "/after-school-program",
+      "blocks": {
+        "hero.title": "Published hero heading [slotafter-school-program-hero-title]",
+        "lede": "Published intro paragraph [slotafter-school-program-lede]",
+        "semester.body": "Published semester intro [slotafter-school-program-semester-body]"
+      },
+      "seo": {
+        "title": "SEO After School [slotafter-school-program-seo]",
+        "description": "Published description for After School [slotafter-school-program-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotafter-school-program-seo.jpg",
+          "alt": "Social image for After School",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/team",
+      "blocks": {
+        "hero.title": "Published hero heading [slotteam-hero-title]",
+        "lede": "Published intro paragraph [slotteam-lede]"
+      },
+      "seo": {
+        "title": "SEO Team [slotteam-seo]",
+        "description": "Published description for Team [slotteam-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotteam-seo.jpg",
+          "alt": "Social image for Team",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/contact",
+      "blocks": {
+        "hero.title": "Published hero heading [slotcontact-hero-title]",
+        "visit.heading": "Published visit heading [slotcontact-visit-heading]"
+      },
+      "seo": {
+        "title": "SEO Contact [slotcontact-seo]",
+        "description": "Published description for Contact [slotcontact-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotcontact-seo.jpg",
+          "alt": "Social image for Contact",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/shop",
+      "blocks": {
+        "hero.title": "Published heading [slotshop-hero-title]",
+        "lede": "Published intro line [slotshop-lede]"
+      },
+      "seo": {
+        "title": "SEO Shop [slotshop-seo]",
+        "description": "Published description for Shop [slotshop-seo-d]"
+      }
+    }
+  ]
+}

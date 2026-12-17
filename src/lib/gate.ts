@@ -12,7 +12,7 @@
    HEAD. It is {snapshotId, publishedAt, kind} — which published snapshot the
    build used — and holds no secrets. Studio ONE's live readback fetches it
    before launch, when everything else is behind the gate. The match is exact
-   on the normalised path, so `/content-snapshot.json/../admin/` and encoded
+   (and case-sensitive) on the decoded path with slashes collapsed, so `/content-snapshot.json/../admin/` and encoded
    variants are not it and stay gated.
    -------------------------------------------------------------------------- */
 
@@ -52,7 +52,12 @@ export const ALWAYS_PUBLIC_FILES: readonly string[] = ["/content-snapshot.json"]
 export function isAlwaysPublic(pathname: string, method = "GET"): boolean {
     const m = method.toUpperCase();
     if (m !== "GET" && m !== "HEAD") return false;
-    return ALWAYS_PUBLIC_FILES.includes(normalisePath(pathname));
+    // Case-sensitive, unlike the /admin check: the route itself is, so
+    // /CONTENT-SNAPSHOT.JSON is not this file and gets no exception.
+    let p = pathname;
+    try { p = decodeURIComponent(pathname); } catch { return false; }
+    p = p.replace(/\\/g, "/").replace(/\/{2,}/g, "/");
+    return ALWAYS_PUBLIC_FILES.includes(p);
 }
 
 /** Whether a request to `pathname` needs a signed-in admin. */
