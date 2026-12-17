@@ -12,6 +12,10 @@
    one `[content]` line in the build log saying why. The result is memoised,
    so each build process fetches once (Next may use several workers for static
    generation; each fetches once and logs once).
+
+   A valid snapshot with an empty classes, team or nav list gets the built-in
+   list for that collection (EMPTY_MEANS_BUILTIN below) and one more
+   `[content]` line naming them. Empty events stay empty.
    -------------------------------------------------------------------------- */
 
 import { readFile } from "node:fs/promises";
@@ -28,6 +32,8 @@ export interface LoadedContent {
     source: ContentSource;
     /** Present when the fallback was used: why. */
     reason?: string;
+    /** Empty collections of a valid snapshot that were filled with the built-in ones. */
+    filled?: BuiltinWhenEmpty[];
 }
 
 export interface LoaderEnv {
@@ -92,6 +98,29 @@ const where = (url: string) => {
 
 const fallback = (reason: string): LoadedContent => ({ snapshot: fallbackSnapshot, source: "fallback", reason });
 
+/* --------------------------------------------------------------------------
+   The empty-collection rule. Decided by the coordinator, pending Chris's
+   confirmation — to flip it, edit this one list:
+     listed     → an empty array in a valid snapshot means "use the built-in
+                  ones" (an editor cannot publish a site with no classes,
+                  no team or no nav by accident).
+     not listed → an empty array means "none": the page renders no cards.
+   events is deliberately not listed: no events just means no "Upcoming"
+   section on /events. nav also falls back in resolveNav() (navData.ts)
+   whatever this says, because a site with no nav cannot be navigated.
+   -------------------------------------------------------------------------- */
+export const EMPTY_MEANS_BUILTIN = ["classes", "team", "nav"] as const;
+export type BuiltinWhenEmpty = (typeof EMPTY_MEANS_BUILTIN)[number];
+
+/** Apply EMPTY_MEANS_BUILTIN: the snapshot with its empty listed collections filled, and which. */
+export function fillEmptyCollections(snapshot: ContentSnapshot): { snapshot: ContentSnapshot; filled: BuiltinWhenEmpty[] } {
+    const filled = EMPTY_MEANS_BUILTIN.filter((key) => snapshot[key].length === 0);
+    if (!filled.length) return { snapshot, filled };
+    const out = { ...snapshot };
+    for (const key of filled) (out[key] as unknown) = fallbackSnapshot[key];
+    return { snapshot: out, filled };
+}
+
 function parse(text: string, from: string, source: ContentSource): LoadedContent {
     let data: unknown;
     try {
@@ -105,7 +134,8 @@ function parse(text: string, from: string, source: ContentSource): LoadedContent
         const more = result.errors.length > 5 ? ` (+${result.errors.length - 5} more)` : "";
         return fallback(`${from} does not match docs/contracts/website-content.schema.json: ${shown}${more}`);
     }
-    return { snapshot: result.snapshot, source };
+    const { snapshot, filled } = fillEmptyCollections(result.snapshot);
+    return { snapshot, source, ...(filled.length ? { filled } : {}) };
 }
 
 /** Resolve the snapshot once. Pure apart from `deps`; never throws. */
@@ -152,6 +182,12 @@ export function describe(c: LoadedContent): string {
     return `[content] Using snapshot ${s.snapshotId} from ${c.source === "file" ? "CONTENT_SNAPSHOT_FILE" : "CONTENT_SNAPSHOT_URL"}, published ${s.publishedAt} by ${s.publishedBy}.`;
 }
 
+/** The second line, when the empty-collection rule filled something; else undefined. */
+export function describeFilled(c: LoadedContent): string | undefined {
+    if (!c.filled?.length) return undefined;
+    return `[content] Snapshot ${c.snapshot.snapshotId} has no ${c.filled.join(", ")}: using the built-in ${c.filled.length > 1 ? "ones" : "list"} (EMPTY_MEANS_BUILTIN).`;
+}
+
 let pending: Promise<LoadedContent> | undefined;
 
 /** The snapshot for this build: fetched and validated once per process. */
@@ -162,6 +198,8 @@ export function loadContent(): Promise<LoadedContent> {
             CONTENT_SNAPSHOT_URL: process.env.CONTENT_SNAPSHOT_URL,
         }).then((c) => {
             (c.source === "fallback" && c.reason !== "CONTENT_SNAPSHOT_URL is not set" ? console.warn : console.log)(describe(c));
+            const filled = describeFilled(c);
+            if (filled) console.warn(filled);
             return c;
         });
     }
