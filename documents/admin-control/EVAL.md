@@ -58,6 +58,7 @@ are not yet defined.
 | Dec 17 | Independent review 2 | **64** | No branch protection (−3); no rendered preview (−2); release PR authored by bot token, accounts all equal (−1); 6 text slots, hover-only class body (−1); silent fallback (−0.5); Blob untested live (−0.5) |
 | Dec 17 | `eval/run-e2e.sh` (37 checks, Studio ONE `website-review-fixes` + website `admin-control-docs`) | **37 / 37 pass** | Harness checks rows S1, W1–W4, D1–D5, U1–U4 end to end; it does not change the score by itself |
 | Dec 17 | `eval/run-e2e.sh` on website `admin-80` (N3, N4, N5, X1, X2, X3 merged), Studio ONE `website-review-fixes` and `website-80` | **37 / 37 pass** on each | Harness now applies Studio ONE's `website_v1_2` migration when present and checks the N5 readback (meta + `/content-snapshot.json`) in E2E-25/26; `eval/check_combined.py` asserts sections + slots + SEO + visibleFrom + nav on one fixture build. Score unchanged until review |
+| Dec 17 | `eval/run-e2e.sh` on website `admin-80`, extended to 60 checks | **60 / 60** with Studio ONE `website-80` (52 s warm, 72 s cold); **37 / 37** with `website-review-fixes` (v1.2 checks skipped) | New E2E-38 … 60 drive Studio ONE's own store / publish / preview / settings / assist / live functions and check the built site: sections (X1), scheduling incl. DST (X2), SEO in `<head>` (X3), writing help with the model mocked (X4), two-person publish (X5), slot `maxLength` (N4), dry-run preview + `CONTENT_ALLOW_PREVIEW` (N2/U4), fail-loud + emergency fallback over a local HTTP server and live readback match / builtin / behind (N5/D5). No product defect found. Still manual: real Blob, real deploy and preview hooks, GitHub PRs, browser UI, branch protection. Score unchanged until review |
 
 Review 2 defects not yet fixed (ranked): no branch protection (high); requester
 can approve own release (medium); silent fallback when snapshot is bad
@@ -79,6 +80,9 @@ Three layers, cheapest first.
    Imports today's content into a scratch Studio ONE database, makes staff
    edits, checks the permission and safety rules, dry-run publishes, builds
    the website from the snapshot and compares it with a no-snapshot build.
+   With Studio ONE `website-80` or later it also exercises sections, slots,
+   SEO, scheduling, writing help (model mocked), preview, fail-loud builds,
+   live readback and two-person publish (60 checks; 37 on older checkouts).
    Prints `PASS/FAIL E2E-nn …` per check and `EVAL passed/total`.
    Check list and row mapping: [eval/checks.md](eval/checks.md).
    Usage: [eval/README.md](eval/README.md).

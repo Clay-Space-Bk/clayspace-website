@@ -32,7 +32,19 @@ OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 LOG="$OUT_DIR/eval.log"
 : >"$LOG"
 
-ALL_IDS=$(seq -f 'E2E-%02g' 1 37)
+# E2E-38 … E2E-60 exercise contract v1.2 / Step 2 (sections, slots, SEO,
+# scheduling, rendered preview, fail-loud, live readback, two-person publish,
+# writing help). They run only when the Studio ONE checkout has them
+# (website_v1_2 migration and the modules below) and the website has the
+# fail-loud policy; otherwise the harness is the original 37 checks.
+V12_SUPPORTED=1
+for f in docs/website-module/website_v1_2.up.sql src/lib/website/preview.ts src/lib/website/live.ts \
+	src/lib/website/settings.ts src/lib/website/assist.ts src/lib/website/catalog.ts; do
+	[ -f "$S1_DIR/$f" ] || V12_SUPPORTED=0
+done
+[ -f "$WEB_DIR/src/lib/content/policy.ts" ] || V12_SUPPORTED=0
+if [ "$V12_SUPPORTED" = 1 ]; then LAST_ID=60; else LAST_ID=37; fi
+ALL_IDS=$(seq -f 'E2E-%02g' 1 "$LAST_ID")
 
 say() { echo "$*" | tee -a "$LOG"; }
 pass() { say "PASS $1 $2"; }
@@ -63,7 +75,9 @@ pass E2E-01 "EVAL_DB_URL names a *_test database ($DB_NAME)"
 ADMIN_URL="$(python3 -c 'import sys,urllib.parse as u; p=u.urlparse(sys.argv[1]); print(u.urlunparse(p._replace(path="/postgres")))' "$EVAL_DB_URL")"
 PSQL=(psql -X -q -v ON_ERROR_STOP=1)
 
+SERVER_PID=""
 cleanup() {
+	if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true; fi
 	if [ "${KEEP_DB:-}" != "1" ]; then
 		"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)" >/dev/null 2>&1 || true
 	fi
@@ -83,7 +97,8 @@ fi
 export STUDIOONE_DATABASE_URL="$EVAL_DB_URL"
 SNAP_DIR="$OUT_DIR/snapshot"
 MEDIA_DIR="$OUT_DIR/media"
-rm -rf "$SNAP_DIR" "$MEDIA_DIR" "$OUT_DIR/out-builtin" "$OUT_DIR/out-snapshot"
+rm -rf "$SNAP_DIR" "$MEDIA_DIR" "$OUT_DIR/out-builtin" "$OUT_DIR/out-snapshot" "$OUT_DIR/out-v12" "$OUT_DIR/out-preview" \
+	"$OUT_DIR/out-fallback" "$OUT_DIR/snapshot-v12" "$OUT_DIR/bad"
 mkdir -p "$SNAP_DIR" "$MEDIA_DIR"
 
 # People. Display names never contain '@' (a DB check enforces it).
@@ -342,5 +357,142 @@ check_text E2E-35 "event body renders on /events" events/index.html "$E2E_EVENT_
 check_text E2E-36 "event whenLabel renders on /events in place of the date" events/index.html "$E2E_EVENT_WHEN" text
 check_text E2E-37 "class title, home hero and /classes lede render from the snapshot" \
 	classes/index.html "$E2E_CLASS_TITLE" text index.html "$E2E_HERO" text classes/index.html "$E2E_LEDE" text
+
+
+# ═════════════════════════════════════════════════════════════════════════════
+# E2E-38 … E2E-60  contract v1.2 / Step 2, only where Studio ONE has it
+# ═════════════════════════════════════════════════════════════════════════════
+if [ "$V12_SUPPORTED" != 1 ]; then
+	note "Studio ONE checkout has no website v1.2 modules: E2E-38 … E2E-60 skipped (37 checks)"
+else
+	V12_DIR="$OUT_DIR/snapshot-v12"
+	mkdir -p "$V12_DIR"
+	# The v1.2 edits, and the strings the v1.2 build must then contain.
+	export E2E_V12_HOME_AMENITIES="E2E amenities body marker 6101: wheels, kilns and a lot of light."
+	export E2E_V12_STORY_HEADING="E2E story heading marker 6102"
+	export E2E_V12_CAFE_HERO="E2E café hero marker 6103"
+	export E2E_V12_CAFE_SEO_TITLE="E2E Café search title 6104"
+	export E2E_V12_CAFE_SEO_DESC="E2E café description 6105 for search results and link previews."
+	export E2E_V12_CAFE_SEO_ALT="E2E sharing image: cups drying on the café shelf 6106"
+	export E2E_V12_CAFE_SEO_URL="https://cdn.example.test/e2e/cafe-share-6106.jpg"
+	export E2E_V12_ABOUT_SEO_TITLE="E2E About search title 6107"
+	export E2E_V12_FUTURE_CLASS="E2E Scheduled Class 6108"
+	export E2E_V12_PAST_CLASS="E2E Past-visible Class 6109"
+	export E2E_V12_FUTURE_EVENT="E2E Scheduled Event 6110"
+	export E2E_V12_PAST_EVENT="E2E Past-visible Event 6111"
+	export E2E_V12_FUTURE_PERSON="E2E Scheduled Person 6112"
+	export E2E_V12_CONTACT_HEADING="E2E contact heading marker 6113"
+	export NO_PROXY="127.0.0.1,localhost${NO_PROXY:+,$NO_PROXY}" no_proxy="127.0.0.1,localhost${no_proxy:+,$no_proxy}"
+
+	seed_v12() { # $1 = phase, rest = env assignments
+		local phase=$1
+		shift
+		(
+			cd "$S1_DIR"
+			env "$@" S1_DIR="$S1_DIR" E2E_V12_DIR="$V12_DIR" E2E_APPROVER="$APPROVER" E2E_EDITOR="$EDITOR" \
+				TSX_TSCONFIG_PATH="$S1_DIR/tsconfig.json" WEBSITE_BLOB_TOKEN='' WEBSITE_DEPLOY_HOOK_URL='' \
+				WEBSITE_PREVIEW_DEPLOY_HOOK_URL='' WEBSITE_REQUIRE_SECOND_PERSON='' ANTHROPIC_API_KEY='' \
+				node_modules/.bin/tsx "$HERE/seed-v12.mts" "$phase"
+		) 2>"$OUT_DIR/seed-v12-$phase.stderr" | tee -a "$LOG" || true
+		[ -s "$OUT_DIR/seed-v12-$phase.stderr" ] && note "seed-v12.mts $phase stderr: $OUT_DIR/seed-v12-$phase.stderr ($(head -c 300 "$OUT_DIR/seed-v12-$phase.stderr" | tr '\n' ' '))"
+		return 0
+	}
+
+	# ── E2E-38 … E2E-47  Studio ONE: sections, slots, SEO, scheduling, writing help, preview, two-person publish
+	seed_v12 edit
+
+	V12_SNAP="$V12_DIR/snapshot.json"
+	PREVIEW_SNAP="$V12_DIR/preview/latest.json"
+	if [ ! -f "$V12_SNAP" ]; then
+		note "no v1.2 snapshot was published; its website checks cannot run"
+	else
+		V12_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["snapshotId"])' "$V12_SNAP")
+
+		# ── E2E-48  the website's contract check on the v1.2 snapshot and the preview
+		if (cd "$WEB_DIR" && npm run -s check:content -- "$V12_SNAP" && npm run -s check:content -- "$PREVIEW_SNAP") >"$OUT_DIR/check-content-v12.log" 2>&1; then
+			pass E2E-48 "v1.2 snapshot $V12_ID and the dry-run preview pass the website's check:content"
+		else
+			fail E2E-48 "v1.2 snapshot and preview pass check:content" "$(grep -iE 'fail|error' "$OUT_DIR/check-content-v12.log" | head -n 3 | tr '\n' ' ')"
+		fi
+
+		# Builds with the content env cleared, then set from the arguments only.
+		build_v12() { # $1 = name, rest = env assignments; exit status of next build
+			local name=$1
+			shift
+			(cd "$WEB_DIR" && env -u CONTENT_SNAPSHOT_URL -u CONTENT_SNAPSHOT_FILE -u CONTENT_STRICT \
+				-u CONTENT_ALLOW_FALLBACK -u CONTENT_ALLOW_PREVIEW "$@" npm run -s build) >"$OUT_DIR/build-$name.log" 2>&1
+		}
+		keep_out() { rm -rf "$OUT_DIR/out-$1" && cp -a "$WEB_DIR/out" "$OUT_DIR/out-$1"; }
+
+		# ── E2E-49 … E2E-53  the v1.2 build
+		if build_v12 v12 CONTENT_SNAPSHOT_FILE="$V12_SNAP" && grep -q "\[content\] Using snapshot $V12_ID" "$OUT_DIR/build-v12.log" && keep_out v12; then
+			python3 "$HERE/check_v12.py" "$OUT_DIR/out-v12" "$OUT_DIR/out-builtin" 2>"$OUT_DIR/check-v12.stderr" | tee -a "$LOG" || true
+			[ -s "$OUT_DIR/check-v12.stderr" ] && note "check_v12.py stderr: $(head -c 300 "$OUT_DIR/check-v12.stderr" | tr '\n' ' ')"
+		else
+			note "the v1.2 build failed: $(grep -E '\[content\]|rror' "$OUT_DIR/build-v12.log" | head -n 3 | tr '\n' ' ')"
+		fi
+
+		# A local server for OUT_DIR: the preview and a bad snapshot as CONTENT_SNAPSHOT_URL
+		# (the production path, where failures stop the build), and the three
+		# exports for Studio ONE's live readback.
+		mkdir -p "$OUT_DIR/bad"
+		python3 -c '
+import json,sys; s=json.load(open(sys.argv[1])); s["snapshotId"]="Not a valid id!"; s["classes"][0]["bookingUrl"]="http://insecure.example.test/"
+json.dump(s,open(sys.argv[2],"w"))' "$V12_SNAP" "$OUT_DIR/bad/snapshot.json"
+		PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
+		python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$OUT_DIR" >"$OUT_DIR/http-server.log" 2>&1 &
+		SERVER_PID=$!
+		BASE="http://127.0.0.1:$PORT"
+		for _ in $(seq 1 50); do curl -sf -o /dev/null "$BASE/bad/snapshot.json" && break; sleep 0.1; done
+
+		# ── E2E-54 / E2E-55  the preview snapshot: refused without CONTENT_ALLOW_PREVIEW, built with it
+		PREVIEW_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["snapshotId"])' "$PREVIEW_SNAP")
+		PREVIEW_URL="$BASE/snapshot-v12/preview/latest.json"
+		if build_v12 preview-refused CONTENT_SNAPSHOT_URL="$PREVIEW_URL"; then
+			fail E2E-54 "a preview snapshot at CONTENT_SNAPSHOT_URL without CONTENT_ALLOW_PREVIEW fails the build" "the build succeeded ($(grep '\[content\]' "$OUT_DIR/build-preview-refused.log" | head -n 1))"
+		elif grep -q "Build stopped" "$OUT_DIR/build-preview-refused.log" && grep -q "CONTENT_ALLOW_PREVIEW is not set" "$OUT_DIR/build-preview-refused.log"; then
+			pass E2E-54 "a preview snapshot ($PREVIEW_ID) at CONTENT_SNAPSHOT_URL without CONTENT_ALLOW_PREVIEW fails the build loudly (non-zero, 'Build stopped … CONTENT_ALLOW_PREVIEW is not set')"
+		else
+			fail E2E-54 "a preview snapshot without CONTENT_ALLOW_PREVIEW fails the build loudly" "non-zero exit but no explanation: $(grep -E '\[content\]|rror' "$OUT_DIR/build-preview-refused.log" | head -n 3 | tr '\n' ' ')"
+		fi
+		preview_ok() { python3 -c '
+import html,json,re,sys
+out,sid,marker=sys.argv[1:4]
+j=json.load(open(out+"/content-snapshot.json"))
+bad=[]
+if j.get("snapshotId")!=sid or j.get("kind")!="preview": bad.append("content-snapshot.json %s" % j)
+for p in ["index.html","cafe/index.html","about/index.html"]:
+    s=open(out+"/"+p,encoding="utf-8").read()
+    if not re.search(r"<meta name=\"content-snapshot\" content=\"%s\"" % re.escape(sid), s) or "<meta name=\"content-snapshot-kind\" content=\"preview\"" not in s: bad.append(p+" meta")
+if marker not in html.unescape(open(out+"/cafe/index.html",encoding="utf-8").read()): bad.append("/cafe lacks the draft hero")
+print("; ".join(bad)); sys.exit(1 if bad else 0)' "$1" "$2" "$3"; }
+		if build_v12 preview CONTENT_SNAPSHOT_URL="$PREVIEW_URL" CONTENT_ALLOW_PREVIEW=1 && keep_out preview &&
+			PV=$(preview_ok "$OUT_DIR/out-preview" "$PREVIEW_ID" "$E2E_V12_CAFE_HERO"); then
+			pass E2E-55 "with CONTENT_ALLOW_PREVIEW=1 the preview builds; pages say kind preview (meta + /content-snapshot.json) and show the drafts"
+		else
+			fail E2E-55 "with CONTENT_ALLOW_PREVIEW=1 the preview builds and says preview" "${PV:-$(grep -E '\[content\]|rror' "$OUT_DIR/build-preview.log" | head -n 3 | tr '\n' ' ')}"
+		fi
+
+		# ── E2E-56 / E2E-57  fail loud on an invalid snapshot; the emergency override
+		BAD_URL="$BASE/bad/snapshot.json"
+		if build_v12 bad CONTENT_SNAPSHOT_URL="$BAD_URL"; then
+			fail E2E-56 "an invalid snapshot at CONTENT_SNAPSHOT_URL fails the build" "the build succeeded ($(grep '\[content\]' "$OUT_DIR/build-bad.log" | head -n 1))"
+		elif grep -q "Build stopped" "$OUT_DIR/build-bad.log" && grep -q "does not match" "$OUT_DIR/build-bad.log"; then
+			pass E2E-56 "an invalid snapshot at CONTENT_SNAPSHOT_URL (local server) fails the build: non-zero exit, 'Build stopped … does not match' the contract"
+		else
+			fail E2E-56 "an invalid snapshot fails the build loudly" "non-zero exit but no explanation: $(grep -E '\[content\]|rror' "$OUT_DIR/build-bad.log" | head -n 3 | tr '\n' ' ')"
+		fi
+		if build_v12 fallback CONTENT_SNAPSHOT_URL="$BAD_URL" CONTENT_ALLOW_FALLBACK=1 && keep_out fallback &&
+			grep -q "CONTENT_ALLOW_FALLBACK=1: building from the built-in content" "$OUT_DIR/build-fallback.log" &&
+			python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])) == {"snapshotId": "builtin", "publishedAt": None, "kind": "builtin"} else 1)' "$OUT_DIR/out-fallback/content-snapshot.json"; then
+			pass E2E-57 "the same invalid snapshot with CONTENT_ALLOW_FALLBACK=1 builds the built-in content, with a warning (/content-snapshot.json is builtin)"
+		else
+			fail E2E-57 "CONTENT_ALLOW_FALLBACK=1 builds the built-in content" "$(grep -E '\[content\]|rror' "$OUT_DIR/build-fallback.log" | head -n 3 | tr '\n' ' ')"
+		fi
+
+		# ── E2E-58 … E2E-60  Studio ONE's live readback against the served exports
+		seed_v12 live E2E_LIVE_BASE="$BASE" E2E_FIRST_SNAPSHOT_ID="$SNAP_ID"
+	fi
+fi
 
 summary

@@ -1,9 +1,15 @@
 # E2E checks — what each one proves
 
 Run by [`run-e2e.sh`](run-e2e.sh); E2E-08 … E2E-22 run inside
-[`seed.mts`](seed.mts) against Studio ONE's own library. Ids are stable:
+[`seed.mts`](seed.mts) against Studio ONE's own library, E2E-38 … 47 and
+58 … 60 inside [`seed-v12.mts`](seed-v12.mts), E2E-49 … 53 in
+[`check_v12.py`](check_v12.py). Ids are stable:
 [EVAL.md](../EVAL.md) cites them. A check id that never prints (the harness
-stopped early) counts as failed in the `EVAL n/37` line.
+stopped early) counts as failed in the `EVAL n/<total>` line. The total is
+**60** when the Studio ONE checkout has the v1.2 work (`website_v1_2.up.sql`
+and `src/lib/website/{preview,live,settings,assist,catalog}.ts`, i.e.
+`website-80` and later) and the website has `src/lib/content/policy.ts`;
+otherwise E2E-38 … 60 are skipped and the total is **37**.
 
 ## Checklist rows
 
@@ -25,7 +31,15 @@ The last column maps each check to the row of the scoring checklist in
 | U1 | Edit forms reach site | 08–11, 22, 27, 33–37 |
 | U2 | Image upload + alt | 13, 14, 19, 33 (local upload only; live Blob not covered) |
 | U3 | Nav reorder | 12 (transactional reorder, audit, stale refusal). The order is put back before publish so the export diff stays exact, so "order reaches site" is shown only as "published nav = navData order" (22, 28–32), not for a changed order |
-| U4 | Preview | 20 (preview snapshot is publishable, saves nothing). Rendered draft preview is not covered |
+| U4 | Preview | 20 (preview snapshot is publishable, saves nothing); 45, 54, 55 (N2 dry run: preview file written, nothing published, a preview snapshot builds only with `CONTENT_ALLOW_PREVIEW=1` and says so). A real Vercel preview deployment is not covered |
+| D5 (N5) | Fail loud + readback | 54, 56, 57 (bad or preview snapshot at `CONTENT_SNAPSHOT_URL` stops the build; emergency override); 58–60 (Studio ONE live readback: match / builtin / behind) |
+| D4 (N3) | Two-person design release | none — website `npm test` and the tokens repo `release-approval` check |
+| U1 (N4) | Text slots | 40, 51 (catalog slots incl. a section slot on a reordered page; `maxLength` enforced at publish) |
+| X1 | Page sections | 38, 39, 47, 49, 50 |
+| X2 | Scheduling | 42 (New York ↔ UTC incl. DST), 47, 53 |
+| X3 | SEO panel | 41, 47, 52 |
+| X4 | Writing help | 43, 44 |
+| X5 | Two-person publish | 46, 47 |
 
 E2E-01 and E2E-02 are harness integrity (safe database, clean migrations)
 rather than a scored row.
@@ -71,3 +85,26 @@ rather than a scored row.
 | E2E-35 | Event body on `/events` | Event details render | W2, U1 |
 | E2E-36 | `whenLabel` on `/events` | v1.1 `whenLabel` renders | W2, U1 |
 | E2E-37 | Class title on `/classes`, hero on `/`, lede on `/classes` | Class and page-copy edits render | W2, W3, U1 |
+| E2E-38 | Editor saves `/`, `/about` and `/cafe` arrangements built the way the Page sections form builds them (`sectionRows` → move/hide → `toSections`, real catalog keys): `/` cta to second, quote to last, numbers hidden; `/about` faq after hero, team hidden; `/cafe` bites before coffee, tea hidden | Sections are stored as drafts, one version per save, authored by the editor | X1 |
+| E2E-39 | Saves `/about` with `hero` hidden; creates `/membership` with `hero` hidden | Refused at save (locked section holds the H1); no version, no audit row, no page | X1 |
+| E2E-40 | Slots from the slot catalog: `/` `amenities.body`, `/about` `story.heading` (a section-key slot on the reordered page), `/cafe` `hero.title` at `maxLength + 1`; dry-run publish; then fixed | The over-limit draft saves but carries an issue; publish is blocked with a `pages` problem at `/blocks/hero.title` and writes nothing | U1 (N4), X1 |
+| E2E-41 | `/cafe` SEO (title, description, sharing image from the media library); a 71-character `/about` title; SEO on `/gift-cards` (not an SEO page); publish; then fixed | Publish blocked with `/seo` (non-SEO page) and `/seo/title` (> 70) problems, the valid `/cafe` SEO not flagged, nothing written | X3 |
+| E2E-42 | `zoneInputToIso` / `isoToZoneInput` on four New York times (EST, EDT, the skipped 2:30 of Mar 14 2027, the ambiguous 1:30 of Nov 7 2027); `visibleFrom` 2099 on class `coil-and-slab`, team `michael-gundlach` and a new event, 2026-01-05 on class `handbuilding-tableware`, team `janine-sopp` and another event | The form's conversion round-trips across DST; future `visibleFrom` is an ordinary draft field and does not block publish | X2 |
+| E2E-43 | `suggestWriting` (tighten a class summary) with the model's `fetch` mocked and the global `fetch` made to throw | One model call to the Anthropic URL only; the suggestion comes back; draft, versions and publishes unchanged; one `assist` audit row with `promptSha256` / `responseSha256` and no text | X4 |
+| E2E-44 | The mocked model answers with "$95" | 422, suggestion refused (`reason: number`), audited, nothing saved | X4 |
+| E2E-45 | `previewOnSite` as the editor, dry run | `preview/<id>.json` and `preview/latest.json` written with `kind: "preview"` and the drafts; `website.published*`, `publishes`, publish audit and the live `snapshot.json` untouched; one `previews` row and one `preview` audit row | U4 (N2) |
+| E2E-46 | Owner turns two-person publish on (`setSecondPersonSetting`); the approver alone creates `/contact`; the approver publishes | Setting audited (`setting`, before `{on:false}`, after `{on:true}`); publish refused with `SecondPersonRequired` (409) naming exactly `/contact`; nothing written | X5 |
+| E2E-47 | The editor saves a real change to `/contact`; the approver publishes; the setting is turned off | Publish succeeds; the snapshot carries the sections, slots, SEO (image + alt) and `visibleFrom`; turning the setting off is audited too | X1–X3, X5 |
+| E2E-48 | `check:content` on the v1.2 snapshot and on the preview | The website's contract validator accepts both | X1–X3, U4 |
+| E2E-49 | Build from the v1.2 snapshot; section markers in `<main>` in order, checked against the built-in order first | Order and hiding reach the site on `/`, `/about`, `/cafe` | X1 |
+| E2E-50 | Every exported page, markup and flight data | No link to `/about#team` or `/cafe#tea` (which the built-in build has); `/about#faq`, `/cafe#coffee` still linked | X1 |
+| E2E-51 | Slot text on the pages | The accepted slots render (and not in the built-in build); `story.heading` sits inside the moved story section; the refused over-limit text never appears | U1 (N4), X1 |
+| E2E-52 | `/cafe` and `/about` `<head>` | `<title>`, description, `og:title/description/image/image:alt`, `twitter:title/description/image/image:alt` from Studio ONE | X3 |
+| E2E-53 | `/classes`, `/events`, `/team`, `/about` | 2099 items absent (whole page, flight data included); past-dated items shown | X2 |
+| E2E-54 | Build with `CONTENT_SNAPSHOT_URL` = the preview's `latest.json` on a local HTTP server, no `CONTENT_ALLOW_PREVIEW` | Non-zero exit; log says "Build stopped … CONTENT_ALLOW_PREVIEW is not set" | U4 (N2), D5 (N5) |
+| E2E-55 | Same with `CONTENT_ALLOW_PREVIEW=1` | Builds; `/content-snapshot.json` and every page's meta say the preview id and `kind: preview`; `/cafe` shows the draft | U4 (N2) |
+| E2E-56 | `CONTENT_SNAPSHOT_URL` = an off-contract copy of the v1.2 snapshot (bad id, http booking URL) on the local server | Non-zero exit; "Build stopped … does not match" | D5 (N5), W1 |
+| E2E-57 | Same with `CONTENT_ALLOW_FALLBACK=1` | Builds the built-in content with the override warning; `/content-snapshot.json` is the builtin shape | D5 (N5), W1 |
+| E2E-58 | `liveStatus` with `WEBSITE_PUBLIC_URL` = the served v1.2 export | `match` on the latest publish | D5 (N5) |
+| E2E-59 | … = the served built-in export | `builtin` | D5 (N5) |
+| E2E-60 | … = the served export of the first publish | `behind` (a snapshot this Studio ONE published, not the latest) | D5 (N5) |
