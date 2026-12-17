@@ -154,7 +154,7 @@ Classes, workshops, camps, events, the team, the nav's labels and a few
 blocks of page copy can come from a **published snapshot** that Studio ONE
 writes. The shape is the contract in
 [`contracts/website-content.schema.json`](contracts/website-content.schema.json)
-(JSON Schema 2020-12, v1), shared with Studio ONE — change it there, by
+(JSON Schema 2020-12, v1.1), shared with Studio ONE — change it there, by
 agreement, never here alone. Published content only: no drafts, no member
 data, no credentials.
 
@@ -181,7 +181,16 @@ used, in one line:
 ```
 
 Only the URL's origin is logged, so a signed URL's token stays out of build
-logs. The loader uses a plain `node:https` GET, not `fetch`: Next keeps
+logs.
+
+**Stale CDN copies.** Studio ONE overwrites one fixed Vercel Blob pathname and
+calls the deploy hook straight away, and Blob's CDN can keep serving the
+previous copy for up to about 60 seconds. So the loader requests
+`CONTENT_SNAPSHOT_URL` with `?build=<build time in ms>` appended
+(`cacheBustedUrl` in `load.ts`), and carries it across redirects. It leaves the
+URL as given when it already has a `build` parameter (pinned on purpose) or
+looks signed (`sig`, `token`, `credential`, `expires`, `X-Amz-*`, `X-Goog-*`
+parameters), since an extra parameter can break a signature. The loader uses a plain `node:https` GET, not `fetch`: Next keeps
 build-time `fetch` responses in `.next/cache` across builds, which would
 serve an old snapshot, and opting out would make the pages dynamic.
 
@@ -190,24 +199,43 @@ pick up a changed file. "Upcoming" events are filtered against the build
 time, so a past event stays listed until the next build; schedule a rebuild
 (or have Studio ONE trigger one on publish) if that matters.
 
-A valid snapshot is authoritative for what it carries: an empty `classes`
-array means no class cards. The exception is `nav` — empty means "use
-`navData.ts`", since a site with no nav is never what anyone meant.
+**Empty collections.** A valid snapshot is authoritative for what it carries,
+with one rule: an **empty `classes`, `team` or `nav` array means "use the
+built-in ones"** for that collection, and the build log says so in one more
+line:
+
+```
+[content] Snapshot 2027-spring-01 has no classes, team: using the built-in ones (EMPTY_MEANS_BUILTIN).
+```
+
+An empty `events` array is just no events: `/events` renders without its
+"Upcoming" section. This was decided by the coordinator and is pending
+Chris's confirmation; it lives in one list, `EMPTY_MEANS_BUILTIN` in
+`src/lib/content/load.ts` (applied by `fillEmptyCollections`). Taking
+`classes` or `team` out of the list makes an empty array mean "none" — no
+cards, no team. `nav` falls back regardless, in `resolveNav`, because a site
+with no nav is never what anyone meant.
 
 **Where each kind of content lives now**
 
 | Content | Built-in (fallback) | Rendered by | Selected by |
 |---|---|---|---|
 | Classes, workshops, camps, after-school | `src/lib/content/builtin/classes.ts` | `/classes`, `/workshops`, `/clay-camp`, `/after-school-program` | `audience` + `category`, sorted by `order` (table in that file) |
-| Team | `src/lib/content/builtin/team.ts` | `/team`, `/about#team` (admin group) | group and pronouns are code-side by person `id` (`TEAM_META`) — the v1 contract has no field for either; unknown ids land in a trailing "Team" group |
-| Events | none — see below | `/events` "Upcoming" section, only if a dated event hasn't ended by build time | `startsAt` |
-| Nav | `src/components/clayspace/navData.ts` | `ClayNavRail`, `ClayMegaMenu`, via `NavContext` from `src/app/layout.tsx` | snapshot sets labels, order, links; icons, blurbs, photos, CTAs and sub-menu groups stay code-side, keyed by `NavItem.id` |
+| Team | `src/lib/content/builtin/team.ts` | `/team`, `/about#team` (the "Admin Team" group) | `group` and `pronouns` from the snapshot (v1.1); when absent, code-side by person `id` (`TEAM_META`). Groups render in the built-in order, then new group names in order of their first person, then a trailing "Team" group for unknown ids with no group. An empty `pronouns` string shows none |
+| Events | none — see below | `/events` "Upcoming" section, only if an event hasn't ended by build time | sorted and filtered by `startsAt`; the card shows `whenLabel` (v1.1) when it is non-blank, else the formatted `startsAt` |
+| Nav | `src/components/clayspace/navData.ts` (as a snapshot: `src/lib/content/builtin/nav.ts`) | `ClayNavRail`, `ClayMegaMenu`, via `NavContext` from `src/app/layout.tsx` | snapshot sets labels, order, links (paths may end in `#fragment`, v1.1); icons, blurbs, photos, CTAs and sub-menu groups stay code-side, keyed by `NavItem.id` (children: slug of the label, then href) |
 | Page copy | at each `copy()` call site | see slots below | `pages[].path` + block key |
 
 The recurring list on `/events` ("Annual & recurring") stays page copy: it
-has no dates, and the contract's events require `startsAt`. The built-in nav
-links to in-page anchors (`/about#team`) that the contract's `path` pattern
-cannot express, so the fallback's `nav` is empty and means `navData.ts`.
+has no dates. Studio ONE can publish a recurring event with `whenLabel`
+("Every Friday, 7pm"), but `startsAt` is still required — the next
+occurrence — so the site can sort it and drop it once it has passed.
+
+The fallback snapshot carries the full built-in nav (`builtinNav`, derived
+from `navData.ts`; a branch's required `href` is its CTA link, children's ids
+are their slugged labels) and the team with groups and pronouns. Resolving
+that nav gives back `navData.ts` exactly, so a build without a snapshot
+renders the same markup as before.
 
 **Page copy slots.** `copy(path, key, fallback)` in `src/lib/content/copy.ts`
 returns the published block, or `fallback` when there is none (blank counts
@@ -226,7 +254,8 @@ in `copy.ts` so Studio ONE can offer it. Unknown keys are ignored.
 
 **Checking a snapshot.** `npm run check:content -- snapshot.json` validates
 any file against the contract. `npm run content:fallback` prints the built-in
-content as a snapshot, which validates and can seed Studio ONE. `npm test`
+content as a full snapshot — classes, team with groups and pronouns, nav —
+which validates and can seed Studio ONE. `npm test`
 covers the loader, and CI runs both.
 
 ## 7 · SEO and structured data
