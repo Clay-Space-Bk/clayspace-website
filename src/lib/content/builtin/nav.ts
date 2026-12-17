@@ -1,7 +1,7 @@
 /* --------------------------------------------------------------------------
    Built-in nav, in contract shape — navData.ts's `nav` as a published snapshot
    would carry it. navData.ts stays the source; this only translates it, so
-   the fallback snapshot (and anything Studio ONE is seeded from) has a full
+   the fallback snapshot (and so an import into Studio ONE) has a full
    nav. resolveNav() turns it straight back into navData's `nav`.
 
      top-level id    navData's id (picks up icon, blurb, CTA, photo)

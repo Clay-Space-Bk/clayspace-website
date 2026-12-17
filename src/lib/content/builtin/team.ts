@@ -3,7 +3,7 @@
    fallback list; a published snapshot's `team` replaces it.
 
    Contract v1.1 carries a person's group and pronouns, and the fallback
-   snapshot sets both from this list (so Studio ONE can be seeded with them).
+   snapshot sets both from this list (so an import into Studio ONE carries them).
    A snapshot without them still works: teamMetaFor() below supplies them
    from TEAM_META — by person `id`, else by name and role, else by a name only
    one built-in person has (Studio ONE's ids are UUIDs, not these slugs). A

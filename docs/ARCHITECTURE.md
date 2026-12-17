@@ -216,14 +216,21 @@ Chris's confirmation; it lives in one list, `EMPTY_MEANS_BUILTIN` in
 cards, no team. `nav` falls back regardless, in `resolveNav`, because a site
 with no nav is never what anyone meant.
 
+The rule is all-or-nothing per collection: only an **empty** list falls back.
+Once a snapshot carries even one class, the built-in classes no longer show
+anywhere — a snapshot holding only a workshop leaves `/classes`, `/clay-camp`
+and `/after-school-program` with no cards. The same goes for one person in
+`team` or one item in `nav`. Studio ONE should publish the whole list, which
+is why it starts from an import of the built-in content (below).
+
 **Where each kind of content lives now**
 
 | Content | Built-in (fallback) | Rendered by | Selected by |
 |---|---|---|---|
-| Classes, workshops, camps, after-school | `src/lib/content/builtin/classes.ts` | `/classes`, `/workshops`, `/clay-camp`, `/after-school-program` | `audience` + `category`, sorted by `order` (table in that file) |
-| Team | `src/lib/content/builtin/team.ts` | `/team`, `/about#team` (the "Admin Team" group) | `group` and `pronouns` from the snapshot (v1.1); when absent, code-side by person `id` (`TEAM_META`). Groups render in the built-in order, then new group names in order of their first person, then a trailing "Team" group for unknown ids with no group. An empty `pronouns` string shows none |
-| Events | none — see below | `/events` "Upcoming" section, only if an event hasn't ended by build time | sorted and filtered by `startsAt`; the card shows `whenLabel` (v1.1) when it is non-blank, else the formatted `startsAt` |
-| Nav | `src/components/clayspace/navData.ts` (as a snapshot: `src/lib/content/builtin/nav.ts`) | `ClayNavRail`, `ClayMegaMenu`, via `NavContext` from `src/app/layout.tsx` | snapshot sets labels, order, links (paths may end in `#fragment`, v1.1); icons, blurbs, photos, CTAs and sub-menu groups stay code-side, keyed by `NavItem.id` (children: slug of the label, then href) |
+| Classes, workshops, camps, after-school | `src/lib/content/builtin/classes.ts` | `/classes`, `/workshops`, `/clay-camp`, `/after-school-program` | `audience` + `category`, sorted by `order` (table in that file). Never by id. A published `image` renders as an `<img>` with its `alt` in the card tile; `body` is the hover detail |
+| Team | `src/lib/content/builtin/team.ts` | `/team`, `/about#team` (the "Admin Team" group) | `group` and `pronouns` from the snapshot (v1.1); when absent, code-side from `TEAM_META` via `teamMetaFor` — by person `id`, else name + role, else a name only one built-in person has (Studio ONE's ids are UUIDs). Groups render in the built-in order, then new group names in order of their first person, then a trailing "Team" group for unmatched people with no group. An empty `pronouns` string shows none. A published `photo` (an `<img>` with its `alt`) and `bio` render in the person's cell (`TeamExtras.tsx`) |
+| Events | none — see below | `/events` "Upcoming" section, only if an event hasn't ended by build time | sorted and filtered by `startsAt`; the card shows `whenLabel` (v1.1) when it is non-blank, else the formatted `startsAt`. `image` renders as an `<img>` with its `alt`; `body` sits behind a "Details" disclosure |
+| Nav | `src/components/clayspace/navData.ts` (as a snapshot: `src/lib/content/builtin/nav.ts`) | `ClayNavRail`, `ClayMegaMenu`, via `NavContext` from `src/app/layout.tsx` | snapshot sets labels, order, links (paths may end in `#fragment`, v1.1); icons, blurbs, photos, CTAs and sub-menu groups stay code-side. A published item finds its built-in one by id, else by normalized href (no trailing slash; top level ignores the `#fragment`, children keep it; only if exactly one built-in item has it), else by the slug of its label (`resolveNav`). Studio ONE's ids are UUIDs, so the id alone is never relied on |
 | Page copy | at each `copy()` call site | see slots below | `pages[].path` + block key |
 
 The recurring list on `/events` ("Annual & recurring") stays page copy: it
@@ -255,8 +262,18 @@ in `copy.ts` so Studio ONE can offer it. Unknown keys are ignored.
 **Checking a snapshot.** `npm run check:content -- snapshot.json` validates
 any file against the contract. `npm run content:fallback` prints the built-in
 content as a full snapshot — classes, team with groups and pronouns, nav —
-which validates and can seed Studio ONE. `npm test`
-covers the loader, and CI runs both.
+which validates against the contract. It is the file Studio ONE's import
+script is meant to take (`npm run website:import -- <file>` in
+clayspace-admin, on its own branch at the time of writing), so the first
+publish starts from today's site rather than an empty list; the site itself
+writes nothing to Studio ONE. `npm test` covers the loader, and CI runs both.
+
+`tests/fixtures/content/studio-one-dry-run.json` is real output of Studio
+ONE's publish code, UUID ids and all. `npm test` resolves it against the
+built-in nav, team and classes; to check a whole export, build with
+`CONTENT_SNAPSHOT_FILE` pointing at it and compare the nav icons with a build
+of `main`:
+`npm run check:nav-icons -- out/index.html <main>/out/index.html`.
 
 ## 7 · SEO and structured data
 

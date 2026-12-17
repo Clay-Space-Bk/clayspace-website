@@ -4,8 +4,11 @@
    configured or the configured one cannot be fetched, parsed or validated.
    Rendering from it must look exactly like the site did before snapshots.
 
-   It validates against the contract (tests/content/loader.test.ts), so it
-   can also seed Studio ONE: `npm run content:fallback` prints it as JSON.
+   It validates against the contract (tests/content/loader.test.ts).
+   `npm run content:fallback` prints it as JSON — the file Studio ONE's
+   import script is meant to take, so its first publish starts from today's
+   site (docs/ARCHITECTURE.md §6). Only an empty list falls back: once a
+   snapshot carries one class, none of these classes show.
 
    What is deliberately empty, and why:
      events — today's /events lists recurring events with no dates. They stay
