@@ -2,109 +2,338 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://clayspacebk.com/schemas/website-content/v1.json",
   "title": "Clay Space published website content, v1",
-  "description": "The only thing Studio ONE sends to the website. Published content only: no drafts, no member data, no credentials. Studio ONE writes it; the website validates it at build time and falls back to its built-in content if it is missing or invalid.",
+  "description": "The only thing Studio ONE sends to the website. Published content only: no drafts, no member data, no credentials. Studio ONE writes it; the website validates it at build time and falls back to its built-in content if it is missing or invalid. v1.1 (Dec 2026): additive only — nav paths may end in #fragment; person.group and person.pronouns; event.whenLabel. Every v1.0 snapshot is still valid.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "snapshotId", "publishedAt", "publishedBy", "classes", "events", "team", "nav", "pages"],
+  "required": [
+    "schemaVersion",
+    "snapshotId",
+    "publishedAt",
+    "publishedBy",
+    "classes",
+    "events",
+    "team",
+    "nav",
+    "pages"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "snapshotId": { "type": "string", "pattern": "^[a-z0-9-]{8,64}$" },
-    "publishedAt": { "type": "string", "format": "date-time" },
-    "publishedBy": { "type": "string", "description": "Staff display name, not an email address.", "maxLength": 80 },
-    "classes": { "type": "array", "items": { "$ref": "#/$defs/class" } },
-    "events": { "type": "array", "items": { "$ref": "#/$defs/event" } },
-    "team": { "type": "array", "items": { "$ref": "#/$defs/person" } },
-    "nav": { "type": "array", "items": { "$ref": "#/$defs/navItem" } },
-    "pages": { "type": "array", "items": { "$ref": "#/$defs/pageCopy" } }
+    "schemaVersion": {
+      "const": 1
+    },
+    "snapshotId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{8,64}$"
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "publishedBy": {
+      "type": "string",
+      "description": "Staff display name, not an email address.",
+      "maxLength": 80
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/class"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "team": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/person"
+      }
+    },
+    "nav": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/navItem"
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pageCopy"
+      }
+    }
   },
   "$defs": {
-    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 80 },
-    "path": { "type": "string", "pattern": "^/[a-z0-9/_-]*$", "maxLength": 200 },
-    "httpsUrl": { "type": "string", "pattern": "^https://", "maxLength": 500 },
-    "text": { "type": "string", "maxLength": 4000 },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/[a-z0-9/_-]*(#[a-z0-9_-]+)?$",
+      "maxLength": 200
+    },
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://",
+      "maxLength": 500
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 4000
+    },
     "image": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "alt", "width", "height"],
+      "required": [
+        "url",
+        "alt",
+        "width",
+        "height"
+      ],
       "properties": {
-        "url": { "$ref": "#/$defs/httpsUrl" },
-        "alt": { "type": "string", "minLength": 3, "maxLength": 300 },
-        "width": { "type": "integer", "minimum": 1 },
-        "height": { "type": "integer", "minimum": 1 }
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "class": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "slug", "title", "audience", "summary", "order"],
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "audience",
+        "summary",
+        "order"
+      ],
       "properties": {
-        "id": { "type": "string", "maxLength": 64 },
-        "slug": { "$ref": "#/$defs/slug" },
-        "title": { "type": "string", "maxLength": 120 },
-        "audience": { "enum": ["adult", "kids", "teen", "family"] },
-        "category": { "enum": ["class", "workshop", "camp", "lesson", "party", "tryday"] },
-        "summary": { "$ref": "#/$defs/text" },
-        "body": { "$ref": "#/$defs/text" },
-        "priceLabel": { "type": "string", "maxLength": 60, "description": "Display text only, e.g. \"$420 / 6 weeks\". Never used for charging." },
-        "durationLabel": { "type": "string", "maxLength": 60 },
-        "bookingUrl": { "$ref": "#/$defs/httpsUrl", "description": "Sawyer link. Bookings never go through the site cart." },
-        "image": { "$ref": "#/$defs/image" },
-        "order": { "type": "integer" }
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "slug": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "audience": {
+          "enum": [
+            "adult",
+            "kids",
+            "teen",
+            "family"
+          ]
+        },
+        "category": {
+          "enum": [
+            "class",
+            "workshop",
+            "camp",
+            "lesson",
+            "party",
+            "tryday"
+          ]
+        },
+        "summary": {
+          "$ref": "#/$defs/text"
+        },
+        "body": {
+          "$ref": "#/$defs/text"
+        },
+        "priceLabel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Display text only, e.g. \"$420 / 6 weeks\". Never used for charging."
+        },
+        "durationLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "bookingUrl": {
+          "$ref": "#/$defs/httpsUrl",
+          "description": "Sawyer link. Bookings never go through the site cart."
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "order": {
+          "type": "integer"
+        }
       }
     },
     "event": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "slug", "title", "startsAt", "summary"],
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "startsAt",
+        "summary"
+      ],
       "properties": {
-        "id": { "type": "string", "maxLength": 64 },
-        "slug": { "$ref": "#/$defs/slug" },
-        "title": { "type": "string", "maxLength": 120 },
-        "startsAt": { "type": "string", "format": "date-time" },
-        "endsAt": { "type": "string", "format": "date-time" },
-        "location": { "type": "string", "maxLength": 120 },
-        "summary": { "$ref": "#/$defs/text" },
-        "body": { "$ref": "#/$defs/text" },
-        "ticketUrl": { "$ref": "#/$defs/httpsUrl" },
-        "image": { "$ref": "#/$defs/image" }
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "slug": {
+          "$ref": "#/$defs/slug"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "summary": {
+          "$ref": "#/$defs/text"
+        },
+        "body": {
+          "$ref": "#/$defs/text"
+        },
+        "ticketUrl": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "whenLabel": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Display text for recurring or loosely dated events, e.g. \"Every Friday, 7pm\". startsAt is still required: use the next occurrence, so the site can sort and hide past events."
+        }
       }
     },
     "person": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "role", "order"],
+      "required": [
+        "id",
+        "name",
+        "role",
+        "order"
+      ],
       "properties": {
-        "id": { "type": "string", "maxLength": 64 },
-        "name": { "type": "string", "maxLength": 80 },
-        "role": { "type": "string", "maxLength": 80 },
-        "bio": { "$ref": "#/$defs/text" },
-        "photo": { "$ref": "#/$defs/image" },
-        "order": { "type": "integer" }
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bio": {
+          "$ref": "#/$defs/text"
+        },
+        "photo": {
+          "$ref": "#/$defs/image"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "group": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Heading the person is listed under on /team, e.g. \"Admin\" or \"Instructors\"."
+        },
+        "pronouns": {
+          "type": "string",
+          "maxLength": 30
+        }
       }
     },
     "navItem": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "href", "order"],
+      "required": [
+        "id",
+        "label",
+        "href",
+        "order"
+      ],
       "properties": {
-        "id": { "type": "string", "maxLength": 64 },
-        "label": { "type": "string", "maxLength": 40 },
-        "href": { "oneOf": [{ "$ref": "#/$defs/path" }, { "$ref": "#/$defs/httpsUrl" }] },
-        "order": { "type": "integer" },
-        "children": { "type": "array", "items": { "$ref": "#/$defs/navItem" } }
+        "id": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "href": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/path"
+            },
+            {
+              "$ref": "#/$defs/httpsUrl"
+            }
+          ]
+        },
+        "order": {
+          "type": "integer"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/navItem"
+          }
+        }
       }
     },
     "pageCopy": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "blocks"],
+      "required": [
+        "path",
+        "blocks"
+      ],
       "description": "Editable copy for an existing page. Keys must match slots the website already renders; unknown keys are ignored by the site.",
       "properties": {
-        "path": { "$ref": "#/$defs/path" },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
         "blocks": {
           "type": "object",
-          "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9.]{0,60}$" },
-          "additionalProperties": { "$ref": "#/$defs/text" }
+          "propertyNames": {
+            "pattern": "^[a-z][a-zA-Z0-9.]{0,60}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
         }
       }
     }
