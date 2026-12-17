@@ -18,6 +18,8 @@ export type Release = {
     status: "awaiting approval" | "approved";
     notes: string;
     changes: string[];
+    /** Who opened the release PR from designer mode: the signed-in admin, from their session. */
+    requestedBy?: string;
 };
 export type TokenSource = {
     meta: { name?: string; source: string; version?: string; release?: Release };

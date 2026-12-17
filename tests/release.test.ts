@@ -208,32 +208,34 @@ describe("openReleasePr", () => {
     });
 });
 
+const DEV = { username: "dev-engineer", named: true };
+
 describe("designRelease", () => {
     const post = (b: string, headers: Record<string, string> = {}) =>
         new Request("https://clayspace.test/admin/design/release/", { method: "POST", body: b, headers: { "content-type": "application/json", ...headers } });
 
     test("no GITHUB_TOKEN: 503 with the download fallback", async () => {
-        const res = await designRelease(post(JSON.stringify(body())), {});
+        const res = await designRelease(post(JSON.stringify(body())), {}, undefined, DEV);
         assert.equal(res.status, 503);
         assert.equal((await res.json()).fallback, "download");
     });
     test("oversized body: 413", async () => {
-        const res = await designRelease(post("x".repeat(MAX_BODY_BYTES + 1)), { GITHUB_TOKEN: "t" });
+        const res = await designRelease(post("x".repeat(MAX_BODY_BYTES + 1)), { GITHUB_TOKEN: "t" }, undefined, DEV);
         assert.equal(res.status, 413);
     });
     test("bad TOKENS_REPO: 500", async () => {
-        const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t", TOKENS_REPO: "https://evil.test/x" });
+        const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t", TOKENS_REPO: "https://evil.test/x" }, undefined, DEV);
         assert.equal(res.status, 500);
     });
     test("invalid payload: 400 before GitHub is called", async () => {
         let called = false;
-        const res = await designRelease(post(JSON.stringify(body({ notes: "short" }))), { GITHUB_TOKEN: "t" }, (async () => { called = true; return new Response("{}"); }) as unknown as typeof fetch);
+        const res = await designRelease(post(JSON.stringify(body({ notes: "short" }))), { GITHUB_TOKEN: "t" }, (async () => { called = true; return new Response("{}"); }) as unknown as typeof fetch, DEV);
         assert.equal(res.status, 400);
         assert.equal(called, false);
     });
     test("happy path returns the PR URL, default repo", async () => {
         const gh = fakeGitHub();
-        const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t" }, gh.fetchImpl);
+        const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t" }, gh.fetchImpl, DEV);
         assert.equal(res.status, 201);
         assert.equal((await res.json()).url, "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8");
     });

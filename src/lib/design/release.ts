@@ -19,6 +19,11 @@ import { NOTES_MAX, NOTES_MIN, PACKAGE_SOURCE, clone, compareSemver, diff, leave
                     503, and designer mode offers the download instead.
      TOKENS_REPO    optional, default Clay-Space-Bk/clayspace-tokens.
    The token is sent only to api.github.com and never logged or echoed.
+
+   Who asked: the proxy passes the signed-in admin from the verified session
+   cookie. It goes into the PR body ("Requested by"), the commit message and
+   meta.release.requestedBy. Anything the request body says about who is
+   asking is ignored.
    -------------------------------------------------------------------------- */
 
 export const DEFAULT_TOKENS_REPO = "Clay-Space-Bk/clayspace-tokens";
@@ -27,6 +32,8 @@ export const MAX_BODY_BYTES = 256 * 1024;
 const API = "https://api.github.com";
 
 type Change = { path: string; from: string; to: string };
+/** The signed-in admin. `named`: a person from ADMIN_USERS, not the shared login. */
+export type Requester = { username: string; named: boolean };
 export type ReleaseInput = { notes: string; tokens: TokenSource; version: string; changes: Change[] };
 type Fail = { ok: false; status: number; error: string };
 type Result<T> = { ok: true; value: T } | Fail;
@@ -81,7 +88,7 @@ function highest(...vs: (string | undefined)[]): string | null {
  * moved there since (its value is no longer the designer's `from`) is a
  * conflict, not an overwrite. The version must be above the repo's.
  */
-export function planRelease(input: ReleaseInput, repoTokens: TokenSource, repoVersion: string): Result<{ tokens: TokenSource; changes: Change[] }> {
+export function planRelease(input: ReleaseInput, repoTokens: TokenSource, repoVersion: string, requestedBy?: Requester): Result<{ tokens: TokenSource; changes: Change[] }> {
     if (compareSemver(input.version, repoVersion) <= 0) {
         return fail(409, `v${input.version} isn't newer than clayspace-tokens' current v${repoVersion}. Sync the site to v${repoVersion} first, then release a higher version.`);
     }
@@ -99,7 +106,9 @@ export function planRelease(input: ReleaseInput, repoTokens: TokenSource, repoVe
     }
     const changes = diff(repoTokens, edited);
     if (!changes.length) return fail(409, `clayspace-tokens v${repoVersion} already has these values.`);
-    return { ok: true, value: { tokens: withRelease(repoTokens, edited, input.version, repoVersion, input.notes), changes } };
+    const tokens = withRelease(repoTokens, edited, input.version, repoVersion, input.notes);
+    if (requestedBy) tokens.meta.release!.requestedBy = requestedBy.username;
+    return { ok: true, value: { tokens, changes } };
 }
 
 /* ---- serialisation ------------------------------------------------------ */
@@ -126,11 +135,15 @@ export function bumpPackageVersion(raw: string, version: string): string {
 /** No backticks inside a markdown code span. */
 const code = (s: string) => `\`${s.replace(/`/g, "'")}\``;
 
-export function prBody(version: string, previous: string, notes: string, changes: Change[]): string {
+/** "Requested by" as the PR and commit show it. The shared login says it isn't a person. */
+export const requestedByLine = (r: Requester) => `Requested by: ${code(r.username)}${r.named ? "" : " (the shared admin login, not a named person)"}`;
+
+export function prBody(version: string, previous: string, notes: string, changes: Change[], requestedBy?: Requester): string {
     return [
         `## Release v${version} — awaiting approval`,
         "",
         `From v${previous}. Opened from designer mode on the website (\`/admin/design/\`).`,
+        ...(requestedBy ? ["", requestedByLine(requestedBy)] : []),
         "",
         "### Notes",
         "",
@@ -161,8 +174,8 @@ export type OpenResult = { status: number; body: { url?: string; branch?: string
  * Create the branch, commit, open the PR. `fetchImpl` is injectable for tests.
  * Every GitHub failure becomes a plain message; the token never appears in one.
  */
-export async function openReleasePr(input: ReleaseInput, opts: { token: string; repo: string; fetchImpl?: Fetch }): Promise<OpenResult> {
-    const { token, repo } = opts;
+export async function openReleasePr(input: ReleaseInput, opts: { token: string; repo: string; requestedBy?: Requester; fetchImpl?: Fetch }): Promise<OpenResult> {
+    const { token, repo, requestedBy } = opts;
     const f = opts.fetchImpl ?? fetch;
     const gh = async (path: string, init: { method?: string; body?: unknown } = {}): Promise<Gh> => {
         const res = await f(`${API}/repos/${repo}${path}`, {
@@ -213,7 +226,7 @@ export async function openReleasePr(input: ReleaseInput, opts: { token: string; 
         } catch { /* a broken package.json is reported by the repo's own CI */ }
         const repoVersion = highest(pkgVersion, repoTokens.meta?.version) ?? "0.0.0";
 
-        const plan = planRelease(input, repoTokens, repoVersion);
+        const plan = planRelease(input, repoTokens, repoVersion, requestedBy);
         if (!plan.ok) return err(plan.status, plan.error);
 
         const branch = `release/v${input.version}`;
@@ -231,7 +244,7 @@ export async function openReleasePr(input: ReleaseInput, opts: { token: string; 
         const put = await gh("/contents/tokens.json", {
             method: "PUT",
             body: {
-                message: `${title}\n\nAwaiting approval. Opened from designer mode.\n\n${plan.value.changes.map((c) => `${c.path}: ${c.from} -> ${c.to}`).join("\n")}`,
+                message: `${title}\n\nAwaiting approval. Opened from designer mode.${requestedBy ? `\n${requestedByLine(requestedBy).replace(/`/g, "")}` : ""}\n\n${plan.value.changes.map((c) => `${c.path}: ${c.from} -> ${c.to}`).join("\n")}`,
                 content: toBase64(serialise(plan.value.tokens, tokensRaw)),
                 sha: tjData.sha,
                 branch,
@@ -249,7 +262,7 @@ export async function openReleasePr(input: ReleaseInput, opts: { token: string; 
 
         const pr = await gh("/pulls", {
             method: "POST",
-            body: { title, head: branch, base, body: prBody(input.version, repoVersion, input.notes, plan.value.changes), maintainer_can_modify: true },
+            body: { title, head: branch, base, body: prBody(input.version, repoVersion, input.notes, plan.value.changes, requestedBy), maintainer_can_modify: true },
         });
         const url = obj(pr.data).html_url;
         if (pr.status !== 201 || typeof url !== "string") return err(502, `${branch} is on ${repo}, but GitHub failed (${pr.status}) opening the PR. Open it there by hand.`);
@@ -262,8 +275,12 @@ export async function openReleasePr(input: ReleaseInput, opts: { token: string; 
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-/** POST /admin/design/release/ — the proxy has already checked the session and origin. */
-export async function designRelease(req: Request, env: Record<string, string | undefined> = process.env, fetchImpl?: Fetch): Promise<Response> {
+/**
+ * POST /admin/design/release/ — the proxy has already checked the session and
+ * origin, and passes who it belongs to. No requester, no PR.
+ */
+export async function designRelease(req: Request, env: Record<string, string | undefined> = process.env, fetchImpl?: Fetch, requestedBy?: Requester | null): Promise<Response> {
+    if (!requestedBy?.username) return json({ error: "Your session ended. Sign in again." }, 401);
     const token = (env.GITHUB_TOKEN ?? "").trim();
     if (!token) return json({ error: "Release PRs aren't set up on this host (GITHUB_TOKEN is unset). Download the file and open the PR by hand.", fallback: "download" }, 503);
     const repo = (env.TOKENS_REPO || DEFAULT_TOKENS_REPO).trim();
@@ -281,6 +298,6 @@ export async function designRelease(req: Request, env: Record<string, string | u
 
     const input = validateRelease(raw);
     if (!input.ok) return json({ error: input.error }, input.status);
-    const out = await openReleasePr(input.value, { token, repo, fetchImpl });
+    const out = await openReleasePr(input.value, { token, repo, requestedBy, fetchImpl });
     return json(out.body, out.status);
 }

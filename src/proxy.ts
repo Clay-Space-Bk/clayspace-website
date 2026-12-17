@@ -2,29 +2,37 @@ import { NextResponse, type NextRequest } from "next/server";
 import { designAgent } from "@/lib/design/agent";
 import { designRelease } from "@/lib/design/release";
 import { access, isAdminPath, isSitePublic } from "@/lib/gate";
+import { gateConfig, issueSession, readSession, timing, verifyLogin, type GateConfig } from "@/lib/admin-auth";
 
 /* --------------------------------------------------------------------------
-   The admin gate. Before launch: one admin login in front of the whole site.
+   The admin gate. Before launch: an admin login in front of the whole site.
    After launch (SITE_PUBLIC=1): the site is public and only /admin/* —
    designer mode and its endpoints — still needs the login. See src/lib/gate.ts.
 
-   Runs only where the app is served by Next (Vercel, and `next dev`). The
-   static export ignores proxies, so builds made with `output: "export"` are
-   NOT gated — see next.config.ts.
+   Runs only where the app is served by Next (Vercel, and `next dev`), on the
+   Node.js runtime. The static export ignores proxies, so builds made with
+   `output: "export"` are NOT gated — see next.config.ts.
 
-   Credentials come from the environment, never the repo:
-     ADMIN_PASSWORD   required. Unset = everything stays locked (fails closed).
-     ADMIN_USERNAME   optional, default "admin".
-     SITE_PUBLIC      optional. 1 = launched: gate /admin/* only. Unset = gate
-                      everything. Never NEXT_PUBLIC_.
-   A session is a signed cookie keyed on the password, so changing
-   ADMIN_PASSWORD signs everyone out.
+   Who can sign in comes from the environment, never the repo
+   (src/lib/admin-auth.ts has the details):
+     ADMIN_USERS           named accounts, `username:hash` per person. When
+                           set, each session names its person and the shared
+                           password is refused.
+     ADMIN_SESSION_SECRET  required with ADMIN_USERS; ≥ 32 characters.
+     ADMIN_PASSWORD        the shared login, used only while ADMIN_USERS is
+                           unset. Unset too = everything stays locked.
+     ADMIN_USERNAME        the shared login's name, default "admin".
+     SITE_PUBLIC           optional. 1 = launched: gate /admin/* only. Unset =
+                           gate everything. Never NEXT_PUBLIC_.
+   Anything missing or malformed fails closed.
 
    Signing in lands on /admin/, which offers designer mode or the live site.
-   Designer mode's agent (POST /admin/design/agent/) is answered here too,
-   for a signed-in admin only — see src/lib/design/agent.ts. So is its
-   release button (POST /admin/design/release/, src/lib/design/release.ts),
-   which opens a PR in clayspace-tokens.
+   GET /admin/session/ tells designer mode who is signed in. Designer mode's
+   agent (POST /admin/design/agent/) is answered here too, for a signed-in
+   admin only — see src/lib/design/agent.ts. So is its release button
+   (POST /admin/design/release/, src/lib/design/release.ts), which opens a PR
+   in clayspace-tokens recording who asked for it. The name always comes from
+   the verified session cookie, never from the request body.
    -------------------------------------------------------------------------- */
 
 const LOGIN = "/admin-login/";
@@ -32,6 +40,7 @@ const LOGOUT = "/admin-logout/";
 const HOME = "/admin/";
 const AGENT = "/admin/design/agent/";
 const RELEASE = "/admin/design/release/";
+const SESSION = "/admin/session/";
 const COOKIE = "cs_admin";
 const SESSION_DAYS = 30;
 
@@ -57,6 +66,18 @@ async function validSession(value: string | undefined, secret: string): Promise<
     if (!exp || !sig || Number(exp) < Date.now()) return false;
     return same(sig, await hmac(secret, `admin.${exp}`), secret);
 }
+
+/**
+ * Who the request's session cookie belongs to, or null. Named accounts read a
+ * v2 cookie; the shared login keeps its v1 cookie and is its ADMIN_USERNAME.
+ */
+async function sessionUser(config: GateConfig, value: string | undefined): Promise<string | null> {
+    if (config.mode === "users") return readSession(config, value)?.username ?? null;
+    if (config.mode === "shared") return (await validSession(value, `clayspace-admin:${config.password}`)) ? config.username : null;
+    return null;
+}
+
+const sleepUntil = (t: number) => new Promise((r) => setTimeout(r, Math.max(0, t - Date.now())));
 
 /** Only same-site paths; never `//host` or a full URL. */
 function safeNext(raw: FormDataEntryValue | string | null): string {
@@ -84,9 +105,7 @@ function noindex<T extends Response>(res: T): T {
 
 export async function proxy(req: NextRequest) {
     const { pathname } = req.nextUrl;
-    const password = process.env.ADMIN_PASSWORD ?? "";
-    const username = (process.env.ADMIN_USERNAME || "admin").toLowerCase();
-    const secret = `clayspace-admin:${password}`;
+    const gate = gateConfig();
 
     if (pathname === LOGOUT) {
         const res = NextResponse.redirect(new URL(LOGIN, req.url), 303);
@@ -95,33 +114,55 @@ export async function proxy(req: NextRequest) {
     }
 
     if (pathname === LOGIN && req.method === "POST") {
+        const started = Date.now();
         const form = await req.formData();
         const next = safeNext(form.get("next"));
-        if (!password) return noindex(toLogin(req, { error: "setup" }));
+        if (gate.mode === "locked") return noindex(toLogin(req, { error: "setup" }));
         const user = String(form.get("username") ?? "").trim().toLowerCase();
         const pass = String(form.get("password") ?? "");
-        const ok = (await same(user, username, secret)) && (await same(pass, password, secret));
-        if (!ok) return noindex(toLogin(req, { error: "1", next }));
         const exp = Date.now() + SESSION_DAYS * 864e5;
+        let value: string | null = null;
+        if (gate.mode === "users") {
+            const account = await verifyLogin(gate, user, pass);
+            if (account) value = issueSession(gate.secret, account, exp);
+        } else {
+            const secret = `clayspace-admin:${gate.password}`;
+            const ok = (await same(user, gate.username, secret)) && (await same(pass, gate.password, secret));
+            if (ok) value = `${exp}.${await hmac(secret, `admin.${exp}`)}`;
+        }
+        if (!value) {
+            // No storage on Vercel, so no lockout: a failed named sign-in answers
+            // no sooner than timing.failDelayMs after it arrived.
+            if (gate.mode === "users") await sleepUntil(started + timing.failDelayMs);
+            return noindex(toLogin(req, { error: "1", next }));
+        }
         const res = NextResponse.redirect(toHome(req, next), 303);
-        res.cookies.set(COOKIE, `${exp}.${await hmac(secret, `admin.${exp}`)}`, {
+        res.cookies.set(COOKIE, value, {
             httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: SESSION_DAYS * 86400,
         });
         return noindex(res);
     }
 
-    const signedIn = !!password && (await validSession(req.cookies.get(COOKIE)?.value, secret));
+    const who = await sessionUser(gate, req.cookies.get(COOKIE)?.value);
+    const signedIn = who !== null;
 
     if (pathname === LOGIN) {
         if (signedIn) return noindex(NextResponse.redirect(toHome(req, safeNext(req.nextUrl.searchParams.get("next"))), 303));
         return noindex(NextResponse.next());
     }
 
+    // Who is signed in, for designer mode's header. Never cached.
+    if (pathname === SESSION) {
+        if (!signedIn) return noindex(new NextResponse(null, { status: 401 }));
+        if (req.method !== "GET") return noindex(new NextResponse(null, { status: 405 }));
+        return noindex(NextResponse.json({ username: who, named: gate.mode === "users" }, { headers: { "cache-control": "no-store" } }));
+    }
+
     // Designer mode's endpoints: signed-in, same-origin POSTs only, in either mode.
     if (pathname === AGENT || pathname === RELEASE) {
         const sameOrigin = req.headers.get("origin") === req.nextUrl.origin;
         if (!signedIn || req.method !== "POST" || !sameOrigin) return noindex(new NextResponse(null, { status: signedIn ? 405 : 401 }));
-        return noindex(await (pathname === AGENT ? designAgent(req) : designRelease(req)));
+        return noindex(await (pathname === AGENT ? designAgent(req, who) : designRelease(req, process.env, undefined, { username: who, named: gate.mode === "users" })));
     }
 
     // Launched (SITE_PUBLIC=1): everything outside /admin/* is the public site.
@@ -130,7 +171,7 @@ export async function proxy(req: NextRequest) {
     if (!signedIn) {
         // An unknown /admin/* POST gets a status, not a sign-in page.
         if (req.method !== "GET" && req.method !== "HEAD" && isAdminPath(pathname)) return noindex(new NextResponse(null, { status: 401 }));
-        return noindex(toLogin(req, password ? { next: pathname + req.nextUrl.search } : { error: "setup" }));
+        return noindex(toLogin(req, gate.mode === "locked" ? { error: "setup" } : { next: pathname + req.nextUrl.search }));
     }
     return noindex(NextResponse.next());
 }
