@@ -70,3 +70,11 @@ jobs:
           CONTENT_SNAPSHOT_FILE=tests/fixtures/content/valid-v12-combined.json CONTENT_STRICT=1 npm run build
           python3 documents/admin-control/eval/check_combined.py out
           npm run check:slots -- out --snapshot tests/fixtures/content/valid-v12-combined.json
+
+      # v1.3: responsive image srcset/sizes and the published footer, asserted
+      # in the built HTML by check:slots (footer groups and links; every
+      # snapshot <img>'s srcset and sizes). Rebuilds out/ again.
+      - name: v1.3 content fixture
+        run: |
+          CONTENT_SNAPSHOT_FILE=tests/fixtures/content/valid-v13.json CONTENT_STRICT=1 npm run build
+          npm run check:slots -- out --snapshot tests/fixtures/content/valid-v13.json

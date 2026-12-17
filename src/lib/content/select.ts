@@ -6,19 +6,27 @@
 
 import type { Offering, OfferingPhoto } from "@/components/clayspace/ProgramMain";
 import { TEAM_FALLBACK_GROUP, TEAM_GROUPS, teamMetaFor } from "./builtin/team";
+import { encodeImageUrl, imageSrcSet } from "./media";
 import type { ClassAudience, ClassCategory, ContentClass, ContentEvent, ContentImage, ContentPerson, ContentSnapshot } from "./types";
 
 /**
  * A snapshot image as a card photo: an <img> with the published alt text, so
  * it has an accessible name (a CSS background has none). Whitespace is
- * percent-encoded; React escapes the rest of the attribute.
+ * percent-encoded; React escapes the rest of the attribute. With v1.3
+ * `variants` it also carries `srcSet` (media.ts); the renderer adds the
+ * `sizes` for its slot. No variants → no `srcSet` key, so the flight data and
+ * HTML are exactly as before.
  */
-export const photoOf = (image: ContentImage): OfferingPhoto => ({
-    src: image.url.replace(/\s/g, (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase()}`),
-    alt: image.alt,
-    width: image.width,
-    height: image.height,
-});
+export const photoOf = (image: ContentImage): OfferingPhoto => {
+    const srcSet = imageSrcSet(image);
+    return {
+        src: encodeImageUrl(image.url),
+        alt: image.alt,
+        width: image.width,
+        height: image.height,
+        ...(srcSet ? { srcSet } : {}),
+    };
+};
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 

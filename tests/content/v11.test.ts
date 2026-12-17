@@ -114,7 +114,7 @@ test("nav: a child's group is matched by slug before href; a shared href alone d
 /* ---- empty-collection rule ---------------------------------------------- */
 
 test("rule: classes, team and nav fall back when empty; events do not", () => {
-    assert.deepEqual([...EMPTY_MEANS_BUILTIN], ["classes", "team", "nav"]);
+    assert.deepEqual([...EMPTY_MEANS_BUILTIN], ["classes", "team", "nav", "footer"]);
 });
 
 test("empty classes, team and nav → built-in ones, one extra [content] line; empty events stay empty", async () => {

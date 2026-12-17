@@ -20,10 +20,12 @@
 
    nav is navData.ts in contract shape (builtin/nav.ts), possible since v1.1
    allows #fragment paths; it resolves back to navData exactly. team carries
-   v1.1 group and pronouns. Rendering is unchanged by either.
+   v1.1 group and pronouns. Rendering is unchanged by either. footer (v1.3) is
+   the hand-written footer in contract shape (builtin/footer.ts).
    -------------------------------------------------------------------------- */
 
 import { builtinClasses } from "./builtin/classes";
+import { builtinFooter } from "./builtin/footer";
 import { builtinNav } from "./builtin/nav";
 import { builtinTeam } from "./builtin/team";
 import type { ContentSnapshot } from "./types";
@@ -40,4 +42,5 @@ export const fallbackSnapshot: ContentSnapshot = {
     team: builtinTeam,
     nav: builtinNav,
     pages: [],
+    footer: builtinFooter,
 };
