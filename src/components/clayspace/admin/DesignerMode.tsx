@@ -4,6 +4,7 @@ import Link from "next/link";
 import clayspaceLogo from "../../../../public/assets/img/logo/clayspace-logo.webp";
 import { useEffect, useMemo, useRef, useState } from "react";
 import StyleGuideSections from "../StyleGuideSections";
+import { useAdminSession } from "./useAdminSession";
 import { NOTES_MIN, PACKAGE_SOURCE, clone, diff, nextPatch, setToken, toVars, withRelease, type TokenSource } from "@/lib/design/tokens";
 
 /* /admin/design — designer mode.
@@ -79,6 +80,8 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
     const frame = useRef<HTMLIFrameElement>(null);
     const log = useRef<HTMLDivElement>(null);
     const loaded = useRef(false);
+    // Display only: the release endpoint reads who is asking from the session cookie.
+    const session = useAdminSession();
 
     // The view lives in the hash, so a reload or a shared link opens the same tab.
     const setView = (v: View) => {
@@ -264,7 +267,8 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
                 <Link href="/" className="clay-top-nav-icon" aria-label="Live site" title="Live site">
                     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M2.5 10h15M10 2.5c2.2 2.3 2.2 12.7 0 15M10 2.5c-2.2 2.3-2.2 12.7 0 15" /></svg>
                 </Link>
-                <a href="/admin-logout/" className="clay-top-nav-icon" aria-label="Sign out" title="Sign out">
+                {session && <span className="cs-dm-who" title={session.named ? undefined : "The shared admin login"}>Signed in as <strong>{session.username}</strong></span>}
+                <a href="/admin-logout/" className="clay-top-nav-icon" aria-label={session ? `Sign out ${session.username}` : "Sign out"} title="Sign out">
                     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3H4v14h4" /><path d="M13 6l4 4-4 4M17 10H8" /></svg>
                 </a>
             </nav>
@@ -280,6 +284,7 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
                         Required. Nothing goes live from here: both buttons make a release candidate marked
                         &ldquo;awaiting approval&rdquo; in a PR in clayspace-tokens (the download is for opening it by hand).
                         A second person approves it before it is tagged and synced to the site.
+                        {session && <> The PR records that {session.username} requested it.</>}
                     </p>
                     <div className="cs-dm-release-actions">
                         <button type="button" className="cs-dm-release-go" onClick={openPr} disabled={notes.trim().length < NOTES_MIN || !!pr.busy}>
@@ -418,6 +423,8 @@ body:has(.cs-dm){background:${EGGSHELL};padding-right:0!important}
 .cs-dm-badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;
   background:var(--cs-oxblood);color:#fff;font-size:var(--cs-size-3xs);letter-spacing:0;border-radius:9px}
 .cs-dm-nav .clay-top-nav-link.is-active{color:var(--cs-orange)}
+.cs-dm-who{padding:0 6px 0 10px;font-size:var(--cs-size-xs);color:var(--cs-oxblood-a60);white-space:nowrap}
+.cs-dm-who strong{color:var(--cs-oxblood);font-weight:var(--cs-weight-medium)}
 .cs-dm-nav button:not(.cs-dm-version):disabled{opacity:.38;cursor:default;background:transparent}
 .cs-dm-nav .clay-top-nav-signin:disabled{background:var(--cs-orange);opacity:1;cursor:default}
 .cs-dm-menu{position:relative}
