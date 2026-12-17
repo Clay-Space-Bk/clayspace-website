@@ -1,0 +1,240 @@
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { designRelease, openReleasePr, planRelease, prBody, serialise, validateRelease, MAX_BODY_BYTES, type ReleaseInput } from "../src/lib/design/release";
+import { NOTES_MIN, PACKAGE_SOURCE, clone, leaves, setToken, type TokenSource } from "../src/lib/design/tokens";
+
+const [PATH, TOKEN] = leaves(PACKAGE_SOURCE).find(([, t]) => /^#[0-9a-f]{6}$/i.test(t.value))!;
+const NEW = TOKEN.value.toUpperCase() === "#123456" ? "#654321" : "#123456";
+const NOTES = "Warmer orange for the spring campaign.";
+
+function edited(): TokenSource {
+    const t = clone(PACKAGE_SOURCE);
+    assert.ok(setToken(t, PATH, NEW));
+    return t;
+}
+const body = (over: Record<string, unknown> = {}) => ({ notes: NOTES, tokens: edited(), version: "0.4.1", ...over });
+
+describe("validateRelease", () => {
+    test("accepts a real edit and reports it", () => {
+        const r = validateRelease(body());
+        assert.ok(r.ok);
+        assert.deepEqual(r.value.changes, [{ path: PATH, from: TOKEN.value, to: NEW }]);
+    });
+    test("notes: at least NOTES_MIN after trimming, at most 2000", () => {
+        const short = validateRelease(body({ notes: `  ${"x".repeat(NOTES_MIN - 1)}  ` }));
+        assert.ok(!short.ok && short.status === 400 && /release notes/i.test(short.error));
+        assert.ok(validateRelease(body({ notes: "x".repeat(NOTES_MIN) })).ok);
+        assert.ok(!validateRelease(body({ notes: "x".repeat(2001) })).ok);
+        assert.ok(!validateRelease(body({ notes: 42 })).ok);
+    });
+    test("version must be plain semver", () => {
+        for (const v of ["0.4", "v0.4.1", "0.4.1-beta", "01.2.3", "", 1]) assert.ok(!validateRelease(body({ version: v })).ok, String(v));
+    });
+    test("values must pass safeValue", () => {
+        for (const v of ["red; background:url(x)", "url(https://x)", "</style>", "a{b}", "x".repeat(121)]) {
+            const t = clone(PACKAGE_SOURCE);
+            leaves(t).find(([p]) => p === PATH)![1].value = v;
+            const r = validateRelease(body({ tokens: t }));
+            assert.ok(!r.ok && /stylesheet/.test(r.error), v);
+        }
+    });
+    test("no added, removed or non-string tokens", () => {
+        const added = edited();
+        added.font["made-up"] = { value: "1rem" };
+        assert.ok(!validateRelease(body({ tokens: added })).ok);
+        const removed = edited();
+        delete removed.font[Object.keys(removed.font)[0]];
+        assert.ok(!validateRelease(body({ tokens: removed })).ok);
+        const typed = edited() as unknown as { font: Record<string, { value: unknown }> };
+        typed.font[Object.keys(typed.font)[0]].value = 12;
+        assert.ok(!validateRelease(body({ tokens: typed })).ok);
+        assert.ok(!validateRelease(body({ tokens: { meta: {} } })).ok);
+        assert.ok(!validateRelease(null).ok);
+    });
+    test("nothing changed is refused", () => {
+        assert.ok(!validateRelease(body({ tokens: clone(PACKAGE_SOURCE) })).ok);
+    });
+});
+
+function input(): ReleaseInput {
+    const r = validateRelease(body());
+    assert.ok(r.ok);
+    return r.value;
+}
+
+describe("planRelease", () => {
+    test("applies the edit to the repo's tokens and stamps meta.release", () => {
+        const r = planRelease(input(), clone(PACKAGE_SOURCE), "0.4.0");
+        assert.ok(r.ok);
+        const rel = r.value.tokens.meta.release!;
+        assert.equal(r.value.tokens.meta.version, "0.4.1");
+        assert.equal(rel.status, "awaiting approval");
+        assert.equal(rel.previous, "0.4.0");
+        assert.equal(rel.notes, NOTES);
+        assert.deepEqual(rel.changes, [`${PATH}: ${TOKEN.value} → ${NEW}`]);
+    });
+    test("version must be greater than the repo's", () => {
+        for (const repoVersion of ["0.4.1", "0.5.0", "1.0.0"]) {
+            const r = planRelease(input(), clone(PACKAGE_SOURCE), repoVersion);
+            assert.ok(!r.ok && r.status === 409, repoVersion);
+        }
+    });
+    test("a token that moved in the repo since the install is a conflict", () => {
+        const repo = clone(PACKAGE_SOURCE);
+        setToken(repo, PATH, "#abcdef");
+        const r = planRelease(input(), repo, "0.4.0");
+        assert.ok(!r.ok && r.status === 409 && r.error.includes(PATH));
+    });
+    test("other repo changes since the install are kept", () => {
+        const repo = clone(PACKAGE_SOURCE);
+        const [other] = leaves(repo).find(([p]) => p.startsWith("shape."))!;
+        setToken(repo, other, "3px");
+        const r = planRelease(input(), repo, "0.4.0");
+        assert.ok(r.ok);
+        assert.equal(leaves(r.value.tokens).find(([p]) => p === other)![1].value, "3px");
+    });
+});
+
+describe("serialisation", () => {
+    test("keeps \\u escapes when the original used them", () => {
+        assert.equal(serialise({ a: "—" }, '{"x":"\\u2014"}'), '{\n  "a": "\\u2014"\n}\n');
+        assert.equal(serialise({ a: "—" }, '{"x":"—"}'), '{\n  "a": "—"\n}\n');
+    });
+    test("PR body carries notes, changes and the approval checklist", () => {
+        const md = prBody("0.4.1", "0.4.0", "Line one\nLine two", [{ path: PATH, from: "#000000", to: "#111111" }]);
+        assert.match(md, /> Line one\n> Line two/);
+        assert.match(md, new RegExp(`\`${PATH.replace(/\./g, "\\.")}\`: \`#000000\` → \`#111111\``));
+        assert.match(md, /someone other than the person who made the change/);
+        assert.match(md, /tokens:sync -- v0\.4\.1/);
+    });
+});
+
+/* ---- GitHub, with fetch mocked --------------------------------------------- */
+
+const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
+const unb64 = (s: string) => Buffer.from(s, "base64").toString("utf8");
+type Call = { method: string; url: string; body: Record<string, unknown> | null; auth: string | null };
+
+function fakeGitHub(opts: { repoTokens?: TokenSource; pkgVersion?: string; refExists?: boolean; openPr?: boolean; status?: Record<string, number> } = {}) {
+    const calls: Call[] = [];
+    const tokensRaw = JSON.stringify(opts.repoTokens ?? { ...clone(PACKAGE_SOURCE), meta: { ...PACKAGE_SOURCE.meta, version: "0.1.0" } }, null, 2) + "\n";
+    const pkgRaw = `{\n  "name": "@clayspace/tokens",\n  "version": "${opts.pkgVersion ?? "0.4.0"}",\n  "description": "x \\u2014 y"\n}\n`;
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+        const method = init.method ?? "GET";
+        const headers = init.headers as Record<string, string>;
+        calls.push({ method, url, body: init.body ? JSON.parse(String(init.body)) : null, auth: headers.authorization ?? null });
+        const path = url.replace("https://api.github.com/repos/Clay-Space-Bk/clayspace-tokens", "");
+        const key = `${method} ${path.split("?")[0]}`;
+        const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status: opts.status?.[key] ?? status });
+        switch (key) {
+            case "GET ": return reply(200, { default_branch: "main" });
+            case "GET /git/ref/heads/main": return reply(200, { object: { sha: "basesha" } });
+            case "GET /contents/tokens.json": return reply(200, { content: b64(tokensRaw), sha: "tokblob" });
+            case "GET /contents/package.json": return reply(200, { content: b64(pkgRaw), sha: "pkgblob" });
+            case "POST /git/refs": return reply(opts.refExists ? 422 : 201, {});
+            case "GET /pulls": return reply(200, opts.openPr ? [{ html_url: "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/7" }] : []);
+            case "PUT /contents/tokens.json": return reply(201, {});
+            case "PUT /contents/package.json": return reply(201, {});
+            case "POST /pulls": return reply(201, { html_url: "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8" });
+        }
+        return reply(404, { message: "Not Found" });
+    }) as unknown as typeof fetch;
+    return { calls, fetchImpl };
+}
+
+const OPTS = { token: "ghp_SECRET_TEST_TOKEN", repo: "Clay-Space-Bk/clayspace-tokens" };
+
+describe("openReleasePr", () => {
+    test("branches from the default branch, commits both files, opens the PR", async () => {
+        const gh = fakeGitHub();
+        const out = await openReleasePr(input(), { ...OPTS, fetchImpl: gh.fetchImpl });
+        assert.equal(out.status, 201);
+        assert.equal(out.body.url, "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8");
+        assert.equal(out.body.branch, "release/v0.4.1");
+
+        assert.ok(gh.calls.every((c) => c.url.startsWith("https://api.github.com/") && c.auth === `Bearer ${OPTS.token}`));
+        const ref = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/git/refs"))!;
+        assert.deepEqual(ref.body, { ref: "refs/heads/release/v0.4.1", sha: "basesha" });
+
+        const tok = gh.calls.find((c) => c.method === "PUT" && c.url.endsWith("/contents/tokens.json"))!;
+        assert.equal(tok.body!.branch, "release/v0.4.1");
+        assert.equal(tok.body!.sha, "tokblob");
+        const committed = JSON.parse(unb64(String(tok.body!.content))) as TokenSource;
+        assert.equal(committed.meta.version, "0.4.1");
+        assert.equal(committed.meta.release!.status, "awaiting approval");
+        assert.equal(committed.meta.release!.previous, "0.4.0", "previous is the repo's highest version");
+        assert.equal(leaves(committed).find(([p]) => p === PATH)![1].value, NEW);
+
+        const pkg = gh.calls.find((c) => c.method === "PUT" && c.url.endsWith("/contents/package.json"))!;
+        const pkgText = unb64(String(pkg.body!.content));
+        assert.match(pkgText, /"version": "0\.4\.1"/);
+        assert.match(pkgText, /\\u2014/, "the rest of package.json is untouched");
+
+        const pr = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/pulls"))!;
+        assert.equal(pr.body!.head, "release/v0.4.1");
+        assert.equal(pr.body!.base, "main");
+        assert.match(String(pr.body!.body), new RegExp(NOTES));
+        assert.ok(!gh.calls.some((c) => /merge|reviews|\/git\/tags/.test(c.url)), "never merges, approves or tags");
+        assert.ok(!gh.calls.some((c) => c.method !== "GET" && c.body && JSON.stringify(c.body).includes("refs/heads/main")), "never writes main");
+    });
+
+    test("version not above the repo's: 409, nothing written", async () => {
+        const gh = fakeGitHub({ pkgVersion: "0.4.1" });
+        const out = await openReleasePr(input(), { ...OPTS, fetchImpl: gh.fetchImpl });
+        assert.equal(out.status, 409);
+        assert.ok(gh.calls.every((c) => c.method === "GET"));
+    });
+
+    test("existing release branch with an open PR: 409 with its URL", async () => {
+        const gh = fakeGitHub({ refExists: true, openPr: true });
+        const out = await openReleasePr(input(), { ...OPTS, fetchImpl: gh.fetchImpl });
+        assert.equal(out.status, 409);
+        assert.equal(out.body.url, "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/7");
+        assert.ok(!gh.calls.some((c) => c.method === "PUT"));
+    });
+
+    test("token refused: 502 that names neither the token nor its value", async () => {
+        const gh = fakeGitHub({ status: { "GET ": 401 } });
+        const out = await openReleasePr(input(), { ...OPTS, fetchImpl: gh.fetchImpl });
+        assert.equal(out.status, 502);
+        assert.match(out.body.error!, /refused access/);
+        assert.ok(!JSON.stringify(out).includes(OPTS.token));
+    });
+
+    test("network failure: 502", async () => {
+        const out = await openReleasePr(input(), { ...OPTS, fetchImpl: (async () => { throw new Error(OPTS.token); }) as unknown as typeof fetch });
+        assert.equal(out.status, 502);
+        assert.ok(!JSON.stringify(out).includes(OPTS.token));
+    });
+});
+
+describe("designRelease", () => {
+    const post = (b: string, headers: Record<string, string> = {}) =>
+        new Request("https://clayspace.test/admin/design/release/", { method: "POST", body: b, headers: { "content-type": "application/json", ...headers } });
+
+    test("no GITHUB_TOKEN: 503 with the download fallback", async () => {
+        const res = await designRelease(post(JSON.stringify(body())), {});
+        assert.equal(res.status, 503);
+        assert.equal((await res.json()).fallback, "download");
+    });
+    test("oversized body: 413", async () => {
+        const res = await designRelease(post("x".repeat(MAX_BODY_BYTES + 1)), { GITHUB_TOKEN: "t" });
+        assert.equal(res.status, 413);
+    });
+    test("bad TOKENS_REPO: 500", async () => {
+        const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t", TOKENS_REPO: "https://evil.test/x" });
+        assert.equal(res.status, 500);
+    });
+    test("invalid payload: 400 before GitHub is called", async () => {
+        let called = false;
+        const res = await designRelease(post(JSON.stringify(body({ notes: "short" }))), { GITHUB_TOKEN: "t" }, (async () => { called = true; return new Response("{}"); }) as unknown as typeof fetch);
+        assert.equal(res.status, 400);
+        assert.equal(called, false);
+    });
+    test("happy path returns the PR URL, default repo", async () => {
+        const gh = fakeGitHub();
+        const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t" }, gh.fetchImpl);
+        assert.equal(res.status, 201);
+        assert.equal((await res.json()).url, "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8");
+    });
+});

@@ -84,3 +84,42 @@ export function diff(base: TokenSource, edited: TokenSource): { path: string; fr
         .filter(([p, t]) => before.get(p) !== t.value)
         .map(([p, t]) => ({ path: p, from: before.get(p) ?? "", to: t.value }));
 }
+
+/** Release notes must say what changed and why: the designer can't download or open a PR with less. */
+export const NOTES_MIN = 10;
+export const NOTES_MAX = 2000;
+
+/** `0.4.0` → `0.4.1`. */
+export const nextPatch = (v: string) => v.replace(/(\d+)$/, (n) => String(Number(n) + 1));
+
+/** `X.Y.Z` as numbers, or null if it isn't plain semver. */
+export function parseSemver(v: string): [number, number, number] | null {
+    const m = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.exec(v);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+
+/** Negative if a < b, 0 if equal, positive if a > b. Both must be semver. */
+export function compareSemver(a: string, b: string): number {
+    const x = parseSemver(a), y = parseSemver(b);
+    if (!x || !y) throw new Error("not semver");
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+/**
+ * A release candidate: `edited` stamped with `version` and a meta.release
+ * block marked "awaiting approval", carrying the notes and the `path: from → to`
+ * list against `base`. Used by the download and by the release PR alike.
+ */
+export function withRelease(base: TokenSource, edited: TokenSource, version: string, previous: string, notes: string, date = new Date()): TokenSource {
+    const out = clone(edited);
+    out.meta.version = version;
+    out.meta.release = {
+        version,
+        previous,
+        date: date.toISOString().slice(0, 10),
+        status: "awaiting approval",
+        notes,
+        changes: diff(base, edited).map((c) => `${c.path}: ${c.from} → ${c.to}`),
+    };
+    return out;
+}
