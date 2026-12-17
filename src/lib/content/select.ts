@@ -5,7 +5,7 @@
    -------------------------------------------------------------------------- */
 
 import type { Offering } from "@/components/clayspace/ProgramMain";
-import { TEAM_FALLBACK_GROUP, TEAM_GROUPS, TEAM_META } from "./builtin/team";
+import { TEAM_FALLBACK_GROUP, TEAM_GROUPS, teamMetaFor } from "./builtin/team";
 import type { ClassAudience, ClassCategory, ContentClass, ContentEvent, ContentPerson, ContentSnapshot } from "./types";
 
 /** Card photos go into a CSS url(); percent-encode what could break out of it. */
@@ -71,17 +71,17 @@ export function eventOffering(e: ContentEvent): Offering {
 export type TeamRow = [name: string, pronouns: string, role: string];
 export interface TeamGroup { title: string; people: TeamRow[] }
 
-/** A person's group and pronouns: the snapshot's (v1.1) if given, else TEAM_META by id. */
+/** A person's group and pronouns: the snapshot's (v1.1) if given, else teamMetaFor (id, then name). */
 export function personGroup(p: ContentPerson): string {
-    return p.group?.trim() || TEAM_META[p.id]?.group || TEAM_FALLBACK_GROUP;
+    return p.group?.trim() || teamMetaFor(p)?.group || TEAM_FALLBACK_GROUP;
 }
 export function personPronouns(p: ContentPerson): string {
-    return p.pronouns ?? TEAM_META[p.id]?.pronouns ?? "";
+    return p.pronouns ?? teamMetaFor(p)?.pronouns ?? "";
 }
 
 /**
  * The team in page groups. Group and pronouns come from the snapshot when it
- * has them (v1.1) and from code (TEAM_META, by id) when it does not. Groups
+ * has them (v1.1) and from code (teamMetaFor) when it does not. Groups
  * render in TEAM_GROUPS order, then any new group in the order its first
  * person appears, then the trailing "Team" group for people with neither.
  * An empty `pronouns` string is kept: it means "none shown".

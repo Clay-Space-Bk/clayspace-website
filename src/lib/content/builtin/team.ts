@@ -4,11 +4,14 @@
 
    Contract v1.1 carries a person's group and pronouns, and the fallback
    snapshot sets both from this list (so Studio ONE can be seeded with them).
-   A snapshot without them still works: TEAM_META below supplies them by
-   person `id`, and an unknown id with no group renders in a trailing "Team"
-   group with no pronouns.
+   A snapshot without them still works: teamMetaFor() below supplies them
+   from TEAM_META — by person `id`, else by name and role, else by a name only
+   one built-in person has (Studio ONE's ids are UUIDs, not these slugs). A
+   person matched by none, with no group, renders in a trailing "Team" group
+   with no pronouns.
    -------------------------------------------------------------------------- */
 
+import { navSlug } from "@/components/clayspace/navData";
 import type { ContentPerson } from "../types";
 
 /** Group headings on /team, in page order. The first is also /about#team. */
@@ -84,6 +87,20 @@ const groups: [group: (typeof TEAM_GROUPS)[number], people: Row[]][] = [
 export const TEAM_META: Record<string, { group: string; pronouns: string }> = Object.fromEntries(
     groups.flatMap(([group, people]) => people.map(([id, , pronouns]) => [id, { group, pronouns }])),
 );
+
+type Meta = { group: string; pronouns: string };
+const builtinRows = groups.flatMap(([group, people]) => people.map(([id, name, pronouns, role]) => ({ id, name, role, meta: { group, pronouns } })));
+
+/** A person's code-side group and pronouns: by id, else name + role, else a name no other built-in person has. */
+export function teamMetaFor(p: Pick<ContentPerson, "id" | "name" | "role">): Meta | undefined {
+    if (Object.hasOwn(TEAM_META, p.id)) return TEAM_META[p.id];
+    const name = navSlug(p.name);
+    if (!name) return undefined;
+    const sameName = builtinRows.filter((r) => navSlug(r.name) === name);
+    const exact = sameName.filter((r) => navSlug(r.role) === navSlug(p.role));
+    if (exact.length === 1) return exact[0].meta;
+    return sameName.length === 1 ? sameName[0].meta : undefined;
+}
 
 export const builtinTeam: ContentPerson[] = groups
     .flatMap(([group, people]) => people.map((row) => [group, row] as const))

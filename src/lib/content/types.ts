@@ -54,9 +54,9 @@ export interface ContentPerson {
     bio?: string;
     photo?: ContentImage;
     order: number;
-    /** v1.1. Heading the person is listed under on /team. Absent → TEAM_META by id. */
+    /** v1.1. Heading the person is listed under on /team. Absent → TEAM_META (teamMetaFor: id, then name). */
     group?: string;
-    /** v1.1. Absent → TEAM_META by id. */
+    /** v1.1. Absent → TEAM_META (teamMetaFor: id, then name). */
     pronouns?: string;
 }
 
