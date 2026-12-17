@@ -1,0 +1,56 @@
+name: daily-rebuild
+
+# Rebuilds production once a day at 00:17 New York time, so scheduled content
+# (visibleFrom, contract v1.2) appears and past events drop off without anyone
+# publishing. It POSTs a Vercel deploy hook; the build reads the snapshot as
+# usual. Design and setup: docs/ARCHITECTURE.md §6, "Scheduled publishing and
+# the daily rebuild".
+#
+# GitHub cron is UTC-only. The two lines below are 00:17 in New York under EDT
+# (UTC-4) and EST (UTC-5); scripts/cron/daily-rebuild.mjs fires for the one
+# that matches the date's offset and skips the other. To change the time,
+# change both lines AND REBUILD_AT together — tests/cron.test.ts checks they agree.
+#
+# Scheduled workflows run only from the default branch (main).
+
+on:
+  schedule:
+    - cron: "17 4 * * *"   # 00:17 EDT
+    - cron: "17 5 * * *"   # 00:17 EST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Decide and report only; do not call the deploy hook"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/cron
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Call the deploy hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          REBUILD_AT: "00:17"
+          REBUILD_TZ: America/New_York
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node scripts/cron/daily-rebuild.mjs
