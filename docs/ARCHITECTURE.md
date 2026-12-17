@@ -154,7 +154,7 @@ Classes, workshops, camps, events, the team, the nav's labels and a few
 blocks of page copy can come from a **published snapshot** that Studio ONE
 writes. The shape is the contract in
 [`contracts/website-content.schema.json`](contracts/website-content.schema.json)
-(JSON Schema 2020-12, v1.2), shared with Studio ONE — change it there, by
+(JSON Schema 2020-12, v1.3), shared with Studio ONE — change it there, by
 agreement, never here alone. Published content only: no drafts, no member
 data, no credentials.
 
@@ -268,7 +268,10 @@ Chris's confirmation; it lives in one list, `EMPTY_MEANS_BUILTIN` in
 `src/lib/content/load.ts` (applied by `fillEmptyCollections`). Taking
 `classes` or `team` out of the list makes an empty array mean "none" — no
 cards, no team. `nav` falls back regardless, in `resolveNav`, because a site
-with no nav is never what anyone meant.
+with no nav is never what anyone meant. `footer` (v1.3) is in the list too; it
+is optional, and an absent footer also means the built-in one (`resolveFooter`
+in `src/lib/content/footer.ts`), without a log line, since every earlier
+snapshot lacks it.
 
 The rule is all-or-nothing per collection: only an **empty** list falls back.
 Once a snapshot carries even one class, the built-in classes no longer show
@@ -287,6 +290,7 @@ is why it starts from an import of the built-in content (below).
 | Nav | `src/components/clayspace/navData.ts` (as a snapshot: `src/lib/content/builtin/nav.ts`) | `ClayNavRail`, `ClayMegaMenu`, via `NavContext` from `src/app/layout.tsx` | snapshot sets labels, order, links (paths may end in `#fragment`, v1.1); icons, blurbs, photos, CTAs and sub-menu groups stay code-side. A published item finds its built-in one by id, else by normalized href (no trailing slash; top level ignores the `#fragment`, children keep it; only if exactly one built-in item has it), else by the slug of its label (`resolveNav`). Studio ONE's ids are UUIDs, so the id alone is never relied on |
 | Page copy | `COPY_SLOTS` in `src/lib/content/slots.ts` (and inline at each use) | see slots below | `pages[].path` + block key |
 | Page SEO | `SEO_PAGES` in `src/lib/content/slots.ts` | the page's `<title>`, description, Open Graph, Twitter card | `pages[].path` → `seo` |
+| Footer (v1.3) | `src/lib/content/builtin/footer.ts` | `ShopModernFooter` via `FooterContext` (provided by the root layout only when published) | `resolveFooter` (`footer.ts`): groups and links by `order`; nav's href rules; links into hidden sections dropped. Empty or absent → built-in |
 
 The recurring list on `/events` ("Annual & recurring") stays page copy: it
 has no dates. Studio ONE can publish a recurring event with `whenLabel`
@@ -404,6 +408,15 @@ top of the page when it is hidden.
 Both catalogs are committed as generated JSON in
 `documents/admin-control/catalogs/` for Studio ONE; CI fails if they are
 out of date.
+
+**Responsive images (v1.3).** A snapshot image may carry `variants`
+(≤8 resized copies, https). Wherever a snapshot image renders as an `<img>`
+— class and event tiles (`ProgramMain`), team photos (`TeamExtras`) — it
+gets `srcset` from the variants plus the original and a `sizes` for its slot
+(`src/lib/content/media.ts`, `IMAGE_SIZES`). `images.unoptimized` stays; no
+variants → the `<img>` is exactly as before. Tests:
+`tests/content/media.test.ts`; `check:slots --snapshot` checks every rendered
+snapshot `<img>`.
 
 **Scheduled publishing and the daily rebuild (v1.2).** A class, event or
 person with `visibleFrom` later than the build's clock is left out

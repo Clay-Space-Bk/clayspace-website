@@ -15,6 +15,11 @@ it is built see [ARCHITECTURE.md](ARCHITECTURE.md); for every route see
   `src/components/clayspace/ClayNavRail.tsx`
 - Both read one information architecture: `src/components/clayspace/navData.ts`.
 - **Search** overlay across pages. `src/components/search-area/SearchArea.tsx`
+- **Footer** — link groups over the mailing-list signup. From the published
+  snapshot's `footer` (contract v1.3) when it has one, else the built-in four
+  groups (Studio, Learn, Shop, Help). Paths may carry `#fragment`; https links
+  open in a new tab; links into hidden sections are dropped.
+  `src/layouts/footers/ShopModernFooter.tsx`, `src/lib/content/footer.ts`
 
 ## Bookings — handed to Sawyer
 
@@ -60,6 +65,10 @@ it is built see [ARCHITECTURE.md](ARCHITECTURE.md); for every route see
 - Most pages are `ProgramMain` compositions; the studio map, team, FAQ, rules,
   journal and contact have their own components in `src/components/clayspace/`.
 - The contact page shows a clay-toned map with an orange "Get directions" button.
+- **Responsive published images** — a class, event or team photo published
+  with `image.variants` (contract v1.3) renders with `srcset` (variants plus
+  the original) and a `sizes` for its slot, so phones fetch a smaller copy.
+  Without variants the `<img>` is unchanged. `src/lib/content/media.ts`
 
 ## Search engines
 
