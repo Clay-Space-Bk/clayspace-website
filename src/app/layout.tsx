@@ -12,7 +12,7 @@ import Analytics from "@/components/seo/Analytics";
 import { organizationSchema } from "@/lib/structured-data";
 import { NavProvider } from "@/components/clayspace/NavContext";
 import { resolveNav } from "@/components/clayspace/navData";
-import { getSnapshot } from "@/lib/content";
+import { getSnapshot, hiddenAnchors } from "@/lib/content";
 import { getLiveSnapshot } from "@/lib/content/load";
 import { BLURB, DEFAULT_SOCIAL_IMAGE, OPEN_GRAPH_BASE, SITE, SOCIAL_TITLE } from "@/lib/site-metadata";
 
@@ -55,7 +55,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const nav = resolveNav((await getSnapshot()).nav);
+  const snapshot = await getSnapshot();
+  // Links into sections the snapshot hides are dropped (hiddenAnchors, sections.ts).
+  const nav = resolveNav(snapshot.nav, undefined, hiddenAnchors(snapshot));
   return (
     <html lang="en" className="no-js clayspace-light" data-scroll-behavior="smooth" suppressHydrationWarning={true}>
       <body suppressHydrationWarning={true} className="tp-magic-cursor">

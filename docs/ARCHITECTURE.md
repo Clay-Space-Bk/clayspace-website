@@ -279,8 +279,10 @@ renders the same markup as before.
 
 **Page copy slots (WBS N4).** Every editable piece of text is catalogued in
 `src/lib/content/slots.ts` (`COPY_SLOTS`: path, key, label, maxLength,
-fallback, `multiline`, and for ProgramMain section bodies the built-in
-`section` heading). `npm run content:slots` prints the catalog as JSON —
+fallback, `multiline`, and for a slot inside a section either `sectionKey` —
+its key in the section catalog, on pages that have one — or, on ProgramMain
+pages without a catalog (`/clay-camp`, `/after-school-program`), the
+built-in `section` heading). `npm run content:slots` prints the catalog as JSON —
 copy slots plus the SEO pages and limits — so Studio ONE offers exactly
 these. 29 slots on 12 pages:
 
@@ -306,7 +308,10 @@ what the contract allows). Blank values count as unset.
 
 How pages read them: `copy(path, key, fallback)` for one string in a server
 component; `programCopyFrom()` on ProgramMain pages (H1, lede, section
-bodies found by built-in heading); and for client components
+bodies found by section key, else by built-in heading — called *before*
+`programSectionsFrom`, while sections still carry their keys, so a slot
+follows its section through a reorder and a hidden section takes its slot
+with it); and for client components
 `pageCopy(path)` → only the *published* values, passed with
 `{...copyProps(values)}` so the prop is absent when nothing is published,
 read with `slotText(copy)(key, fallback)` from `slot-text.tsx`. Absent props
@@ -360,10 +365,22 @@ and render through `<Sections>` (`src/components/clayspace/Sections.tsx`,
 fragments only), whose map is typed `Record<SectionKey<"/path">, ReactNode>`
 — a missing or extra key does not compile. Adding a section: add it to
 `SECTION_PAGES` in built-in order, give it its key in the page, and tell
-Studio ONE (`npm run content:sections`). Hiding a section that a link
-targets (`/about#team`, `#faq`, `#story`, `#services`, `#amenities` from the
-nav) leaves that link landing at the top of the page; the catalog notes say
-which.
+Studio ONE (`npm run content:sections`).
+
+Sections with an element id carry it as `anchor` in the catalog. Hiding one
+removes the nav's links into it: `hiddenAnchors(snapshot)` lists
+`/path#anchor` for every hidden anchored section and the root layout passes
+it to `resolveNav`, which drops sub-menu items pointing there (built-in or
+published, matched by normalised href), points a branch CTA or top-level
+link at the page without its `#fragment`, and turns a branch whose sub-menu
+empties (all three café sections hidden) into a plain link to its page.
+With nothing hidden the nav is returned untouched. Legacy signpost pages
+(`/our-story`, `/amenities`, …) still point at the fragment and land at the
+top of the page when it is hidden.
+
+Both catalogs are committed as generated JSON in
+`documents/admin-control/catalogs/` for Studio ONE; CI fails if they are
+out of date.
 
 **Scheduled publishing and the daily rebuild (v1.2).** A class, event or
 person with `visibleFrom` later than the build's clock is left out

@@ -6,5 +6,5 @@ export { pageMetadata } from "./seo";
 export { classOfferings, upcomingEvents, eventOffering, teamGroups } from "./select";
 export type { TeamExtra, TeamGroup, TeamRow } from "./select";
 export type { ContentSnapshot } from "./types";
-export { programSectionsFrom, sectionOrder, SECTION_CATALOG } from "./sections";
+export { hiddenAnchors, programSectionsFrom, sectionOrder, SECTION_CATALOG } from "./sections";
 export type { KeyedSection, ProgramPage, SectionKey, SectionPath } from "./sections";

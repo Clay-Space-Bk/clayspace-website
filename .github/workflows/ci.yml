@@ -43,6 +43,15 @@ jobs:
       - name: Slot catalog matches the export
         run: npm run check:slots -- out
 
+      # documents/admin-control/catalogs/ is what Studio ONE copies: the page
+      # sections (npm run content:sections) and the copy/SEO slots
+      # (npm run content:slots). Both print JSON; the committed files must match.
+      - name: Catalogs are current
+        run: |
+          npm run -s content:sections > documents/admin-control/catalogs/section-catalog.json
+          npm run -s content:slots > documents/admin-control/catalogs/slot-catalog.json
+          git diff --exit-code -- documents/admin-control/catalogs/
+
       - name: Typecheck
         run: npm run typecheck
 

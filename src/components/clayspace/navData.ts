@@ -172,8 +172,46 @@ function matchBuiltin<T>(
 /** A branch's href as toContentNav (builtin/nav.ts) publishes it. */
 const branchHref = (n: NavItem) => n.href ?? n.cta?.href ?? n.children?.[0]?.href;
 
-export function resolveNav(published: PublishedNavItem[] | undefined, builtin: NavItem[] = nav): NavItem[] {
-    if (!published?.length) return builtin;
+/**
+ * The site's nav: the published one (or `builtin` when there is none), minus
+ * links into sections the snapshot hides. `hidden` holds "/path#anchor" keys
+ * (hiddenAnchors in src/lib/content/sections.ts). A sub-menu item pointing
+ * at a hidden section is dropped; a branch CTA or a top-level link pointing
+ * at one keeps its page without the #fragment; a branch whose sub-menu
+ * empties becomes a plain link to its page. With nothing hidden the result is
+ * exactly what it was, so the built-in markup is unchanged.
+ */
+export function resolveNav(published: PublishedNavItem[] | undefined, builtin: NavItem[] = nav, hidden?: ReadonlySet<string>): NavItem[] {
+    const resolved = published?.length ? resolvePublished(published, builtin) : builtin;
+    return hidden?.size ? withoutHidden(resolved, hidden) : resolved;
+}
+
+const isHidden = (href: string | undefined, hidden: ReadonlySet<string>) =>
+    href !== undefined && href.includes("#") && hidden.has(navHrefKey(href, true));
+const pageOnly = (href: string) => href.split("#", 1)[0] || "/";
+
+function withoutHidden(items: NavItem[], hidden: ReadonlySet<string>): NavItem[] {
+    return items.map((n) => {
+        const kept = n.children?.filter((c) => !isHidden(c.href, hidden));
+        const cta = n.cta && isHidden(n.cta.href, hidden) ? { ...n.cta, href: pageOnly(n.cta.href) } : n.cta;
+        // Every sub-menu link went: the branch becomes a plain link to its page.
+        const emptied = kept !== undefined && kept.length === 0;
+        const href = emptied ? pageOnly(branchHref(n) ?? "/") : n.href !== undefined && isHidden(n.href, hidden) ? pageOnly(n.href) : n.href;
+        // navData's key order, so an untouched item serializes as before.
+        return {
+            id: n.id,
+            label: n.label,
+            ...(href !== undefined ? { href } : {}),
+            icon: n.icon,
+            ...(n.blurb ? { blurb: n.blurb } : {}),
+            ...(cta ? { cta } : {}),
+            ...(n.image ? { image: n.image } : {}),
+            ...(kept && !emptied ? { children: kept } : {}),
+        };
+    });
+}
+
+function resolvePublished(published: PublishedNavItem[], builtin: NavItem[]): NavItem[] {
     return [...published].sort(byOrder).map((item) => {
         const base = matchBuiltin(item, builtin, { id: (n) => n.id, href: branchHref, label: (n) => n.label }, false);
         const children = item.children?.length

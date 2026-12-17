@@ -31,6 +31,8 @@ export interface SectionDef {
     locked: boolean;
     /** Why it is locked, or what to know before hiding it. For the Studio ONE editor. */
     note?: string;
+    /** The section's element id on the page — what a `#fragment` link targets (e.g. the nav's /about#team). */
+    anchor?: string;
 }
 
 const HERO = { key: "hero", label: "Hero — page heading", locked: true, note: "Holds the page's only <h1>; always shown, always first." } as const;
@@ -51,21 +53,21 @@ export const SECTION_PAGES = {
     "/classes": [
         HERO_LEDE,
         { key: "classes", label: "Semester classes", locked: false },
-        { key: "book", label: "Book a class — live Sawyer schedule", locked: true, note: "Every class card without its own booking link points at #book." },
+        { key: "book", label: "Book a class — live Sawyer schedule", locked: true, anchor: "book", note: "Every class card without its own booking link points at #book." },
         { key: "try", label: "Try it first", locked: false },
         { key: "private", label: "Private lessons", locked: false },
         { key: "notes", label: "Fees, bench time and hours", locked: false },
     ],
     "/about": [
         HERO,
-        { key: "story", label: "Our story", locked: false, note: "Nav links to /about#story." },
+        { key: "story", label: "Our story", locked: false, anchor: "story", note: "Nav links to /about#story; hidden, the nav drops that link." },
         { key: "values", label: "Our values", locked: false },
-        { key: "team", label: "A team effort", locked: false, note: "Nav links to /about#team." },
-        { key: "amenities", label: "Amenities & perks", locked: false, note: "Nav links to /about#amenities." },
-        { key: "studio-map", label: "Studio map callout", locked: false },
-        { key: "services", label: "Services", locked: false, note: "Nav links to /about#services." },
-        { key: "equity", label: "Residency program", locked: false },
-        { key: "faq", label: "Frequently asked questions", locked: false, note: "Nav links to /about#faq." },
+        { key: "team", label: "A team effort", locked: false, anchor: "team", note: "Nav links to /about#team; hidden, the nav drops that link." },
+        { key: "amenities", label: "Amenities & perks", locked: false, anchor: "amenities", note: "Nav links to /about#amenities; hidden, the nav drops that link." },
+        { key: "studio-map", label: "Studio map callout", locked: false, anchor: "studio-map" },
+        { key: "services", label: "Services", locked: false, anchor: "services", note: "Nav links to /about#services; hidden, the nav drops that link." },
+        { key: "equity", label: "Residency program", locked: false, anchor: "equity" },
+        { key: "faq", label: "Frequently asked questions", locked: false, anchor: "faq", note: "Nav links to /about#faq; hidden, the nav drops that link." },
     ],
     "/membership": [
         HERO_LEDE,
@@ -86,9 +88,9 @@ export const SECTION_PAGES = {
     ],
     "/cafe": [
         HERO,
-        { key: "coffee", label: "Coffee", locked: false },
-        { key: "tea", label: "Tea & more", locked: false },
-        { key: "bites", label: "Pastries & bites", locked: false },
+        { key: "coffee", label: "Coffee", locked: false, anchor: "coffee", note: "Nav links to /cafe#coffee; hidden, the nav drops that link." },
+        { key: "tea", label: "Tea & more", locked: false, anchor: "tea", note: "Nav links to /cafe#tea; hidden, the nav drops that link." },
+        { key: "bites", label: "Pastries & bites", locked: false, anchor: "bites", note: "Nav links to /cafe#bites; hidden, the nav drops that link." },
     ],
 } as const satisfies Record<string, readonly SectionDef[]>;
 
@@ -96,9 +98,9 @@ export type SectionPath = keyof typeof SECTION_PAGES;
 export type SectionKey<P extends SectionPath> = (typeof SECTION_PAGES)[P][number]["key"];
 
 /** The catalog, flat — what `npm run content:sections` prints for Studio ONE. */
-export const SECTION_CATALOG: { path: SectionPath; key: string; label: string; locked: boolean; note?: string }[] =
+export const SECTION_CATALOG: { path: SectionPath; key: string; label: string; locked: boolean; anchor?: string; note?: string }[] =
     (Object.keys(SECTION_PAGES) as SectionPath[]).flatMap((path) =>
-        (SECTION_PAGES[path] as readonly SectionDef[]).map((d) => ({ path, key: d.key, label: d.label, locked: d.locked, ...(d.note ? { note: d.note } : {}) })));
+        (SECTION_PAGES[path] as readonly SectionDef[]).map((d) => ({ path, key: d.key, label: d.label, locked: d.locked, ...(d.anchor ? { anchor: d.anchor } : {}), ...(d.note ? { note: d.note } : {}) })));
 
 /** Built-in order of a page's keys. */
 export const builtinKeys = <P extends SectionPath>(path: P): SectionKey<P>[] =>
@@ -181,4 +183,22 @@ export function programSectionsFrom<P extends SectionPath>(
         return i === undefined ? [] : [{ i, s: data.sections[i] }];
     }).map(({ i, s }, at) => (i === at ? strip(s) : { ...strip(s), imgIndex: i }));
     return { ...data, sections };
+}
+
+/**
+ * In-page link targets the snapshot hides: "/about#team" for every section
+ * with an `anchor` that sectionOrder leaves out. Empty when nothing is hidden.
+ * The nav drops links to these (resolveNav in navData.ts), so a hidden
+ * section never leaves a menu item that lands nowhere.
+ */
+export function hiddenAnchors(snapshot: ContentSnapshot): Set<string> {
+    const out = new Set<string>();
+    for (const path of Object.keys(SECTION_PAGES) as SectionPath[]) {
+        const order = sectionOrder(snapshot, path) as readonly string[] | undefined;
+        if (!order) continue;
+        for (const d of SECTION_PAGES[path] as readonly SectionDef[]) {
+            if (d.anchor && !order.includes(d.key)) out.add(`${path}#${d.anchor}`);
+        }
+    }
+    return out;
 }
