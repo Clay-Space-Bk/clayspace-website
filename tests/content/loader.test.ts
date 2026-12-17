@@ -171,3 +171,27 @@ test("copy(): published block, trailing-slash paths, blank and unknown fall back
     assert.equal(d.title, "Semester Classes");
     assert.equal(d.lede, "Fixture lede for the classes page.");
 });
+
+test("default network path: real HTTP GET, follows a redirect, falls back on 500", async () => {
+    const { createServer } = await import("node:http");
+    let hits = 0;
+    const server = createServer((req, res) => {
+        hits++;
+        if (req.url === "/moved") { res.writeHead(302, { location: "/snapshot.json" }); res.end(); return; }
+        if (req.url === "/snapshot.json") { res.writeHead(200, { "content-type": "application/json" }); res.end(validText); return; }
+        res.writeHead(500); res.end("no");
+    });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    const { port } = server.address() as { port: number };
+    try {
+        const ok = await resolveContent({ CONTENT_SNAPSHOT_URL: `http://127.0.0.1:${port}/moved` });
+        assert.equal(ok.source, "url");
+        assert.equal(ok.snapshot.snapshotId, "fixture-valid-0001");
+        assert.equal(hits, 2);
+        const bad = await resolveContent({ CONTENT_SNAPSHOT_URL: `http://127.0.0.1:${port}/broken` });
+        assert.equal(bad.source, "fallback");
+        assert.match(bad.reason ?? "", /answered HTTP 500/);
+    } finally {
+        server.close();
+    }
+});
