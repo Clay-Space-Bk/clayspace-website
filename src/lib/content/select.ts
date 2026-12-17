@@ -4,12 +4,21 @@
    snapshot's `order`.
    -------------------------------------------------------------------------- */
 
-import type { Offering } from "@/components/clayspace/ProgramMain";
+import type { Offering, OfferingPhoto } from "@/components/clayspace/ProgramMain";
 import { TEAM_FALLBACK_GROUP, TEAM_GROUPS, teamMetaFor } from "./builtin/team";
-import type { ClassAudience, ClassCategory, ContentClass, ContentEvent, ContentPerson, ContentSnapshot } from "./types";
+import type { ClassAudience, ClassCategory, ContentClass, ContentEvent, ContentImage, ContentPerson, ContentSnapshot } from "./types";
 
-/** Card photos go into a CSS url(); percent-encode what could break out of it. */
-const cssSafeUrl = (url: string) => url.replace(/["'()\\\s]/g, (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase()}`);
+/**
+ * A snapshot image as a card photo: an <img> with the published alt text, so
+ * it has an accessible name (a CSS background has none). Whitespace is
+ * percent-encoded; React escapes the rest of the attribute.
+ */
+export const photoOf = (image: ContentImage): OfferingPhoto => ({
+    src: image.url.replace(/\s/g, (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase()}`),
+    alt: image.alt,
+    width: image.width,
+    height: image.height,
+});
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 
@@ -30,7 +39,7 @@ export function classOffering(c: ContentClass, opts: { ctaLabel: string; default
         ...(c.priceLabel ? { price: c.priceLabel } : {}),
         ...(c.body ? { desc: c.body } : {}),
         ...(href ? { href, ctaLabel: opts.ctaLabel } : {}),
-        ...(c.image ? { img: cssSafeUrl(c.image.url) } : {}),
+        ...(c.image ? { photo: photoOf(c.image) } : {}),
     };
 }
 
@@ -63,12 +72,19 @@ export function eventOffering(e: ContentEvent): Offering {
         meta: [e.whenLabel?.trim() || eventWhen(e), e.location].filter(Boolean).join(" · "),
         desc: e.summary,
         ...(e.ticketUrl ? { href: e.ticketUrl, ctaLabel: "Tickets" } : {}),
-        ...(e.image ? { img: cssSafeUrl(e.image.url) } : {}),
+        ...(e.image ? { photo: photoOf(e.image) } : {}),
+        ...(e.body?.trim() ? { more: e.body } : {}),
     };
 }
 
-/** [name, pronouns, role] — the row shape TeamMain and AboutMain render. */
-export type TeamRow = [name: string, pronouns: string, role: string];
+/** A published person's photo and bio. Only present when the snapshot has either. */
+export interface TeamExtra { photo?: OfferingPhoto; bio?: string }
+/**
+ * [name, pronouns, role, extra?] — the row shape TeamMain and AboutMain render.
+ * The fourth element is left off entirely when there is no photo or bio, so a
+ * build without them renders (and serializes) exactly as before.
+ */
+export type TeamRow = [name: string, pronouns: string, role: string, extra?: TeamExtra];
 export interface TeamGroup { title: string; people: TeamRow[] }
 
 /** A person's group and pronouns: the snapshot's (v1.1) if given, else teamMetaFor (id, then name). */
@@ -91,7 +107,13 @@ export function teamGroups(snapshot: ContentSnapshot): TeamGroup[] {
     const known: string[] = [...TEAM_GROUPS];
     const added = people.map(personGroup).filter((g) => !known.includes(g) && g !== TEAM_FALLBACK_GROUP);
     const titles = [...new Set([...known, ...added, TEAM_FALLBACK_GROUP])];
-    const row = (p: ContentPerson): TeamRow => [p.name, personPronouns(p), p.role];
+    const row = (p: ContentPerson): TeamRow => {
+        const extra: TeamExtra = {
+            ...(p.photo ? { photo: photoOf(p.photo) } : {}),
+            ...(p.bio?.trim() ? { bio: p.bio } : {}),
+        };
+        return Object.keys(extra).length ? [p.name, personPronouns(p), p.role, extra] : [p.name, personPronouns(p), p.role];
+    };
     return titles
         .map((title) => ({ title, people: people.filter((p) => personGroup(p) === title).map(row) }))
         .filter((g) => g.people.length > 0);

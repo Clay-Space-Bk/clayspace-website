@@ -5,6 +5,7 @@ import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
 import Link from "next/link";
 import type { TeamRow } from "@/lib/content";
+import { TeamBio, TeamPhoto } from "./TeamExtras";
 
 const wrap: React.CSSProperties = { maxWidth: 940, margin: 0, padding: 0 };
 const kicker: React.CSSProperties = { color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", fontSize: "var(--cs-size-3xs)" };
@@ -95,10 +96,12 @@ const AboutMain = ({ team }: { team: TeamRow[] }) => {
                         <h2 style={h2}>A team effort</h2>
                         <p style={p}>Serving and nurturing a clay community takes many hands. We celebrate everyone who moves hundreds of pieces through each process and answers a million questions daily — with warmth and a smile.</p>
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 2, marginTop: 12 }}>
-                            {team.map(([n, pr, role]) => (
+                            {team.map(([n, pr, role, extra]) => (
                                 <div key={n} style={{ padding: "12px 0", borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
+                                    <TeamPhoto extra={extra} />
                                     <b style={{ fontSize: "var(--cs-size-base)" }}>{n}</b> <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-2xs)" }}>{pr}</span>
                                     <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-xs)" }}>{role}</div>
+                                    <TeamBio extra={extra} />
                                 </div>
                             ))}
                         </div>

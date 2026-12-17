@@ -4,6 +4,7 @@ import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
 import type { TeamGroup } from "@/lib/content";
+import { TeamBio, TeamPhoto } from "./TeamExtras";
 
 // The groups come from the page: the published snapshot's team, or the
 // built-in list in src/lib/content/builtin/team.ts.
@@ -41,8 +42,10 @@ const TeamMain = ({ groups }: { groups: TeamGroup[] }) => {
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: "2px 24px" }}>
                                 {g.people.map((p, pi) => (
                                     <div key={pi} style={{ padding: "12px 0", borderBottom: "1px solid var(--cs-oxblood-a18)" }}>
+                                        <TeamPhoto extra={p[3]} />
                                         <b style={{ fontSize: "var(--cs-size-base)" }}>{p[0]}</b> <span style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-2xs)" }}>{p[1]}</span>
                                         <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-xs)", marginTop: 1 }}>{p[2]}</div>
+                                        <TeamBio extra={p[3]} />
                                     </div>
                                 ))}
                             </div>

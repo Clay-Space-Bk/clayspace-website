@@ -135,13 +135,15 @@ test("fallback team keeps its five groups in order", () => {
     assert.deepEqual(groups[0].people[0], ["Janine Sopp", "she/her", "Founding Director, Owner"]);
 });
 
-test("snapshot classes: order, durationLabel, bookingUrl over default, safe image URL", () => {
+test("snapshot classes: order, durationLabel, bookingUrl over default, photo with alt text", () => {
     const cards = classOfferings(valid, "adult", "class", { ctaLabel: "Book", defaultHref: "#book" });
     assert.deepEqual(cards.map((c) => c.title), ["Center & Throw (Spring 2027)", "Coil & Slab"]);
     assert.equal(cards[0].href, "#book");
     assert.equal(cards[1].meta, "Handbuilding · Beginner–Intermediate · 12 weeks");
     assert.equal(cards[1].href, "https://www.hisawyer.com/clay-space/schedules");
-    assert.equal(cards[1].img, "https://images.example.com/coil%20%281%29.jpg");
+    assert.deepEqual(cards[1].photo, { src: "https://images.example.com/coil%20(1).jpg", alt: "Coil pots drying on a ware board", width: 1200, height: 1200 });
+    assert.equal(cards[1].img, undefined);
+    assert.equal(cards[0].photo, undefined);
 });
 
 test("snapshot team: unknown ids go to a trailing Team group", () => {

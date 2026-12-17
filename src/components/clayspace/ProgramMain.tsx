@@ -16,7 +16,12 @@ export interface Offering {
     ctaLabel?: string;
     /** Card photo; without one the card takes a studio photo from CLASS_IMGS. */
     img?: string;
+    /** A published photo (Studio ONE snapshot): rendered as an <img> so its alt text reaches screen readers. Wins over `img`. */
+    photo?: OfferingPhoto;
+    /** Longer text behind a "Details" disclosure — a published event's body. */
+    more?: string;
 }
+export interface OfferingPhoto { src: string; alt: string; width: number; height: number }
 export interface ProgramSection {
     heading?: string; sub?: string; body?: string; items?: Offering[];
     cta?: { label: string; href: string }; tint?: boolean;
@@ -40,6 +45,21 @@ const CLASS_IMGS = [
     "/assets/img/classes/class-studio.jpg",
     "/assets/img/classes/class-glaze.jpg",
 ];
+
+/** A published photo filling its card tile; the tile keeps its corners and aspect ratio. */
+const TilePhoto = ({ photo }: { photo: OfferingPhoto }) => (
+    // eslint-disable-next-line @next/next/no-img-element -- static export, images unoptimized; a snapshot photo is a remote https URL
+    <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy"
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+);
+
+/** The "Details" disclosure for `more`. */
+const More = ({ text }: { text: string }) => (
+    <details style={{ marginTop: 8 }}>
+        <summary style={{ cursor: "pointer", color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-xs)" }}>Details</summary>
+        <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", fontSize: "var(--cs-size-xs)", lineHeight: 1.5, margin: "6px 0 0", whiteSpace: "pre-line" }}>{text}</p>
+    </details>
+);
 
 const ProgramMain = ({ data }: { data: ProgramData }) => {
     const { addToCart } = useGlobalContext();
@@ -91,7 +111,8 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                         if (it.href) {
                                             return (
                                                 <div key={j} className="cs-class-card" style={{ display: "flex", flexDirection: "column" }}>
-                                                    <div style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: "var(--cs-radius-card)", backgroundImage: `url(${img})`, backgroundSize: "cover", backgroundPosition: "center", marginBottom: 16, overflow: "hidden" }}>
+                                                    <div style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: "var(--cs-radius-card)", ...(it.photo ? {} : { backgroundImage: `url(${img})` }), backgroundSize: "cover", backgroundPosition: "center", marginBottom: 16, overflow: "hidden" }}>
+                                                        {it.photo && <TilePhoto photo={it.photo} />}
                                                         {it.desc && (
                                                             <div className="cs-class-detail" style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "13px 16px", background: "var(--cs-shadow-a80)", color: "#fff", fontSize: "var(--cs-size-xs)", fontWeight: "var(--cs-weight-bold)", lineHeight: 1.45, opacity: 0, transform: "translateY(100%)", transition: "opacity .3s ease, transform .3s ease" }}>{it.desc}</div>
                                                         )}
@@ -101,6 +122,7 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                                             <div style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-xl)", letterSpacing: "-.01em", lineHeight: 1.2 }}>{it.title}</div>
                                                             {it.meta && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-xs)", marginTop: 3 }}>{it.meta}</div>}
                                                             {it.price && <div style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-base)", marginTop: 6 }}>{it.price}</div>}
+                                                            {it.more && <More text={it.more} />}
                                                         </div>
                                                         <Link href={it.href} className="cs-btn cs-square"
                                                             {...(isExternal(it.href) ? { target: "_blank", rel: "noopener" } : {})}
@@ -117,7 +139,8 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                         if (hasCta) {
                                             return (
                                                 <div key={j} className="cs-class-card" style={{ display: "flex", flexDirection: "column" }}>
-                                                    <div style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: "var(--cs-radius-card)", backgroundImage: `url(${img})`, backgroundSize: "cover", backgroundPosition: "center", marginBottom: 16, overflow: "hidden" }}>
+                                                    <div style={{ position: "relative", aspectRatio: "1 / 1", borderRadius: "var(--cs-radius-card)", ...(it.photo ? {} : { backgroundImage: `url(${img})` }), backgroundSize: "cover", backgroundPosition: "center", marginBottom: 16, overflow: "hidden" }}>
+                                                        {it.photo && <TilePhoto photo={it.photo} />}
                                                         {it.meta && (
                                                             <div className="cs-class-detail" style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "13px 16px", background: "var(--cs-shadow-a80)", color: "#fff", fontSize: "var(--cs-size-xs)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".01em", opacity: 0, transform: "translateY(100%)", transition: "opacity .3s ease, transform .3s ease" }}>{it.meta}</div>
                                                         )}
@@ -134,10 +157,16 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                         }
                                         return (
                                             <div key={j} style={{ padding: "18px 20px", background: "var(--cs-peach)", borderRadius: "var(--cs-radius-card)", display: "flex", flexDirection: "column" }}>
+                                                {it.photo && (
+                                                    <div style={{ position: "relative", aspectRatio: `${it.photo.width} / ${it.photo.height}`, borderRadius: "var(--cs-radius-card)", overflow: "hidden", marginBottom: 14 }}>
+                                                        <TilePhoto photo={it.photo} />
+                                                    </div>
+                                                )}
                                                 <div style={{ fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-base)", letterSpacing: "-.01em" }}>{it.title}</div>
                                                 {it.meta && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-xs)", margin: "3px 0" }}>{it.meta}</div>}
                                                 {it.desc && <div style={{ color: "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)", fontSize: "var(--cs-size-xs)", margin: "6px 0 0", lineHeight: 1.5 }}>{it.desc}</div>}
                                                 {(it.price || it.priceNum) && <div style={{ color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", fontSize: "var(--cs-size-md)", marginTop: 10 }}>{it.price || `$${it.priceNum}`}</div>}
+                                                {it.more && <More text={it.more} />}
                                             </div>
                                         );
                                     })}
