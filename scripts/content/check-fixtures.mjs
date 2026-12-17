@@ -2,8 +2,9 @@
 /* --------------------------------------------------------------------------
    CI: validate the content fixtures against the shared contract.
 
-     tests/fixtures/content/valid-*.json    must pass
-     tests/fixtures/content/invalid-*.json  must fail
+     tests/fixtures/content/valid-*.json       must pass
+     tests/fixtures/content/studio-one-*.json  must pass (real Studio ONE output)
+     tests/fixtures/content/invalid-*.json     must fail
 
    Plain Node + ajv, independent of the site's TypeScript, so a fixture that
    drifts from docs/contracts/website-content.schema.json fails here even if
@@ -25,12 +26,12 @@ addFormats(ajv);
 const validate = ajv.compile(schema);
 
 const dir = join(root, "tests/fixtures/content");
-const fixtures = readdirSync(dir).filter((f) => /^(valid|invalid)-.*\.json$/.test(f)).map((f) => join(dir, f));
+const fixtures = readdirSync(dir).filter((f) => /^(valid|invalid|studio-one)-.*\.json$/.test(f)).map((f) => join(dir, f));
 const extra = process.argv.slice(2);
 
 let failed = 0;
 for (const file of [...fixtures, ...extra]) {
-    const expectValid = extra.includes(file) || basename(file).startsWith("valid-");
+    const expectValid = extra.includes(file) || !basename(file).startsWith("invalid-");
     let ok, why = "";
     try {
         ok = validate(JSON.parse(readFileSync(file, "utf8")));
