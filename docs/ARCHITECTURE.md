@@ -206,8 +206,11 @@ and the build writes `/content-snapshot.json` —
 `{ "snapshotId", "publishedAt", "kind" }`, `publishedAt` null for built-in —
 from a `force-static` GET handler (`src/app/content-snapshot.json/route.ts`),
 prerendered to `out/content-snapshot.json`. Studio ONE reads either to show
-which snapshot the site is serving. Before launch, both sit behind the admin
-gate on Vercel like every other path.
+which snapshot the site is serving. Before launch the pages sit behind the
+admin gate on Vercel like every other path, but GET/HEAD of exactly
+`/content-snapshot.json` is public in both modes (`ALWAYS_PUBLIC_FILES` in
+`src/lib/gate.ts`; it holds no secrets), so the readback works pre-launch.
+Shape and rules: [API.md](API.md#which-content-is-live--get-content-snapshotjson).
 
 Only the URL's origin is logged, so a signed URL's token stays out of build
 logs.

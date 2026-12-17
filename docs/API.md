@@ -2,7 +2,8 @@
 
 Every interface the website exposes or calls. The site is a static export, so
 it has **no API of its own in production** except what `src/proxy.ts` answers
-for a signed-in admin: the design agent and the release PR. Both stay gated
+for a signed-in admin — the design agent and the release PR — and one static
+file, `/content-snapshot.json`. Both stay gated
 after launch (`SITE_PUBLIC=1` opens everything else), and neither exists in a
 static export.
 
@@ -107,6 +108,36 @@ mode's "Signed in as" line and what it offers.
 (`named: false` and `perms: ["design"]` for the shared login), 401 signed out,
 405 for anything but GET. Display only: no endpoint takes a username or a
 permission from the browser; the proxy checks `perms` itself on every request.
+
+## Which content is live — `GET /content-snapshot.json`
+
+A static file the build writes (`src/app/content-snapshot.json/route.ts`,
+`force-static`, prerendered to `out/content-snapshot.json`). Studio ONE's live
+readback fetches it to show which published snapshot the site is serving.
+
+```json
+{ "snapshotId": "2027-spring-01", "publishedAt": "2027-01-04T17:02:11.000Z", "kind": "published" }
+```
+
+| Field | |
+|---|---|
+| `snapshotId` | the snapshot's id, or `"builtin"` when the build used the built-in content |
+| `publishedAt` | the snapshot's `publishedAt`; `null` for built-in |
+| `kind` | `"published"`, `"preview"` (the preview deploy only, `CONTENT_ALLOW_PREVIEW=1`) or `"builtin"` |
+
+Built-in content — no `CONTENT_SNAPSHOT_URL`, or `CONTENT_ALLOW_FALLBACK=1`
+after a failure — is exactly
+`{"snapshotId":"builtin","publishedAt":null,"kind":"builtin"}`. Studio ONE
+treats `kind: "builtin"` (and its own `snapshotId: "builtin-fallback"`) as
+"the site is not serving a snapshot". The same id and kind are on every page
+as `<meta name="content-snapshot">` and `<meta name="content-snapshot-kind">`.
+
+**Not gated.** It holds no secrets, so GET and HEAD of exactly
+`/content-snapshot.json` pass the admin gate in both modes — before launch
+too, when every other path needs the session (`ALWAYS_PUBLIC_FILES` in
+`src/lib/gate.ts`). The match is on the exact normalised path:
+`/content-snapshot.json/../admin/`, encoded variants and other methods are
+not the exception (`tests/gate.test.ts`).
 
 ## Sawyer — API client and MCP server
 

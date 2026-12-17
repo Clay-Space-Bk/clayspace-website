@@ -59,7 +59,10 @@ source of truth and are worth opening before non-trivial work:
   `output: "export"` on Vercel and in `next dev`. **Static exports are not
   gated** — not even `/admin/`. Launch is **`SITE_PUBLIC=1`**, not deleting
   the proxy: the site goes public and only `/admin/*` stays gated
-  (`src/lib/gate.ts`). Keep the proxy and the conditional.
+  (`src/lib/gate.ts`). Keep the proxy and the conditional. One file is
+  public in both modes: GET/HEAD of exactly `/content-snapshot.json`
+  (`ALWAYS_PUBLIC_FILES`, no secrets; Studio ONE's live readback). Add
+  nothing to that list that isn't equally harmless.
   Signing in lands on **`/admin/`**: designer mode or the live site.
   **Designer mode** (`/admin/design/`) is the style guide on a working copy
   of the tokens, with a prompt bar. The proxy answers its agent at
