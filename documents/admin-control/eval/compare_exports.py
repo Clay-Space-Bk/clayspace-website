@@ -11,6 +11,10 @@ does not count as a difference:
   - <link> tags are dropped (hashed CSS / preload names)
   - /_next/static/... paths and long hex hashes are replaced by placeholders
   - whitespace between tags is removed, and each tag goes on its own line
+  - the values of <meta name="content-snapshot"> and "content-snapshot-kind"
+    are blanked: every page names the snapshot it was built from (the N5
+    readback), so two builds from different snapshots always differ there.
+    run-e2e.sh checks those values directly instead (E2E-26).
 
 A page is named by its route: out/classes/index.html -> /classes, out/index.html -> /.
 
@@ -27,6 +31,7 @@ import sys
 
 def norm(s: str) -> str:
     s = re.sub(r"<script\b[^>]*>.*?</script>", "", s, flags=re.S)
+    s = re.sub(r'(<meta name="content-snapshot(?:-kind)?" content=")[^"]*"', r'\1"', s)
     s = re.sub(r"<link\b[^>]*>", "", s)
     s = re.sub(r"/_next/static/[^\"'\s)]+", "/_next/X", s)
     s = re.sub(r"\b[0-9a-f]{16,}\b", "H", s)

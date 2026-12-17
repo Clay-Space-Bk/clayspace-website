@@ -107,6 +107,7 @@ export E2E_HERO="E2E hero line for the home page"
 export E2E_LEDE="E2E classes lede marker 5520."
 
 # ── E2E-02  fresh database + migrations ──────────────────────────────────────
+V12=docs/website-module/website_v1_2.up.sql
 {
 	"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)"
 	"${PSQL[@]}" "$ADMIN_URL" -c "CREATE DATABASE \"$DB_NAME\""
@@ -116,14 +117,26 @@ export E2E_LEDE="E2E classes lede marker 5520."
 	for f in docs/staff-auth/staff_auth_v1.up.sql docs/website-module/website_v1.up.sql docs/website-module/website_v1_1.up.sql; do
 		"${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$f"
 	done
+	# website v1.2 (website.previews, website.settings) exists from Studio ONE's
+	# website-80 on. Optional so older checkouts (website-review-fixes) still run;
+	# the three above are required and fail the step if missing.
+	if [ -f "$S1_DIR/$V12" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$V12"; fi
 } >"$OUT_DIR/migrate.log" 2>&1 && MIGRATED=1 || MIGRATED=0
 if [ "$MIGRATED" = 1 ]; then
 	TABLES=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='website'")
-	HASKEY=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='website' AND column_name='key'")
-	if [ "$TABLES" -eq 10 ] && [ "$HASKEY" -eq 4 ]; then
-		pass E2E-02 "fresh database; staff_auth v1, website v1 and v1.1 migrations applied ($TABLES website tables, key on 4)"
+	# The four content tables with a stable `key` (v1.1). website.settings (v1.2)
+	# is keyed by `key` too, but it is a settings table, not content: not counted.
+	HASKEY=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='website' AND column_name='key' AND table_name <> 'settings'")
+	if [ -f "$S1_DIR/$V12" ]; then
+		WANT_TABLES=12 APPLIED="v1, v1.1 and v1.2"
+		V12OK=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='website' AND table_name IN ('previews','settings')")
 	else
-		fail E2E-02 "fresh database; migrations applied" "website tables $TABLES, key columns $HASKEY"
+		WANT_TABLES=10 APPLIED="v1 and v1.1" V12OK=2
+	fi
+	if [ "$TABLES" -eq "$WANT_TABLES" ] && [ "$HASKEY" -eq 4 ] && [ "$V12OK" -eq 2 ]; then
+		pass E2E-02 "fresh database; staff_auth v1, website $APPLIED migrations applied ($TABLES website tables, key on 4 content tables)"
+	else
+		fail E2E-02 "fresh database; migrations applied" "website tables $TABLES (want $WANT_TABLES), key columns $HASKEY (want 4), v1.2 tables $V12OK/2"
 	fi
 else
 	fail E2E-02 "fresh database; migrations applied" "see $OUT_DIR/migrate.log: $(tail -n 3 "$OUT_DIR/migrate.log" | tr '\n' ' ')"
@@ -257,15 +270,27 @@ build() { # $1 = out name, rest = env assignments
 	(cd "$WEB_DIR" && env -u CONTENT_SNAPSHOT_URL -u CONTENT_SNAPSHOT_FILE "$@" npm run -s build) >"$OUT_DIR/build-$name.log" 2>&1 &&
 		rm -rf "$OUT_DIR/out-$name" && cp -a "$WEB_DIR/out" "$OUT_DIR/out-$name"
 }
-if build builtin && grep -q "\[content\] Using built-in content" "$OUT_DIR/build-builtin.log"; then
-	pass E2E-25 "website builds with no snapshot and says it used built-in content"
+if build builtin && grep -q "\[content\] Using built-in content" "$OUT_DIR/build-builtin.log" &&
+	python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])) == {"snapshotId": "builtin", "publishedAt": None, "kind": "builtin"} else 1)' "$OUT_DIR/out-builtin/content-snapshot.json" 2>/dev/null; then
+	pass E2E-25 "website builds with no snapshot and says it used built-in content (log; /content-snapshot.json is the builtin shape)"
 else
 	fail E2E-25 "website builds with no snapshot" "$(grep -E '\[content\]|rror' "$OUT_DIR/build-builtin.log" | head -n 3 | tr '\n' ' ')"
 fi
-if build snapshot CONTENT_SNAPSHOT_FILE="$SNAP" && grep -q "\[content\] Using snapshot $SNAP_ID" "$OUT_DIR/build-snapshot.log"; then
-	pass E2E-26 "website builds from the published snapshot ($SNAP_ID) and says so"
+# "Says so" three ways: the build log, every page's <meta name="content-snapshot">
+# (compare_exports.py blanks that value, so it is checked here) and
+# /content-snapshot.json, which Studio ONE's live readback fetches.
+readback_ok() { python3 -c '
+import json,re,sys
+out,sid=sys.argv[1],sys.argv[2]
+j=json.load(open(out+"/content-snapshot.json"))
+pages=["index.html","classes/index.html","about/index.html","cafe/index.html"]
+metas=[re.search(r"<meta name=\"content-snapshot\" content=\"([^\"]*)\"",open(out+"/"+p,encoding="utf-8").read()) for p in pages]
+sys.exit(0 if j.get("snapshotId")==sid and j.get("kind")=="published" and all(m and m.group(1)==sid for m in metas) else 1)' "$1" "$2" 2>/dev/null; }
+if build snapshot CONTENT_SNAPSHOT_FILE="$SNAP" && grep -q "\[content\] Using snapshot $SNAP_ID" "$OUT_DIR/build-snapshot.log" &&
+	readback_ok "$OUT_DIR/out-snapshot" "$SNAP_ID"; then
+	pass E2E-26 "website builds from the published snapshot ($SNAP_ID) and says so (build log, page meta, /content-snapshot.json)"
 else
-	fail E2E-26 "website builds from the published snapshot" "$(grep -E '\[content\]|rror' "$OUT_DIR/build-snapshot.log" | head -n 3 | tr '\n' ' ')"
+	fail E2E-26 "website builds from the published snapshot and says so" "$(grep -E '\[content\]|rror' "$OUT_DIR/build-snapshot.log" | head -n 3 | tr '\n' ' ') $(cat "$OUT_DIR/out-snapshot/content-snapshot.json" 2>/dev/null)"
 fi
 A="$OUT_DIR/out-builtin"
 B="$OUT_DIR/out-snapshot"

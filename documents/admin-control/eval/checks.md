@@ -35,7 +35,7 @@ rather than a scored row.
 | Id | What it does | What it proves | Row |
 |---|---|---|---|
 | E2E-01 | Parses `EVAL_DB_URL`; refuses (exit 2) unless the database name ends in `_test` | The harness can't be pointed at `studioone` or any real database | — |
-| E2E-02 | Drops and recreates the database; creates a stand-in `staff` table only if none exists; applies `staff_auth_v1`, `website_v1`, `website_v1_1` | Migrations apply cleanly on an empty database: 10 `website` tables, `key` on classes/events/team/nav | — |
+| E2E-02 | Drops and recreates the database; creates a stand-in `staff` table only if none exists; applies `staff_auth_v1`, `website_v1`, `website_v1_1`, and `website_v1_2` when the Studio ONE checkout has it (`website-80` on) | Migrations apply cleanly on an empty database: 10 `website` tables (12 with v1.2: `previews`, `settings`), `key` on classes/events/team/nav (`settings` is keyed by `key` too but is not content and is not counted) | — |
 | E2E-03 | Seeds four staff (approver Janine, editor Olive, designer Raphael, **inactive** editor Gabrielle) and their roles; tries a display name containing `@` | Role grants as documented; the DB refuses an email-like display name (it becomes `publishedBy`) | D4, D5 |
 | E2E-04 | `npm run website:import -- fallback.json --actor <inactive editor>` | The import script goes through the staff gate: an inactive person with a role is refused and nothing is written | D4 |
 | E2E-05 | Imports the website's `npm run content:fallback` as the editor | Today's site (30 classes, 43 people, 7 + 33 nav items) lands as drafts; every row has a `create` audit row under "Olive" | D3 |
@@ -58,9 +58,9 @@ rather than a scored row.
 | E2E-22 | Reads the snapshot back | It carries the class title, event (whenLabel, body, image alt), team bio + photo alt, both page slots; nav ids and order equal navData | W3, U1 |
 | E2E-23 | `npm run check:content -- snapshot.json` in the website | The website's own contract validator accepts Studio ONE's output (v1.1) | W1, D5 |
 | E2E-24 | Greps the snapshot for `@` | No staff or member email reaches the public file | D5 |
-| E2E-25 | `npm run build` with no snapshot variables | Builds; the log says it used built-in content | W1 |
-| E2E-26 | `npm run build` with `CONTENT_SNAPSHOT_FILE` | Builds; the log names the snapshot id and "Janine" | W1 |
-| E2E-27 | [`compare_exports.py`](compare_exports.py) on the two exports (visible HTML; scripts, links and hashes normalised) | Same page set; differences on exactly `/`, `/classes`, `/events`, `/team`, `/about` — every edit shows, and nothing else moved (the round-tripped import renders like today's site) | W1, W2, U1 |
+| E2E-25 | `npm run build` with no snapshot variables | Builds; the log says it used built-in content and `/content-snapshot.json` is `{"snapshotId":"builtin","publishedAt":null,"kind":"builtin"}` | W1 |
+| E2E-26 | `npm run build` with `CONTENT_SNAPSHOT_FILE` | Builds; the log names the snapshot id and "Janine"; every page's `<meta name="content-snapshot">` and `/content-snapshot.json` carry that id with `kind: "published"` (N5 readback) | W1, D5 |
+| E2E-27 | [`compare_exports.py`](compare_exports.py) on the two exports (visible HTML; scripts, links, hashes and the content-snapshot meta values normalised — E2E-26 checks those) | Same page set; differences on exactly `/`, `/classes`, `/events`, `/team`, `/about` — every edit shows, and nothing else moved (the round-tripped import renders like today's site) | W1, W2, U1 |
 | E2E-28 | `check:nav-icons` on `/` | Nav icons identical to the built-in build (no `about.svg` fallbacks from unmatched items) | W3 |
 | E2E-29 | `check:nav-icons` on `/classes` | as above | W3 |
 | E2E-30 | `check:nav-icons` on `/events` | as above | W3 |

@@ -62,3 +62,11 @@ jobs:
       # A hex typed into a component is invisible to a palette change.
       - name: Token compliance
         run: npm run check:tokens
+
+      # Sections + slots + SEO + visibleFrom + nav together, from one fixture:
+      # every effect asserted in the built HTML. Rebuilds out/, so it runs last.
+      - name: Combined content fixture
+        run: |
+          CONTENT_SNAPSHOT_FILE=tests/fixtures/content/valid-v12-combined.json CONTENT_STRICT=1 npm run build
+          python3 documents/admin-control/eval/check_combined.py out
+          npm run check:slots -- out --snapshot tests/fixtures/content/valid-v12-combined.json
