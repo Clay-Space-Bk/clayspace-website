@@ -103,6 +103,46 @@ README passes on GitHub.
   repo secret (setup steps in §6), merges to `main`, runs it once by hand;
   Studio ONE writes `visibleFrom` (the WBS's `publishAt`) on publish.
 
+**Merged state (Dec 17, 2026, website branch `admin-80`, not pushed).**
+`two-person-release`, `sections-scheduling` and `copy-seo-failloud` are merged
+on top of `admin-control-docs`; the per-branch notes above describe what each
+brought. Together:
+
+- **Sections, slots and SEO apply on the same pages.** ProgramMain pages run
+  `programCopyFrom` before `programSectionsFrom`, so a section slot finds its
+  section by catalog key (`CopySlot.sectionKey`: `/classes` `private`,
+  `/events` `host`, `/membership` `apply`) and follows it through a reorder;
+  `/clay-camp` and `/after-school-program` (no section catalog) keep the
+  heading lookup. A hidden section takes its slots with it.
+- **Nav follows hidden sections (X1).** Sub-menu links into a hidden section
+  (`/about#story,#team,#amenities,#services,#faq`, `/cafe#coffee,#tea,#bites`)
+  are dropped; a CTA keeps its page without the fragment; a branch whose
+  sub-menu empties becomes a plain link (`hiddenAnchors` → `resolveNav`).
+- **N5 readback reachable before launch.** GET/HEAD of exactly
+  `/content-snapshot.json` passes the admin gate in both modes (shape in
+  `docs/API.md`); path tricks stay gated (unit tests + a live `next start` probe).
+- **Catalogs for Studio ONE** are committed, generated, in
+  `documents/admin-control/catalogs/` (41 section keys with anchors; 29 copy
+  slots, 12 SEO pages). CI fails if they drift.
+- `/about`'s built-in SEO description shortened to 158 characters so every
+  built-in fits the contract's 160.
+- **Verified:** full CI sequence (incl. `check:slots`, catalogs current, a
+  combined v1.2 fixture build asserting sections + slots + SEO + visibleFrom
+  + nav + readback together — `eval/check_combined.py`); `VERCEL=1` build;
+  fail-loud build exits 1 on an unreachable URL; no-snapshot export vs
+  `admin-control-docs`: identical visible text, intended markup differences
+  only (content-snapshot meta, `/content-snapshot.json`, class Details
+  toggle, `/about` description); nav-rail canary on `/`, `/classes/`,
+  `/about/`, `/membership/`, `/cafe/`, `/team/` (built-in and combined
+  fixture); `eval/run-e2e.sh` 37/37 against Studio ONE `website-review-fixes`
+  (s1-fix) and `website-80` (now with migration v1.2).
+- **Still open:** the Studio ONE halves (sections editor, slot/SEO panel,
+  live readback UI, `visibleFrom` on publish) and Chris's setup (deploy-hook
+  secret for the daily rebuild, `ADMIN_USERS` `github=`/`perms=`, tokens-repo
+  ruleset, branch protection). Legacy signpost pages (`/our-story`,
+  `/amenities`, …) still point at their fragment; with that section hidden
+  they land at the top of `/about`.
+
 ## 4. Verification after each step
 
 | ID | Task | Hours |

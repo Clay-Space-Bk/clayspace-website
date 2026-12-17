@@ -57,6 +57,7 @@ are not yet defined.
 | Dec 17 | Independent review 1 | **61** | Studio ONE UUID nav ids broke the site nav; preview-only images publishable; alt/photos/bios never rendered; designer role unused; no branch protection |
 | Dec 17 | Independent review 2 | **64** | No branch protection (−3); no rendered preview (−2); release PR authored by bot token, accounts all equal (−1); 6 text slots, hover-only class body (−1); silent fallback (−0.5); Blob untested live (−0.5) |
 | Dec 17 | `eval/run-e2e.sh` (37 checks, Studio ONE `website-review-fixes` + website `admin-control-docs`) | **37 / 37 pass** | Harness checks rows S1, W1–W4, D1–D5, U1–U4 end to end; it does not change the score by itself |
+| Dec 17 | `eval/run-e2e.sh` on website `admin-80` (N3, N4, N5, X1, X2, X3 merged), Studio ONE `website-review-fixes` and `website-80` | **37 / 37 pass** on each | Harness now applies Studio ONE's `website_v1_2` migration when present and checks the N5 readback (meta + `/content-snapshot.json`) in E2E-25/26; `eval/check_combined.py` asserts sections + slots + SEO + visibleFrom + nav on one fixture build. Score unchanged until review |
 
 Review 2 defects not yet fixed (ranked): no branch protection (high); requester
 can approve own release (medium); silent fallback when snapshot is bad
