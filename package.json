@@ -14,7 +14,8 @@
     "content:fallback": "node --import tsx -e \"import('./src/lib/content/fallback.ts').then((m) => console.log(JSON.stringify(m.fallbackSnapshot, null, 2)))\"",
     "check:tokens": "bash scripts/check-tokens.sh",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
-    "tokens:sync": "bash scripts/sync-tokens.sh"
+    "tokens:sync": "bash scripts/sync-tokens.sh",
+    "admin:hash-password": "node --import tsx scripts/admin/hash-password.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
