@@ -332,8 +332,9 @@ root layout's Open Graph and Twitter blocks as before. Published → the
 title and description replace `<title>`, `description`, `og:*` and
 `twitter:*`; `image` becomes `og:image` and `twitter:image` with its `alt`
 (otherwise the site default image and alt); `og:url` is the page's URL.
-Static: `generateMetadata` is prerendered. `/about`'s built-in description
-is 161 characters, one over the contract's limit; it is kept as is.
+Static: `generateMetadata` is prerendered. Every built-in title and
+description fits the contract's limits (`npm test`); `/about`'s was 161
+characters and lost one "and" to fit.
 
 **Page sections (v1.2).** `pages[].sections` — `[{key, visible, order}]` —
 reorders and hides the sections a page already renders. The keys are the

@@ -116,13 +116,9 @@ test("slotCatalog() is JSON Studio ONE can read", () => {
 test("SEO limits match the contract and the built-in titles and descriptions fit them", () => {
     assert.equal(SEO_LIMITS.title, schema.$defs.seo.properties.title.maxLength);
     assert.equal(SEO_LIMITS.description, schema.$defs.seo.properties.description.maxLength);
-    // /about's built-in description is 161 characters, one over the contract's
-    // limit. It is today's copy and stays (no-snapshot builds are unchanged);
-    // Studio ONE cannot publish one that long.
-    const KNOWN_LONG = new Set(["/about"]);
     for (const p of SEO_PAGES) {
         assert.ok(p.fallback.title.length <= SEO_LIMITS.title, `${p.path} title`);
-        if (!KNOWN_LONG.has(p.path)) assert.ok(p.fallback.description.length <= SEO_LIMITS.description, `${p.path} description`);
+        assert.ok(p.fallback.description.length <= SEO_LIMITS.description, `${p.path} description (${p.fallback.description.length})`);
     }
 });
 
