@@ -4,13 +4,13 @@
 //
 // A published content snapshot can replace the labels, order and links
 // (resolveNav below, fed by src/app/layout.tsx through NavContext). Icons,
-// blurbs, images, CTAs and sub-menu groups stay here, keyed by `id`.
+// blurbs, images, CTAs and sub-menu groups stay here (matched by id, href or label: resolveNav).
 
 export const navIcon = (name: string) => `/assets/img/ceramic-icons/${name}.svg`;
 
 export type NavSub = { label: string; href: string; group?: string };
 export type NavItem = {
-    /** Stable key a content snapshot's nav uses to pick up this item's icon and panel. */
+    /** Stable key a content snapshot's nav can use to pick up this item's icon and panel (resolveNav also matches by href, then label). */
     id: string;
     label: string;
     href?: string;
@@ -119,9 +119,18 @@ export const nav: NavItem[] = [
 /* --------------------------------------------------------------------------
    Published nav (src/lib/content). The snapshot's `nav` decides labels, order
    and links; empty or absent means this file's `nav` as is. Code keeps what a
-   snapshot cannot carry, keyed by id: the icon (an unknown id gets the About
-   icon), the mega-menu blurb, CTA and photo, and sub-menu groups — a child
-   gets the group of the built-in child whose slug(label) matches, else href.
+   snapshot cannot carry: the icon (an unmatched item gets the About icon),
+   the mega-menu blurb, CTA and photo, and sub-menu groups.
+
+   Matching a published item to its built-in one (matchBuiltin) never relies
+   on the id alone: Studio ONE's ids are database UUIDs. In order —
+     1. the id        top level: navData's id; child: slug of the label
+     2. the href      normalized (no trailing slash); only if exactly one
+                      built-in item has it. Top level compares paths without
+                      the #fragment, against the branch's contract href
+                      (toContentNav: CTA link, else first child); children
+                      compare with the fragment (/about#team ≠ /about#faq)
+     3. the label     slugged ("Kid Camps" → kid-camps, "Café" → cafe)
    A top-level item with no children renders as a plain link. Hrefs may end
    in an in-page #fragment (contract v1.1), as the built-in ones do.
 
@@ -137,13 +146,39 @@ export interface PublishedNavItem { id: string; label: string; href: string; ord
 export const navSlug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const byOrder = (a: PublishedNavItem, b: PublishedNavItem) => a.order - b.order;
 
+/** An href for matching: the path without a trailing slash, with or without its #fragment. */
+export function navHrefKey(href: string, keepFragment: boolean): string {
+    const [path, fragment] = href.trim().split("#", 2);
+    const p = path.length > 1 ? path.replace(/\/+$/, "") : path;
+    return keepFragment && fragment ? `${p}#${fragment}` : p;
+}
+
+/** The built-in item a published one stands for: by id, else a unique href, else the label's slug. */
+function matchBuiltin<T>(
+    item: PublishedNavItem, candidates: T[] | undefined,
+    keys: { id: (b: T) => string; href: (b: T) => string | undefined; label: (b: T) => string },
+    keepFragment: boolean,
+): T | undefined {
+    if (!candidates?.length) return undefined;
+    const byId = candidates.find((b) => keys.id(b) === item.id);
+    if (byId) return byId;
+    const want = navHrefKey(item.href, keepFragment);
+    const byHref = candidates.filter((b) => { const h = keys.href(b); return h !== undefined && navHrefKey(h, keepFragment) === want; });
+    if (byHref.length === 1) return byHref[0];
+    const label = navSlug(item.label);
+    return label ? candidates.find((b) => navSlug(keys.label(b)) === label) : undefined;
+}
+
+/** A branch's href as toContentNav (builtin/nav.ts) publishes it. */
+const branchHref = (n: NavItem) => n.href ?? n.cta?.href ?? n.children?.[0]?.href;
+
 export function resolveNav(published: PublishedNavItem[] | undefined, builtin: NavItem[] = nav): NavItem[] {
     if (!published?.length) return builtin;
     return [...published].sort(byOrder).map((item) => {
-        const base = builtin.find((n) => n.id === item.id);
+        const base = matchBuiltin(item, builtin, { id: (n) => n.id, href: branchHref, label: (n) => n.label }, false);
         const children = item.children?.length
             ? [...item.children].sort(byOrder).map((c): NavSub => {
-                const match = base?.children?.find((b) => navSlug(b.label) === c.id) ?? base?.children?.find((b) => b.href === c.href);
+                const match = matchBuiltin(c, base?.children, { id: (b) => navSlug(b.label), href: (b) => b.href, label: (b) => b.label }, true);
                 return { label: c.label, href: c.href, ...(match?.group ? { group: match.group } : {}) };
             })
             : undefined;

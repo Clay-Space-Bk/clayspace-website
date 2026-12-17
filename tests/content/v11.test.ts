@@ -98,7 +98,7 @@ test("nav: #fragment hrefs pass through, and children keep their groups", () => 
     assert.equal(out[1].href, "/cafe#coffee");
 });
 
-test("nav: a child's group is matched by slug before href", () => {
+test("nav: a child's group is matched by slug before href; a shared href alone decides nothing", () => {
     const builtin = [{ id: "x", label: "X", icon: "i", children: [
         { label: "First", href: "/same", group: "A" },
         { label: "Second", href: "/same", group: "B" },
@@ -107,7 +107,8 @@ test("nav: a child's group is matched by slug before href", () => {
         { id: "second", label: "Second", href: "/same", order: 1 },
         { id: "renamed", label: "Renamed", href: "/same", order: 2 },
     ] }], builtin);
-    assert.deepEqual(out[0].children?.map((c) => c.group), ["B", "A"]);
+    // "Renamed" has /same, which two built-in children share: no group is guessed.
+    assert.deepEqual(out[0].children?.map((c) => c.group), ["B", undefined]);
 });
 
 /* ---- empty-collection rule ---------------------------------------------- */
