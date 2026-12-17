@@ -48,6 +48,21 @@ Score: **20** (Dec 16) → **64** reviewed (Dec 17) → **72** (Step 1) → **80
 | N1 | Branch protection (= C3) | 3 | 0.5 | Chris | — | `protected:true` / rulesets on all three `main` |
 | N2 | Rendered preview: preview snapshot to Blob path, preview deploy hook, URL in Publish screen | 2 | 10 | Agents | C6 | Staff open a Vercel preview showing their drafts on real pages; live site untouched |
 | N3 | Two-person design release: `github=` per account, per-account permissions, CODEOWNERS, approver ≠ requester check | 1 | 5 | Agents + Chris (CODEOWNERS) | C3, C7 | A release PR requested by X can't be approved by X |
+
+**N3 status (Dec 17, branch `two-person-release`, not pushed):** agent side
+done. `ADMIN_USERS` entries take `;github=<login>;perms=design+release`
+(default `design`; `super-admin` all; shared login `design` only), enforced in
+`src/proxy.ts` (403s) and `src/lib/design/release.ts` (needs `github=`); release
+PRs record `meta.release.requestedByGithub`. The clayspace-tokens check
+(`release-approval`: an APPROVED review on the head commit from someone other
+than the requester, the PR author or a bot), `CODEOWNERS` and install steps are
+in `documents/admin-control/tokens-repo/`, tested by
+`tests/release-approval.test.ts`. Also fixed: `next=` open redirect, login
+Origin/Sec-Fetch-Site check, failed sign-in log line. **Open — Chris
+(≈1 h):** add `github=`/`perms=` to `ADMIN_USERS`; a separate release account
+for `GITHUB_TOKEN`; install the tokens-repo files and the ruleset (needs a plan
+with rulesets on private repos — C3). The point counts once step 7 of that
+README passes on GitHub.
 | N4 | ~25 editable text slots across main pages; class body readable without hover | 1 | 6 | Agents | — | Each slot round-trips Studio ONE → site; keyboard/touch shows class body |
 | N5 | Fail loud: build fails on bad/unreachable snapshot when URL set; `content-snapshot` meta; Studio ONE shows live snapshot id | 0.5 | 3 | Agents | — | Broken snapshot → red Vercel build; Studio ONE shows which snapshot is live |
 | N6 | Live Blob upload + one real publish | 0.5 | 2 | Chris + agent | C2, C6 | Image served from Blob; site rebuilt from Blob snapshot |

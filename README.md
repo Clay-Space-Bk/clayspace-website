@@ -146,8 +146,10 @@ has been versioned, written up and approved. No exceptions for "small" changes.
    does this step's paperwork: it creates `release/vX.Y.Z` from the tokens
    repo's default branch, commits `tokens.json` and the `package.json`
    version, and opens a PR carrying the notes, the change list and **who
-   requested it** — the signed-in account, taken from the session, also
-   stored as `meta.release.requestedBy`. It refuses
+   requested it** — the signed-in account and its GitHub login, taken from
+   the session and `ADMIN_USERS`, also stored as `meta.release.requestedBy`
+   and `meta.release.requestedByGithub`. Only an account with the `release`
+   permission and a `github=` login can use it (see "Admin accounts"). It refuses
    a version not above the repo's, and a token that has moved in the repo
    since the site's install. It never merges, approves or tags. Without
    `GITHUB_TOKEN` on the host, download the file and open the PR by hand,
@@ -156,26 +158,69 @@ has been versioned, written up and approved. No exceptions for "small" changes.
    A second person — the studio owner or their named reviewer, never the
    person who made the change — approves it after checking the preview.
    "Requested by" says who asked; it is not an approval, and the requester
-   never approves their own PR. A PR that says it came from the shared admin
-   login names no one: find out who before approving. Only
+   never approves their own PR — once clayspace-tokens has the
+   `release-approval` check required (`documents/admin-control/tokens-repo/`),
+   GitHub enforces this: the check fails until someone other than
+   `requestedByGithub` approves the latest commit. A hand-opened PR from the
+   download counts its author as the requester. Only
    then merge, set `meta.release.status` to `"approved"`, and tag `vX.Y.Z`.
 4. **Approval here.** Run `npm run tokens:sync -- vX.Y.Z` on a branch and open
    a PR to this repo quoting the same notes. It needs the same approval before
    merging, because **merging to `main` deploys production on Vercel**.
 
 Never push token changes straight to `main` in either repo, and never approve
-your own release. GitHub does not enforce this yet — branch protection is off
-on this repo and unavailable on the tokens repo's current plan — so until it is
-switched on, this policy is the control.
+your own release. In clayspace-tokens the `release-approval` check enforces
+it once Chris installs it and makes it required
+(`documents/admin-control/tokens-repo/README.md`; the tokens repo's plan must
+allow rulesets). Until then, and for this repo's sync PR, this policy is the control.
 
 ---
 
 ## Admin accounts
 
 `/admin-login/` takes **named accounts** from `ADMIN_USERS` in Vercel, so every
-sign-in and every release PR is tied to a person. Today there are four, all
-equal — each can sign in, use designer mode and open release PRs:
+sign-in and every release PR is tied to a person. Today there are four:
 `dev-engineer`, `operations-manager`, `product-owner`, `super-admin`.
+
+**Permissions and GitHub logins.** Each entry may add attributes after the
+hash, separated by `;` (a character a hash never contains):
+
+```
+username:scrypt$…                                        designer mode only
+username:scrypt$…;github=<login>;perms=design+release    explicit
+```
+
+| Permission | Allows |
+|---|---|
+| `design` | designer mode (`/admin/design/`) and its agent |
+| `release` | **Open release PR** (`POST /admin/design/release/`) — also needs `github=` |
+
+`perms=` is `+`-joined (a `,` would start a new entry). **No `perms=` means
+`design` only**, except `super-admin`, which keeps both so an `ADMIN_USERS` set
+before permissions existed still has one account that can release. `github=`
+is the person's GitHub login: it goes into the release PR as
+`meta.release.requestedByGithub`, and clayspace-tokens' `release-approval`
+check refuses that login's approval. A login can belong to only one account.
+The proxy checks permissions on every request (403 without them), so changing
+an entry takes effect on the next request. The shared login gets `design`
+only: it names no person, so it can never open a release PR. Anything
+malformed — an unknown key or permission, a repeated one, a bad login — fails
+closed like a bad hash.
+
+**Migrating the existing four** (the hash part of each line stays exactly as
+it is; only the suffix is new):
+
+```
+dev-engineer:scrypt$…;github=<their-login>
+operations-manager:scrypt$…;github=<their-login>
+product-owner:scrypt$…;github=<their-login>;perms=design+release
+super-admin:scrypt$…;github=<chris-login>;perms=design+release
+```
+
+Give `release` to whoever should *ask* for releases; anyone who should
+*approve* them needs to be a reviewer on clayspace-tokens instead (see
+`documents/admin-control/tokens-repo/README.md`). Until an entry gets
+`github=`, that person can still design and download, not open release PRs.
 (Requested as "operations-manger" and "super0admin"; read as typos. A username
 is whatever its `ADMIN_USERS` entry says, so renaming one is a new entry and a
 redeploy.)
@@ -193,12 +238,20 @@ redeploy.)
   one `[admin-gate]` line saying which setting is wrong (never its value).
 - **No lockout.** Vercel gives the proxy no storage to count attempts, so a
   failed sign-in just answers no sooner than about a second, the same for
-  unknown usernames. Long random passwords are the real control; if guessing
-  ever shows up in the logs, put Vercel's firewall rate limit on
+  unknown usernames. Long random passwords are the real control. Each failed
+  named sign-in logs `[admin-gate] failed sign-in for <username> … (N for
+  <username>, failure M on this instance)` — the username only if it is a
+  listed account, never the password; counters reset on a cold start. If
+  guessing shows up there, put Vercel's firewall rate limit on
   `POST /admin-login/`.
+- **Only this site's form can sign in.** `POST /admin-login/` with another
+  site's `Origin` or a cross-site `Sec-Fetch-Site` gets 403, and `next=` only
+  ever returns to a path on this site.
 - **Before `ADMIN_USERS` is set**, the old shared login (`ADMIN_PASSWORD`,
-  `ADMIN_USERNAME`) works exactly as it did, and release PRs say they came
-  from the shared login. Once named accounts work, remove `ADMIN_PASSWORD`.
+  `ADMIN_USERNAME`) still signs in and can use designer mode and the
+  download, but **cannot open release PRs** (it names no one, so nobody could
+  check the approver is someone else). Once named accounts work, remove
+  `ADMIN_PASSWORD`.
 
 These are the website's own sign-in settings, not Studio ONE credentials:
 nothing here reaches Studio ONE's database.
