@@ -121,13 +121,20 @@ export const nav: NavItem[] = [
    and links; empty or absent means this file's `nav` as is. Code keeps what a
    snapshot cannot carry, keyed by id: the icon (an unknown id gets the About
    icon), the mega-menu blurb, CTA and photo, and sub-menu groups — a child
-   gets the group of the built-in child whose slug(label) or href matches.
-   A top-level item with no children renders as a plain link.
+   gets the group of the built-in child whose slug(label) matches, else href.
+   A top-level item with no children renders as a plain link. Hrefs may end
+   in an in-page #fragment (contract v1.1), as the built-in ones do.
+
+   The fallback snapshot's nav is this file's `nav` in contract shape
+   (src/lib/content/builtin/nav.ts), and resolving it gives back `nav`
+   exactly — same values, same key order — so a build with no snapshot
+   renders the same markup either way (tests/content/nav.test.ts).
    -------------------------------------------------------------------------- */
 
 export interface PublishedNavItem { id: string; label: string; href: string; order: number; children?: PublishedNavItem[] }
 
-const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** A sub-menu item's id in a published nav: its label, slugged. */
+export const navSlug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const byOrder = (a: PublishedNavItem, b: PublishedNavItem) => a.order - b.order;
 
 export function resolveNav(published: PublishedNavItem[] | undefined, builtin: NavItem[] = nav): NavItem[] {
@@ -136,18 +143,20 @@ export function resolveNav(published: PublishedNavItem[] | undefined, builtin: N
         const base = builtin.find((n) => n.id === item.id);
         const children = item.children?.length
             ? [...item.children].sort(byOrder).map((c): NavSub => {
-                const match = base?.children?.find((b) => slug(b.label) === c.id || b.href === c.href);
+                const match = base?.children?.find((b) => navSlug(b.label) === c.id) ?? base?.children?.find((b) => b.href === c.href);
                 return { label: c.label, href: c.href, ...(match?.group ? { group: match.group } : {}) };
             })
             : undefined;
+        // Keys in the order navData's literals use, so the flight data matches too.
         return {
             id: item.id,
             label: item.label,
+            ...(children ? {} : { href: item.href }),
             icon: base?.icon ?? navIcon("about"),
-            ...(children ? { children } : { href: item.href }),
             ...(base?.blurb ? { blurb: base.blurb } : {}),
             ...(base?.cta ? { cta: base.cta } : {}),
             ...(base?.image ? { image: base.image } : {}),
+            ...(children ? { children } : {}),
         };
     });
 }
