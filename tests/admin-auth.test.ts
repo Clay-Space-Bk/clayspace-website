@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { gateConfig, hashPassword, issueSession, parseHash, parseUsers, readSession, verifyLogin, verifyPassword, type GateConfig } from "../src/lib/admin-auth";
+import { DEFAULT_PERMS, PERMS, SHARED_PERMS, gateConfig, hashPassword, issueSession, parseHash, parseUsers, readSession, verifyLogin, verifyPassword, type GateConfig } from "../src/lib/admin-auth";
+import { safeNextPath } from "../src/lib/safe-next";
 
 // The lowest cost parseHash accepts, so the suite stays quick.
 const CHEAP = { N: 1 << 14, r: 8, p: 1 };
@@ -156,5 +157,85 @@ describe("v2 sessions", () => {
         assert.equal(readSession(without, dev)?.username, "dev-engineer", "everyone else stays signed in");
         const rehashed = users(`${devLine}\n${await entries(["operations-manager"])}`);
         assert.equal(readSession(rehashed, ops), null, "new hash");
+    });
+});
+
+describe("ADMIN_USERS attributes: ;github= and ;perms=", () => {
+    const perms = (r: ReturnType<typeof parseUsers>, name: string) => (r.ok ? [...r.users.get(name)!.perms].sort() : null);
+
+    test("a legacy entry still parses: designer mode only, no GitHub login", async () => {
+        const a = await hashPassword("pw-pw-pw-pw-pw", CHEAP);
+        const r = parseUsers(`dev-engineer:${a}`);
+        assert.ok(r.ok);
+        assert.deepEqual(perms(r, "dev-engineer"), [...DEFAULT_PERMS]);
+        assert.deepEqual([...DEFAULT_PERMS], ["design"]);
+        assert.equal(r.users.get("dev-engineer")!.github, undefined);
+    });
+    test("super-admin without perms= gets everything; with perms= it gets exactly that", async () => {
+        const a = await hashPassword("pw-pw-pw-pw-pw", CHEAP);
+        assert.deepEqual(perms(parseUsers(`super-admin:${a}`), "super-admin"), [...PERMS].sort());
+        assert.deepEqual(perms(parseUsers(`super-admin:${a};perms=design`), "super-admin"), ["design"]);
+    });
+    test("extended entries: github= lowercased, perms= joined with '+', any order, alongside legacy entries", async () => {
+        const a = await hashPassword("pw-pw-pw-pw-pw", CHEAP);
+        const r = parseUsers([`operations-manager:${a};github=Ops-Person;perms=design+release`, `product-owner:${a} ; perms = release ; github = po-1`, `dev-engineer:${a}`].join("\n"));
+        assert.ok(r.ok, r.ok ? "" : r.error);
+        assert.equal(r.users.get("operations-manager")!.github, "ops-person");
+        assert.deepEqual(perms(r, "operations-manager"), ["design", "release"]);
+        assert.deepEqual(perms(r, "product-owner"), ["release"]);
+        assert.equal(r.users.get("product-owner")!.github, "po-1");
+        // The attributes don't change the session binding: it is the hash alone.
+        const plain = parseUsers(`operations-manager:${a}`);
+        assert.ok(plain.ok);
+        assert.equal(plain.users.get("operations-manager")!.fingerprint, r.users.get("operations-manager")!.fingerprint);
+    });
+    test("malformed attributes fail the whole list, closed, without echoing the hash", async () => {
+        const a = await hashPassword("pw-pw-pw-pw-pw", CHEAP);
+        const bad = [
+            `dev-engineer:${a};`, `dev-engineer:${a};github`, `dev-engineer:${a};github=`, `dev-engineer:${a};github=-x`, `dev-engineer:${a};github=x-`,
+            `dev-engineer:${a};github=a--b`, `dev-engineer:${a};github=${"a".repeat(40)}`, `dev-engineer:${a};github=a b`, `dev-engineer:${a};github=@chris`,
+            `dev-engineer:${a};perms=`, `dev-engineer:${a};perms=admin`, `dev-engineer:${a};perms=design release`, `dev-engineer:${a};perms=design+`,
+            `dev-engineer:${a};perms=design+design`, `dev-engineer:${a};perms=Design`, `dev-engineer:${a};role=admin`, `dev-engineer:${a};github=x;github=y`,
+            `dev-engineer:${a};perms=design;perms=release`, `dev-engineer:${a};=x`,
+            // perms with ',' would split into a second, malformed entry
+            `dev-engineer:${a};perms=design,release`,
+            `dev-engineer:${a};github=same\nproduct-owner:${a};github=SAME`,
+        ];
+        for (const raw of bad) {
+            const r = parseUsers(raw);
+            assert.ok(!r.ok, raw);
+            assert.ok(!r.error.includes(a.split("$")[5]), "no hash in the error");
+            assert.deepEqual(gateConfig({ ADMIN_USERS: raw, ADMIN_SESSION_SECRET: SECRET }), { mode: "locked", reason: "invalid" }, raw);
+        }
+    });
+    test("the shared login has designer mode only", () => {
+        assert.deepEqual([...SHARED_PERMS], ["design"]);
+    });
+    test("sessions carry the account's current perms and GitHub login", async () => {
+        const a = await hashPassword(PW["dev-engineer"], CHEAP);
+        const before = users(`dev-engineer:${a};github=dev-gh;perms=design+release`);
+        const v = issueSession(before.secret, before.users.get("dev-engineer")!, Date.now() + 864e5);
+        const after = users(`dev-engineer:${a};github=dev-gh`);
+        const u = readSession(after, v)!;
+        assert.equal(u.github, "dev-gh");
+        assert.deepEqual([...u.perms], ["design"], "release taken away at once, still signed in");
+    });
+});
+
+describe("safeNextPath", () => {
+    const O = "https://clayspace.test";
+    test("same-site paths survive, with query and hash", () => {
+        for (const p of ["/", "/classes/", "/classes/?a=1&b=2#x", "/admin/design/"]) assert.equal(safeNextPath(p, O), p);
+    });
+    test("anything a browser would read as another host, or not a path, becomes /", () => {
+        for (const p of ["//evil.test", "/\\evil.test", "/\\/evil.test", "\\\\evil.test", "/\t/evil.test", "/\n/evil.test", "/.//evil.test", "/%2F/evil.test/..",
+            "https://evil.test/", "javascript:alert(1)", "evil.test", "", null, undefined, 42, "/" + "a".repeat(3000)]) {
+            const out = safeNextPath(p as string, O);
+            assert.ok(out === "/" || (out.startsWith("/") && !out.startsWith("//") && new URL(out, O).origin === O), `${JSON.stringify(p)} → ${out}`);
+        }
+        for (const p of ["//evil.test", "/\\evil.test", "/\t/evil.test", "https://evil.test/", "/.//evil.test"]) assert.equal(safeNextPath(p, O), "/", p);
+    });
+    test("refused prefixes become /", () => {
+        assert.equal(safeNextPath("/admin-login/?next=/x", O, ["/admin-login/"]), "/");
     });
 });
