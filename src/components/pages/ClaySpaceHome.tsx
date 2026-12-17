@@ -13,13 +13,15 @@ import StartupAgencyBlog from '@/components/blog/StartupAgencyBlog';
 import StartupAgencyCta from '@/components/cta/StartupAgencyCta';
 import BackToTop from '@/components/shared/BackToTop/BackToTop';
 import SearchArea from '@/components/search-area/SearchArea';
+import Sections from '@/components/clayspace/Sections';
+import type { SectionKey } from '@/lib/content/sections';
 
 // Site chrome — the same header rail, cart and footer every other Clay Space page uses.
 import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
 import ShopModernHeader from '@/layouts/headers/ShopModernHeader';
 import ShopModernFooter from '@/layouts/footers/ShopModernFooter';
 
-const ClaySpaceHome = ({ heroTitle }: { heroTitle?: string }) => {
+const ClaySpaceHome = ({ heroTitle, sections }: { heroTitle?: string; sections?: SectionKey<"/">[] }) => {
     return (
         <ScrollSmoothProvider>
             <CursorAndBackgroundProvider bgColor='var(--cs-cream)'>
@@ -39,15 +41,18 @@ const ClaySpaceHome = ({ heroTitle }: { heroTitle?: string }) => {
                         <div id="smooth-content">
                             {/* Main Content Sections */}
                             <main>
-                                <StartupAgencyHero title={heroTitle} />
-                                <StartupAgencyVideo />
-                                <ClayClassCards />
-                                <StartupAgencyPortfolio />
-                                <StartupAgencyAward />
-                                <StartupAgencyChoose />
-                                <StartupAgencyCounter />
-                                <StartupAgencyBlog />
-                                <StartupAgencyCta />
+                                {/* Keyed by the catalog in src/lib/content/sections.ts ("/"); the hero is locked. */}
+                                <Sections page="/" order={sections} sections={{
+                                    hero: <StartupAgencyHero title={heroTitle} />,
+                                    quote: <StartupAgencyVideo />,
+                                    programs: <ClayClassCards />,
+                                    work: <StartupAgencyPortfolio />,
+                                    workshops: <StartupAgencyAward />,
+                                    amenities: <StartupAgencyChoose />,
+                                    numbers: <StartupAgencyCounter />,
+                                    news: <StartupAgencyBlog />,
+                                    cta: <StartupAgencyCta />,
+                                }} />
                             </main>
                             <ShopModernFooter />
                         </div>

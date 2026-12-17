@@ -196,8 +196,8 @@ serve an old snapshot, and opting out would make the pages dynamic.
 
 In `next dev` the snapshot is read once per server start — restart it to
 pick up a changed file. "Upcoming" events are filtered against the build
-time, so a past event stays listed until the next build; schedule a rebuild
-(or have Studio ONE trigger one on publish) if that matters.
+time, so a past event stays listed until the next build — the daily rebuild
+(below) drops it overnight.
 
 **Empty collections.** A valid snapshot is authoritative for what it carries,
 with one rule: an **empty `classes`, `team` or `nav` array means "use the
@@ -258,6 +258,86 @@ To add a slot: choose a key matching `^[a-z][a-zA-Z0-9.]{0,60}$`, call
 `await copy("/path", "key", "today's text")` in the page's server component,
 pass the string down as a prop, and add it to this table and to the comment
 in `copy.ts` so Studio ONE can offer it. Unknown keys are ignored.
+
+**Page sections (v1.2).** `pages[].sections` — `[{key, visible, order}]` —
+reorders and hides the sections a page already renders. The keys are the
+catalog in `src/lib/content/sections.ts` (`SECTION_PAGES`);
+`npm run content:sections` prints it as JSON (`path`, `key`, `label`,
+`locked`, optional `note`) and is what Studio ONE should offer. Pages: `/`,
+`/classes`, `/about`, `/membership`, `/events`, `/cafe`.
+
+- Unknown keys are ignored, with one `[content]` line per key and build process.
+- **Locked** sections are always shown in their built-in place: every page's
+  `hero` (it holds the page's only `<h1>`; on ProgramMain pages it includes
+  the lede) and `/classes`' `book` (the Sawyer schedule every class card
+  without its own booking link points at, `#book`). Hiding everything else
+  still leaves a heading.
+- Listed sections are sorted by `order` (ties keep built-in order) into the
+  places the listed sections held; sections the snapshot does not list keep
+  their built-in position. `visible: false` removes the section.
+- A page with no `sections` (or entries that change nothing) gets no new
+  props at all, so its HTML is exactly the built-in page.
+
+How it is wired: ProgramMain pages give each section a `key`
+(`ProgramPage<"/path">` types it against the catalog) and pass their data
+through `programSectionsFrom`, which strips the keys, applies the plan, and
+gives a moved section `imgIndex` (its built-in position) so its cards keep
+their studio photos; a key missing from the catalog fails the build. Client
+pages (`ClaySpaceHome`, `AboutMain`, `CafePageMain`) receive an optional
+`sections` key list computed by `sectionOrder` in the page's server component
+and render through `<Sections>` (`src/components/clayspace/Sections.tsx`,
+fragments only), whose map is typed `Record<SectionKey<"/path">, ReactNode>`
+— a missing or extra key does not compile. Adding a section: add it to
+`SECTION_PAGES` in built-in order, give it its key in the page, and tell
+Studio ONE (`npm run content:sections`). Hiding a section that a link
+targets (`/about#team`, `#faq`, `#story`, `#services`, `#amenities` from the
+nav) leaves that link landing at the top of the page; the catalog notes say
+which.
+
+**Scheduled publishing and the daily rebuild (v1.2).** A class, event or
+person with `visibleFrom` later than the build's clock is left out
+(`isVisible` in `select.ts`, applied by `classesFor`, `upcomingEvents` and
+`teamGroups`). Studio ONE publishes a scheduled item early with its
+`visibleFrom`; it appears with the first build after that time. An item
+hidden this way does not trigger the empty-collection rule: if every class
+is scheduled, none show. Write `visibleFrom` with an offset
+(`2027-01-05T00:00:00-05:00`), which is what a New York midnight means.
+
+The site rebuilds itself once a day at **00:17 America/New_York**:
+`.github/workflows/daily-rebuild.yml` runs `scripts/cron/daily-rebuild.mjs`,
+which POSTs a Vercel deploy hook. GitHub cron is UTC-only, so the workflow has
+two schedules (04:17 and 05:17 UTC); the script fires only for the one that
+is 00:17 in New York on that date (EDT or EST) — judged from the schedule
+GitHub reports, not the clock, so a late-started run still fires and the
+other still skips. Manual runs ("Run workflow", optional dry run) always
+fire. The hook URL is never printed; 5xx and network errors retry twice, a
+4xx fails at once, and a failed run shows red in Actions (GitHub emails the
+person who last edited the schedule in the workflow file). `tests/cron.test.ts` checks the
+two schedules and `REBUILD_AT` agree for every day of a year.
+
+Why GitHub Actions rather than a Vercel Cron calling an endpoint in
+`src/proxy.ts`: the trigger does not depend on the thing it rebuilds (a broken
+deploy or proxy cannot stop the next rebuild); there is no new public
+endpoint to protect with a `CRON_SECRET`; Vercel Cron does not retry, runs
+only against the production deployment, and on the Hobby plan fires
+anywhere within the scheduled hour; and a run can be started or dry-run by
+hand from the Actions tab, with its log kept. The cost: GitHub may start a
+scheduled run late at busy times (the decision does not depend on it), and
+schedules run only from `main`.
+
+Setup (once, by the repo/Vercel owner):
+
+1. Vercel → project → Settings → Git → **Deploy Hooks**: create a hook named
+   `daily-rebuild` for branch `main`. Keep it separate from Studio ONE's
+   publish hook (`WEBSITE_DEPLOY_HOOK_URL`) so either can be revoked alone.
+2. GitHub → this repo → Settings → Secrets and variables → Actions → **New
+   repository secret** `VERCEL_DEPLOY_HOOK_URL` = that URL.
+3. Merge to `main` (schedules only run from the default branch), then
+   Actions → daily-rebuild → **Run workflow** once with "dry run" ticked, and
+   once without: a new production deployment should appear in Vercel.
+
+To change the time, edit both `cron:` lines and `REBUILD_AT` in the workflow
+together; `npm test` fails if they disagree.
 
 **Checking a snapshot.** `npm run check:content -- snapshot.json` validates
 any file against the contract. `npm run content:fallback` prints the built-in

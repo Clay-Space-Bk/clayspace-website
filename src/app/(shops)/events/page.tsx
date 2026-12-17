@@ -1,6 +1,6 @@
-import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
+import ProgramMain, { Offering } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
-import { eventOffering, getSnapshot, programCopyFrom, upcomingEvents } from '@/lib/content';
+import { eventOffering, getSnapshot, programCopyFrom, programSectionsFrom, upcomingEvents, type ProgramPage } from '@/lib/content';
 
 export const metadata: Metadata = {
     title: "Clay Space — Events",
@@ -10,15 +10,16 @@ export const metadata: Metadata = {
 // Dated events come from the published snapshot and render as "Upcoming" —
 // only when there are some that have not ended by build time. The recurring
 // list below is page copy: it has no dates, and the contract's events need one.
-const build = (upcoming: Offering[]): ProgramData => ({
+// Section keys are the catalog in src/lib/content/sections.ts ("/events").
+const build = (upcoming: Offering[]): ProgramPage<"/events"> => ({
     kicker: "Community",
     title: "Events",
     lede: "Markets, open studios, and community happenings at 275 Calyer — from the Great Brooklyn Throw Down to our Annual Members' Holiday Market. Join our mailing list to hear about them first.",
     heroImg: "/assets/img/clayspace/about/about-6.jpg",
     sections: [
-        ...(upcoming.length ? [{ heading: "Upcoming", items: upcoming }] : []),
+        ...(upcoming.length ? [{ key: "upcoming" as const, heading: "Upcoming", items: upcoming }] : []),
         {
-            heading: "Annual & recurring",
+            key: "recurring", heading: "Annual & recurring",
             items: [
                 { title: "The Great Brooklyn Throw Down", meta: "BCAT · wheel & handbuilding relays", desc: "A family-friendly community competition closing the Brooklyn Ceramic Arts Tour." },
                 { title: "Greenpoint Open Studios × BCAT", meta: "Late spring", desc: "30+ Clay Space members open their studios and sell their work." },
@@ -29,7 +30,7 @@ const build = (upcoming: Offering[]): ProgramData => ({
             ],
         },
         {
-            heading: "Host with us", tint: true,
+            key: "host", heading: "Host with us", tint: true,
             body: "Clay Space hosts private parties and group events for adults and kids — from bestie nights to birthday parties. For anything else, reach out and we'll help you plan it.",
             cta: { label: "Contact us", href: "/contact" },
         },
@@ -39,5 +40,5 @@ const build = (upcoming: Offering[]): ProgramData => ({
 export default async function page() {
     const snapshot = await getSnapshot();
     const data = build(upcomingEvents(snapshot).map(eventOffering));
-    return <ProgramMain data={programCopyFrom(snapshot, "/events", data)} />;
+    return <ProgramMain data={programCopyFrom(snapshot, "/events", programSectionsFrom(snapshot, "/events", data))} />;
 }

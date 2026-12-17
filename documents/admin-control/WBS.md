@@ -79,6 +79,27 @@ README passes on GitHub.
 | X5 | Optional two-person content publish | 1 | 3 | staff accounts exist | With the setting on, a sole editor can't publish own change |
 | | **Subtotal** | **8** | **36** | | |
 
+**Status (Dec 17, 2026, branch `sections-scheduling`, website side only):**
+
+- **X1 — website side done.** Catalog of 41 section keys on 6 pages
+  (`/`, `/classes`, `/about`, `/membership`, `/events`, `/cafe`) in
+  `src/lib/content/sections.ts`; `npm run content:sections` prints it for
+  Studio ONE. Order/hide honoured; unknown keys ignored; 7 locked sections
+  (each page's hero/H1, `/classes` `book`). Verified with a v1.2 fixture
+  build: reorder and hide on all 6 pages, nav-rail canary passes. No-snapshot
+  export: 692 of 701 exported HTML/flight files byte-identical (build id and
+  chunk names normalised); `/`, `/membership`, `/cafe` (9 files) identical in
+  DOM and in flight data up to RSC row renumbering, because their page
+  component now awaits the snapshot. **Open:** the Studio ONE editor for
+  sections (the other half of X1's 16 h).
+- **X2 — website side done.** `visibleFrom` hides classes, events and team
+  until the build passes it. Daily rebuild is a GitHub Actions schedule
+  (00:17 America/New_York, DST-safe) POSTing a Vercel deploy hook — chosen
+  over a Vercel Cron endpoint, reasons in `docs/ARCHITECTURE.md` §6.
+  **Open:** Chris creates the deploy hook and the `VERCEL_DEPLOY_HOOK_URL`
+  repo secret (setup steps in §6), merges to `main`, runs it once by hand;
+  Studio ONE writes `visibleFrom` (the WBS's `publishAt`) on publish.
+
 ## 4. Verification after each step
 
 | ID | Task | Hours |

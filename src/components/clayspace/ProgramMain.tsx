@@ -29,6 +29,8 @@ export interface ProgramSection {
     id?: string;
     /** A live Sawyer schedule (booking built in), rendered under the section. */
     embed?: SawyerEmbedKey;
+    /** Built-in position of a section the snapshot moved (sections.ts), so its cards keep their studio photos. */
+    imgIndex?: number;
 }
 
 /** Links out (Sawyer, Typeform) open in a new tab; site links stay in place. */
@@ -104,7 +106,7 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                 <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${s.items.every((it) => !it.href && !(it.id && it.priceNum)) ? 230 : 280}px, 1fr))`, gap: 16, marginTop: 6 }}>
                                     {s.items.map((it, j) => {
                                         const hasCta = !!(it.id && it.priceNum);
-                                        const img = it.img ?? CLASS_IMGS[(j + i) % CLASS_IMGS.length];
+                                        const img = it.img ?? CLASS_IMGS[(j + (s.imgIndex ?? i)) % CLASS_IMGS.length];
 
                                         // Same card as the shop, but the action is a link. Price sits
                                         // under the title so the button can name the actual step.

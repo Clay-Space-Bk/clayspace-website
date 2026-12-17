@@ -1,5 +1,5 @@
 /* --------------------------------------------------------------------------
-   TypeScript mirror of docs/contracts/website-content.schema.json (v1.1) — the
+   TypeScript mirror of docs/contracts/website-content.schema.json (v1.2) — the
    published-content snapshot Studio ONE writes and this site reads at build
    time. The JSON Schema is the source of truth and is shared with Studio ONE;
    these types only describe it. Change the schema there first, never here.
@@ -30,6 +30,8 @@ export interface ContentClass {
     bookingUrl?: string;
     image?: ContentImage;
     order: number;
+    /** v1.2. Hidden until this ISO date-time, checked at build (select.ts `isVisible`). */
+    visibleFrom?: string;
 }
 
 export interface ContentEvent {
@@ -45,6 +47,8 @@ export interface ContentEvent {
     image?: ContentImage;
     /** v1.1. Display text for recurring or loosely dated events, e.g. "Every Friday, 7pm"; shown instead of the formatted startsAt, which still sorts and hides past events. */
     whenLabel?: string;
+    /** v1.2. Hidden until this ISO date-time, checked at build. */
+    visibleFrom?: string;
 }
 
 export interface ContentPerson {
@@ -58,6 +62,8 @@ export interface ContentPerson {
     group?: string;
     /** v1.1. Absent → TEAM_META (teamMetaFor: id, then name). */
     pronouns?: string;
+    /** v1.2. Hidden until this ISO date-time, checked at build. */
+    visibleFrom?: string;
 }
 
 export interface ContentNavItem {
@@ -69,9 +75,18 @@ export interface ContentNavItem {
     children?: ContentNavItem[];
 }
 
+/** v1.2. A section the page already renders (catalog: sections.ts), placed and shown or hidden. */
+export interface ContentSection {
+    key: string;
+    visible: boolean;
+    order: number;
+}
+
 export interface ContentPageCopy {
     path: string;
     blocks: Record<string, string>;
+    /** v1.2. Unknown keys are ignored; locked sections cannot be hidden or moved. */
+    sections?: ContentSection[];
 }
 
 export interface ContentSnapshot {

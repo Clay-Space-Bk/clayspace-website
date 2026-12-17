@@ -130,6 +130,12 @@ line and say why in a comment — see the cart-hydration effect in
 
 CI does not deploy. Publishing is manual, by the steps above.
 
+**Daily rebuild.** `.github/workflows/daily-rebuild.yml` (separate from CI)
+POSTs a Vercel deploy hook at 00:17 New York time every day, so scheduled
+content (`visibleFrom`) appears and past events drop off. It needs the repo
+secret `VERCEL_DEPLOY_HOOK_URL`; setup and design in
+[ARCHITECTURE.md §6](ARCHITECTURE.md), "Scheduled publishing and the daily rebuild".
+
 ---
 
 ## Assets
