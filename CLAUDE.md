@@ -116,6 +116,7 @@ source of truth and are worth opening before non-trivial work:
 | `src/layouts/` | Header and footer |
 | `src/provider/AppProvider.tsx` | Cart state |
 | `src/data/` | Content arrays. **Selected by `id`, never by position** |
+| `src/lib/content/` | Build-time loader for Studio ONE's published snapshot (`CONTENT_SNAPSHOT_URL`), validated against `docs/contracts/website-content.schema.json`; built-in classes and team in `builtin/` are the fallback. ARCHITECTURE §6 |
 | `public/assets/scss/` | Base Sass layer, forwarded through `main.scss` |
 | `public/assets/fonts/` | Apfel Grotezk only — SIL OFL, licence alongside |
 

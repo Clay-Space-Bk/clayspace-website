@@ -139,13 +139,95 @@ glyphs. Full history in [../ATTRIBUTION.md](../ATTRIBUTION.md).
 ## 6 · Data
 
 `src/data/` holds plain TypeScript arrays — products, journal posts,
-workshops, testimonials. No CMS, no fetch. Editing a file and rebuilding is the
-publishing workflow.
+testimonials. Editing a file and rebuilding is the publishing workflow.
+Classes, the team, the nav labels and some page copy can instead be published
+from Studio ONE — see "Published content" below.
 
 **Every array is selected by `id`, never by array position.** This is load
 bearing. These files previously used `slice(19, 22)` and friends, so deleting
 any earlier entry silently changed which items the home page displayed. If you
 add a selector, select by id and say so in a comment, as the existing ones do.
+
+### Published content from Studio ONE
+
+Classes, workshops, camps, events, the team, the nav's labels and a few
+blocks of page copy can come from a **published snapshot** that Studio ONE
+writes. The shape is the contract in
+[`contracts/website-content.schema.json`](contracts/website-content.schema.json)
+(JSON Schema 2020-12, v1), shared with Studio ONE — change it there, by
+agreement, never here alone. Published content only: no drafts, no member
+data, no credentials.
+
+**When it is read.** At build time, once per build process, by
+`src/lib/content/load.ts`. Nothing is fetched in the browser; the export is
+still a directory of files, and a published change goes live with the next
+build. Two server-only settings (never `NEXT_PUBLIC_`):
+
+| Variable | Meaning |
+|---|---|
+| `CONTENT_SNAPSHOT_URL` | https URL of the published snapshot JSON |
+| `CONTENT_SNAPSHOT_FILE` | a local snapshot file, for dev and tests. Wins if both are set |
+
+**The fallback is the guarantee.** No setting, a network error, a non-200,
+a body that isn't JSON, or one that fails the schema — any of these builds
+the site from its built-in content (`src/lib/content/fallback.ts`), which is
+exactly what rendered before snapshots existed. The loader never throws, so
+a bad snapshot cannot break a deploy. The build log always says which one it
+used, in one line:
+
+```
+[content] Using snapshot 2027-spring-01 from CONTENT_SNAPSHOT_URL, published … by …
+[content] Using built-in content: CONTENT_SNAPSHOT_URL (https://…) answered HTTP 404.
+```
+
+Only the URL's origin is logged, so a signed URL's token stays out of build
+logs. The loader uses a plain `node:https` GET, not `fetch`: Next keeps
+build-time `fetch` responses in `.next/cache` across builds, which would
+serve an old snapshot, and opting out would make the pages dynamic.
+
+In `next dev` the snapshot is read once per server start — restart it to
+pick up a changed file. "Upcoming" events are filtered against the build
+time, so a past event stays listed until the next build; schedule a rebuild
+(or have Studio ONE trigger one on publish) if that matters.
+
+A valid snapshot is authoritative for what it carries: an empty `classes`
+array means no class cards. The exception is `nav` — empty means "use
+`navData.ts`", since a site with no nav is never what anyone meant.
+
+**Where each kind of content lives now**
+
+| Content | Built-in (fallback) | Rendered by | Selected by |
+|---|---|---|---|
+| Classes, workshops, camps, after-school | `src/lib/content/builtin/classes.ts` | `/classes`, `/workshops`, `/clay-camp`, `/after-school-program` | `audience` + `category`, sorted by `order` (table in that file) |
+| Team | `src/lib/content/builtin/team.ts` | `/team`, `/about#team` (admin group) | group and pronouns are code-side by person `id` (`TEAM_META`) — the v1 contract has no field for either; unknown ids land in a trailing "Team" group |
+| Events | none — see below | `/events` "Upcoming" section, only if a dated event hasn't ended by build time | `startsAt` |
+| Nav | `src/components/clayspace/navData.ts` | `ClayNavRail`, `ClayMegaMenu`, via `NavContext` from `src/app/layout.tsx` | snapshot sets labels, order, links; icons, blurbs, photos, CTAs and sub-menu groups stay code-side, keyed by `NavItem.id` |
+| Page copy | at each `copy()` call site | see slots below | `pages[].path` + block key |
+
+The recurring list on `/events` ("Annual & recurring") stays page copy: it
+has no dates, and the contract's events require `startsAt`. The built-in nav
+links to in-page anchors (`/about#team`) that the contract's `path` pattern
+cannot express, so the fallback's `nav` is empty and means `navData.ts`.
+
+**Page copy slots.** `copy(path, key, fallback)` in `src/lib/content/copy.ts`
+returns the published block, or `fallback` when there is none (blank counts
+as none). Wired today:
+
+| Path | Key | What |
+|---|---|---|
+| `/` | `hero.title` | home hero H1; `\n` marks each line break |
+| `/classes` `/workshops` `/events` `/clay-camp` `/after-school-program` | `hero.title` | the `ProgramMain` H1 |
+| same | `lede` | the `ProgramMain` intro paragraph |
+
+To add a slot: choose a key matching `^[a-z][a-zA-Z0-9.]{0,60}$`, call
+`await copy("/path", "key", "today's text")` in the page's server component,
+pass the string down as a prop, and add it to this table and to the comment
+in `copy.ts` so Studio ONE can offer it. Unknown keys are ignored.
+
+**Checking a snapshot.** `npm run check:content -- snapshot.json` validates
+any file against the contract. `npm run content:fallback` prints the built-in
+content as a snapshot, which validates and can seed Studio ONE. `npm test`
+covers the loader, and CI runs both.
 
 ## 7 · SEO and structured data
 
@@ -176,7 +258,11 @@ Five of its icons are built at runtime from a template literal:
 const ic = (name: string) => `/assets/img/ceramic-icons/${name}.svg`;
 ```
 
-No static analysis can see those paths. Exclude `ceramic-icons/` from any
+No static analysis can see those paths.
+
+The branches themselves are data: `navData.ts`, which a published content
+snapshot can relabel and reorder (§6). Each branch has an `id` that keys its
+icon and mega-menu panel. Exclude `ceramic-icons/` from any
 unused-asset sweep or they get deleted and the rail loses its icons.
 
 ## 9 · The Studio ONE boundary
