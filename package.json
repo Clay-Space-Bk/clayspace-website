@@ -12,6 +12,7 @@
     "check:content": "node scripts/content/check-fixtures.mjs",
     "check:nav-icons": "node scripts/content/check-nav-icons.mjs",
     "content:fallback": "node --import tsx -e \"import('./src/lib/content/fallback.ts').then((m) => console.log(JSON.stringify(m.fallbackSnapshot, null, 2)))\"",
+    "content:sections": "node --import tsx -e \"import('./src/lib/content/sections.ts').then((m) => console.log(JSON.stringify(m.SECTION_CATALOG, null, 2)))\"",
     "check:tokens": "bash scripts/check-tokens.sh",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
     "tokens:sync": "bash scripts/sync-tokens.sh",

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "fixture-invalid-v12",
+  "publishedAt": "2026-12-17T18:00:00Z",
+  "publishedBy": "Fixture Editor",
+  "classes": [
+    {
+      "id": "c",
+      "slug": "c",
+      "title": "C",
+      "audience": "adult",
+      "category": "class",
+      "summary": "s",
+      "order": 1,
+      "visibleFrom": "next tuesday"
+    }
+  ],
+  "events": [],
+  "team": [],
+  "nav": [],
+  "pages": [
+    {
+      "path": "/",
+      "blocks": {},
+      "sections": [
+        {
+          "key": "Hero Section",
+          "order": 1
+        }
+      ]
+    }
+  ]
+}
