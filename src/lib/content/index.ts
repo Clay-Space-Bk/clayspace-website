@@ -1,0 +1,7 @@
+// Published content from Studio ONE, with the built-in content as fallback.
+// See load.ts for where it comes from and docs/ARCHITECTURE.md §6 for the flow.
+export { loadContent, getSnapshot } from "./load";
+export { copy, copyFrom, programCopyFrom } from "./copy";
+export { classOfferings, upcomingEvents, eventOffering, teamGroups } from "./select";
+export type { TeamGroup, TeamRow } from "./select";
+export type { ContentSnapshot } from "./types";

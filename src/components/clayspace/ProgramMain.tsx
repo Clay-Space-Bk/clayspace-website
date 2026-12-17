@@ -14,6 +14,8 @@ export interface Offering {
     /** Card links out instead of adding to cart — memberships are applied for, not bought. */
     href?: string;
     ctaLabel?: string;
+    /** Card photo; without one the card takes a studio photo from CLASS_IMGS. */
+    img?: string;
 }
 export interface ProgramSection {
     heading?: string; sub?: string; body?: string; items?: Offering[];
@@ -82,7 +84,7 @@ const ProgramMain = ({ data }: { data: ProgramData }) => {
                                 <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${s.items.every((it) => !it.href && !(it.id && it.priceNum)) ? 230 : 280}px, 1fr))`, gap: 16, marginTop: 6 }}>
                                     {s.items.map((it, j) => {
                                         const hasCta = !!(it.id && it.priceNum);
-                                        const img = CLASS_IMGS[(j + i) % CLASS_IMGS.length];
+                                        const img = it.img ?? CLASS_IMGS[(j + i) % CLASS_IMGS.length];
 
                                         // Same card as the shop, but the action is a link. Price sits
                                         // under the title so the button can name the actual step.

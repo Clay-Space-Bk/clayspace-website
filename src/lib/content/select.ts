@@ -1,0 +1,88 @@
+/* --------------------------------------------------------------------------
+   Turning a snapshot into what the pages render. Everything is selected by
+   field (audience, category, id), never by array position, and sorted by the
+   snapshot's `order`.
+   -------------------------------------------------------------------------- */
+
+import type { Offering } from "@/components/clayspace/ProgramMain";
+import { TEAM_FALLBACK_GROUP, TEAM_GROUPS, TEAM_META } from "./builtin/team";
+import type { ClassAudience, ClassCategory, ContentClass, ContentEvent, ContentPerson, ContentSnapshot } from "./types";
+
+/** Card photos go into a CSS url(); percent-encode what could break out of it. */
+const cssSafeUrl = (url: string) => url.replace(/["'()\\\s]/g, (ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase()}`);
+
+const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+
+/** Classes for one page section, in `order`. */
+export function classesFor(snapshot: ContentSnapshot, audience: ClassAudience, category: ClassCategory): ContentClass[] {
+    return snapshot.classes.filter((c) => c.audience === audience && c.category === category).sort(byOrder);
+}
+
+/**
+ * A class as a ProgramMain card. `defaultHref` is where the button goes when
+ * the class has no bookingUrl — "#book" on pages with a Sawyer schedule embed.
+ */
+export function classOffering(c: ContentClass, opts: { ctaLabel: string; defaultHref?: string }): Offering {
+    const href = c.bookingUrl ?? opts.defaultHref;
+    return {
+        title: c.title,
+        meta: [c.summary, c.durationLabel].filter(Boolean).join(" · "),
+        ...(c.priceLabel ? { price: c.priceLabel } : {}),
+        ...(c.body ? { desc: c.body } : {}),
+        ...(href ? { href, ctaLabel: opts.ctaLabel } : {}),
+        ...(c.image ? { img: cssSafeUrl(c.image.url) } : {}),
+    };
+}
+
+export const classOfferings = (
+    snapshot: ContentSnapshot, audience: ClassAudience, category: ClassCategory,
+    opts: { ctaLabel: string; defaultHref?: string },
+): Offering[] => classesFor(snapshot, audience, category).map((c) => classOffering(c, opts));
+
+const TZ = "America/New_York";
+
+/** "Sat, Dec 20 · 6:00 PM" in studio time. */
+export function eventWhen(e: ContentEvent): string {
+    const d = new Date(e.startsAt);
+    const day = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" }).format(d);
+    const time = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(d);
+    return `${day} · ${time}`;
+}
+
+/** Events that have not ended as of `now` (the build), soonest first. */
+export function upcomingEvents(snapshot: ContentSnapshot, now: Date = new Date()): ContentEvent[] {
+    const t = now.getTime();
+    return snapshot.events
+        .filter((e) => new Date(e.endsAt ?? e.startsAt).getTime() >= t)
+        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+}
+
+export function eventOffering(e: ContentEvent): Offering {
+    return {
+        title: e.title,
+        meta: [eventWhen(e), e.location].filter(Boolean).join(" · "),
+        desc: e.summary,
+        ...(e.ticketUrl ? { href: e.ticketUrl, ctaLabel: "Tickets" } : {}),
+        ...(e.image ? { img: cssSafeUrl(e.image.url) } : {}),
+    };
+}
+
+/** [name, pronouns, role] — the row shape TeamMain and AboutMain render. */
+export type TeamRow = [name: string, pronouns: string, role: string];
+export interface TeamGroup { title: string; people: TeamRow[] }
+
+/**
+ * The team in page groups. Group and pronouns are code-side (TEAM_META) because
+ * the v1 contract has no field for them; unknown ids land in a trailing group.
+ */
+export function teamGroups(snapshot: ContentSnapshot): TeamGroup[] {
+    const people = [...snapshot.team].sort(byOrder);
+    const titles: string[] = [...TEAM_GROUPS, TEAM_FALLBACK_GROUP];
+    const row = (p: ContentPerson): TeamRow => [p.name, TEAM_META[p.id]?.pronouns ?? "", p.role];
+    return titles
+        .map((title) => ({
+            title,
+            people: people.filter((p) => (TEAM_META[p.id]?.group ?? TEAM_FALLBACK_GROUP) === title).map(row),
+        }))
+        .filter((g) => g.people.length > 0);
+}

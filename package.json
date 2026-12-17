@@ -17,6 +17,8 @@
     "@clayspace/tokens": "file:vendor/clayspace-tokens",
     "@gsap/react": "^2.1.2",
     "@types/jquery": "^3.5.32",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "atropos": "^2.0.2",
     "bootstrap": "5.3.6",
     "gsap": "^3.13.0",
@@ -54,6 +56,7 @@
     "@types/three": "^0.179.0",
     "eslint": "^9",
     "eslint-config-next": "16.0.0",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "description": "Marketing and commerce site for Clay Space Ceramic Center, Greenpoint, Brooklyn.",
