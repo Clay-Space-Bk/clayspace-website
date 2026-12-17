@@ -1,0 +1,48 @@
+# Two-person rule for design releases. See .github/scripts/release-approval.mjs
+# and the website repo's documents/admin-control/tokens-repo/README.md.
+#
+# Make the job `release-approval` a required status check on the default
+# branch (ruleset: "Require status checks to pass", source GitHub Actions).
+#
+# It never runs the PR's code: the script is checked out from the base
+# commit, and it reads the PR through the API with a read-only token.
+name: release-approval
+
+on:
+  # pull_request_target runs this file as it is on the base branch, with the
+  # base repo's token — safe here because nothing from the PR is executed.
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  # Re-evaluate whenever a review is submitted, edited or dismissed.
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: release-approval-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-approval:
+    name: release-approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the check script from the base commit (never the PR's)
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Approved by someone other than the requester
+        run: node .github/scripts/release-approval.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
