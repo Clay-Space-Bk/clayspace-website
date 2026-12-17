@@ -8,6 +8,7 @@ import Link from "next/link";
 import type { SawyerEmbedKey } from "@/lib/integrations";
 import { SawyerSchedule } from "./Embeds";
 import { useState } from "react";
+import { IMAGE_SIZES } from "@/lib/content/media";
 
 export interface Offering {
     title: string; meta?: string; price?: string; desc?: string;
@@ -22,7 +23,8 @@ export interface Offering {
     /** Longer text behind a "Details" disclosure — a published event's body. */
     more?: string;
 }
-export interface OfferingPhoto { src: string; alt: string; width: number; height: number }
+/** `srcSet` (contract v1.3 variants, src/lib/content/media.ts) only when the image has variants; the renderer adds `sizes`. */
+export interface OfferingPhoto { src: string; alt: string; width: number; height: number; srcSet?: string }
 export interface ProgramSection {
     heading?: string; sub?: string; body?: string; items?: Offering[];
     cta?: { label: string; href: string }; tint?: boolean;
@@ -52,7 +54,7 @@ const CLASS_IMGS = [
 /** A published photo filling its card tile; the tile keeps its corners and aspect ratio. */
 const TilePhoto = ({ photo }: { photo: OfferingPhoto }) => (
     // eslint-disable-next-line @next/next/no-img-element -- static export, images unoptimized; a snapshot photo is a remote https URL
-    <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy"
+    <img src={photo.src} {...(photo.srcSet ? { srcSet: photo.srcSet, sizes: IMAGE_SIZES.tile } : {})} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy"
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
 );
 

@@ -146,14 +146,21 @@ const fallback = (reason: string): LoadedContent => ({ snapshot: fallbackSnapsho
      not listed → an empty array means "none": the page renders no cards.
    events is deliberately not listed: no events just means no "Upcoming"
    section on /events. nav also falls back in resolveNav() (navData.ts)
-   whatever this says, because a site with no nav cannot be navigated.
+   whatever this says, because a site with no nav cannot be navigated, and
+   footer (v1.3, optional) likewise in resolveFooter() (footer.ts), where an
+   absent footer means the built-in one too.
    -------------------------------------------------------------------------- */
-export const EMPTY_MEANS_BUILTIN = ["classes", "team", "nav"] as const;
+export const EMPTY_MEANS_BUILTIN = ["classes", "team", "nav", "footer"] as const;
 export type BuiltinWhenEmpty = (typeof EMPTY_MEANS_BUILTIN)[number];
 
-/** Apply EMPTY_MEANS_BUILTIN: the snapshot with its empty listed collections filled, and which. */
+/**
+ * Apply EMPTY_MEANS_BUILTIN: the snapshot with its empty listed collections
+ * filled, and which. `footer` (v1.3) is optional: an absent footer is left
+ * absent (every pre-v1.3 snapshot lacks one) and means the built-in footer
+ * just the same — resolveFooter (footer.ts) treats absent and empty alike.
+ */
 export function fillEmptyCollections(snapshot: ContentSnapshot): { snapshot: ContentSnapshot; filled: BuiltinWhenEmpty[] } {
-    const filled = EMPTY_MEANS_BUILTIN.filter((key) => snapshot[key].length === 0);
+    const filled = EMPTY_MEANS_BUILTIN.filter((key) => snapshot[key]?.length === 0);
     if (!filled.length) return { snapshot, filled };
     const out = { ...snapshot };
     for (const key of filled) (out[key] as unknown) = fallbackSnapshot[key];

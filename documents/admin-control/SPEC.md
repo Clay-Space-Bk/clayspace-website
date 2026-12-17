@@ -30,10 +30,10 @@ Trust boundary: the website holds **no database credentials and no Studio ONE
 secret**. The only thing crossing from Studio ONE to the site is the published
 snapshot, validated on both sides against the contract.
 
-## 2. Content contract (v1.2)
+## 2. Content contract (v1.3)
 
 `website-content.schema.json`, JSON Schema 2020-12, additive changes only
-(`schemaVersion` stays `1`; v1.1 and v1.2 added optional fields).
+(`schemaVersion` stays `1`; v1.1, v1.2 and v1.3 added optional fields).
 
 | Collection | Key fields | Notes |
 |---|---|---|
@@ -43,7 +43,8 @@ snapshot, validated on both sides against the contract.
 | `nav` | id, label, href, order, children | href may end in `#fragment` |
 | `pages` | path, blocks{key → text}, sections[{key, visible, order}], seo{title, description, image} | Only keys the site renders are used. `sections` (v1.2) reorders/hides sections the page component already renders; `seo` (v1.2) feeds `<head>` with length limits |
 | scheduling (v1.2) | `visibleFrom` on classes, events, team | Item hidden until the first build after that time (daily rebuild) |
-| image | url (https), alt (≥3 visible chars), width, height | |
+| image | url (https), alt (≥3 visible chars), width, height, `variants` (v1.3: ≤8 × {url https, width}) | Variants are the same picture resized; the site emits `srcset` + `sizes` from them (§4) |
+| `footer` (v1.3) | navItem groups (≤12) whose children are the links | Optional. Empty or absent → the built-in footer |
 | envelope | schemaVersion 1, snapshotId, publishedAt, publishedBy (display name, never an email), `kind` (v1.2: `published` — the default — or `preview`) | A `preview` snapshot carries drafts; the site refuses it unless `CONTENT_ALLOW_PREVIEW=1` |
 
 Published `id` values are Studio ONE **keys** (stable slugs), not row UUIDs.
@@ -174,7 +175,26 @@ requester, the PR's author and anyone who pushed to it
   for Studio ONE's live readback.
 - `CONTENT_SNAPSHOT_TOKEN` (preview deploy only): `Authorization: Bearer` for
   the private preview store, same origin only, https only, never logged.
-- `EMPTY_MEANS_BUILTIN = ["classes","team","nav"]`: an empty list uses built-in.
+- `EMPTY_MEANS_BUILTIN = ["classes","team","nav","footer"]`: an empty list uses
+  built-in; `footer` is optional and absent means built-in too (`resolveFooter`).
+- **Responsive images (v1.3, task 33):** `src/lib/content/media.ts`. Every
+  snapshot image rendered as an `<img>` (class and event tiles in
+  `ProgramMain`, team photos in `TeamExtras`) gets `srcset` = variants + the
+  original (its `width`, else the largest variant's), one candidate per
+  width, ascending, and `sizes` per slot (`IMAGE_SIZES`: tile, teamPhoto).
+  `images.unoptimized` stays. No variants → `src` alone, byte-identical to
+  before. `pages[].seo.image` stays a single `og:image`.
+- **Footer (v1.3, task 34):** `src/lib/content/footer.ts` resolves the
+  snapshot's groups by the nav's rules — sorted by `order`, paths (with
+  `#fragment`) via `next/link`, https URLs in a new tab, links into hidden
+  sections dropped (a footer left empty → built-in), a childless group is a
+  heading with one link to itself, deeper levels ignored. The root layout
+  adds `FooterProvider` only when the result differs from the built-in, so an
+  unpublished export is unchanged. `content:slots` publishes `footer`
+  (limits + built-in groups) and `images` (variant limit, suggested widths
+  320/640/960/1280, sizes); `check:slots` asserts the rendered footer and
+  every snapshot `<img>`'s `srcset`/`sizes`. Fixture:
+  `tests/fixtures/content/valid-v13.json`.
 - Nav and team metadata match by id, then href, then label slug, so Studio ONE
   keys or UUIDs both resolve.
 - Images render as `<img alt>`; bios, photos and event bodies render where the

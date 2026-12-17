@@ -1,6 +1,6 @@
 {
   "catalogVersion": 1,
-  "contract": "docs/contracts/website-content.schema.json v1.2",
+  "contract": "docs/contracts/website-content.schema.json v1.3",
   "copy": [
     {
       "path": "/",
@@ -318,5 +318,184 @@
         }
       }
     ]
+  },
+  "footer": {
+    "maxGroups": 12,
+    "labelMaxLength": 40,
+    "note": "Groups are navItems whose children are the links (two levels; deeper children are ignored). Hrefs: a site path, optionally with #fragment, or an https URL (opens in a new tab). A link into a hidden section is dropped. Empty or absent means the built-in footer below.",
+    "builtin": [
+      {
+        "id": "studio",
+        "label": "STUDIO",
+        "href": "/",
+        "order": 1,
+        "children": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "order": 1
+          },
+          {
+            "id": "about",
+            "label": "About",
+            "href": "/about",
+            "order": 2
+          },
+          {
+            "id": "membership",
+            "label": "Membership",
+            "href": "/membership",
+            "order": 3
+          },
+          {
+            "id": "journal",
+            "label": "Journal",
+            "href": "/journal",
+            "order": 4
+          },
+          {
+            "id": "contact",
+            "label": "Contact",
+            "href": "/contact",
+            "order": 5
+          }
+        ]
+      },
+      {
+        "id": "learn",
+        "label": "LEARN",
+        "href": "/classes",
+        "order": 2,
+        "children": [
+          {
+            "id": "classes",
+            "label": "Classes",
+            "href": "/classes",
+            "order": 1
+          },
+          {
+            "id": "workshops",
+            "label": "Workshops",
+            "href": "/workshops",
+            "order": 2
+          },
+          {
+            "id": "classes-for-kids",
+            "label": "Classes for Kids",
+            "href": "/camps",
+            "order": 3
+          },
+          {
+            "id": "clay-camp",
+            "label": "Clay Camp",
+            "href": "/clay-camp",
+            "order": 4
+          },
+          {
+            "id": "events",
+            "label": "Events",
+            "href": "/events",
+            "order": 5
+          }
+        ]
+      },
+      {
+        "id": "shop",
+        "label": "SHOP",
+        "href": "/shop",
+        "order": 3,
+        "children": [
+          {
+            "id": "ceramics",
+            "label": "Ceramics",
+            "href": "/ceramics",
+            "order": 1
+          },
+          {
+            "id": "cafe",
+            "label": "Café",
+            "href": "/cafe",
+            "order": 2
+          },
+          {
+            "id": "gift-cards",
+            "label": "Gift Cards",
+            "href": "/gift-cards",
+            "order": 3
+          },
+          {
+            "id": "tools-clay",
+            "label": "Tools & Clay",
+            "href": "/shop",
+            "order": 4
+          }
+        ]
+      },
+      {
+        "id": "help",
+        "label": "HELP",
+        "href": "/faq",
+        "order": 4,
+        "children": [
+          {
+            "id": "faq",
+            "label": "FAQ",
+            "href": "/faq",
+            "order": 1
+          },
+          {
+            "id": "rules-policies",
+            "label": "Rules & Policies",
+            "href": "/rules-policies",
+            "order": 2
+          },
+          {
+            "id": "careers",
+            "label": "Careers",
+            "href": "/careers",
+            "order": 3
+          },
+          {
+            "id": "outside-firing",
+            "label": "Outside Firing",
+            "href": "/firing-inquiry",
+            "order": 4
+          },
+          {
+            "id": "commissions",
+            "label": "Commissions",
+            "href": "/commissions",
+            "order": 5
+          },
+          {
+            "id": "centered-in-equity",
+            "label": "Centered in Equity",
+            "href": "/centered-in-equity",
+            "order": 6
+          },
+          {
+            "id": "member-portal",
+            "label": "Member Portal",
+            "href": "/member-portal",
+            "order": 7
+          }
+        ]
+      }
+    ]
+  },
+  "images": {
+    "maxVariants": 8,
+    "suggestedWidths": [
+      320,
+      640,
+      960,
+      1280
+    ],
+    "sizes": {
+      "tile": "(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 360px",
+      "teamPhoto": "96px"
+    },
+    "note": "Variants are the same picture resized (https). The site emits srcset from the variants plus the original (described by its width) and the slot's sizes; no variants renders src alone."
   }
 }

@@ -26,6 +26,9 @@
    Client-safe: plain data, no server imports.
    -------------------------------------------------------------------------- */
 
+import { builtinFooter } from "./builtin/footer";
+import { IMAGE_SIZES } from "./media";
+
 export interface CopySlot {
     path: string;
     key: string;
@@ -150,12 +153,38 @@ export function seoPage(path: string): SeoPage {
     return p;
 }
 
+/**
+ * Footer / secondary navigation (contract v1.3 `footer`, footer.ts): the
+ * contract's limits and the built-in footer, which Studio ONE starts from.
+ */
+export const FOOTER_CATALOG = {
+    maxGroups: 12,
+    labelMaxLength: 40,
+    note: "Groups are navItems whose children are the links (two levels; deeper children are ignored). Hrefs: a site path, optionally with #fragment, or an https URL (opens in a new tab). A link into a hidden section is dropped. Empty or absent means the built-in footer below.",
+    builtin: builtinFooter,
+} as const;
+
+/**
+ * Responsive images (contract v1.3 `image.variants`, media.ts): what the site
+ * does with variants, and the widths worth producing on upload — the slots
+ * are at most ~360 CSS px (tiles) and 96px (team), up to 100vw on a phone,
+ * so these cover 1x–3x screens without exceeding a typical upload.
+ */
+export const IMAGE_CATALOG = {
+    maxVariants: 8,
+    suggestedWidths: [320, 640, 960, 1280],
+    sizes: IMAGE_SIZES,
+    note: "Variants are the same picture resized (https). The site emits srcset from the variants plus the original (described by its width) and the slot's sizes; no variants renders src alone.",
+} as const;
+
 /** What `npm run content:slots` prints, for Studio ONE. */
 export function slotCatalog() {
     return {
         catalogVersion: 1,
-        contract: "docs/contracts/website-content.schema.json v1.2",
+        contract: "docs/contracts/website-content.schema.json v1.3",
         copy: COPY_SLOTS.map(({ path, key, label, maxLength, fallback, multiline, sectionKey }) => ({ path, key, label, maxLength, fallback, ...(multiline ? { multiline } : {}), ...(sectionKey ? { section: sectionKey } : {}) })),
         seo: { limits: SEO_LIMITS, pages: SEO_PAGES },
+        footer: FOOTER_CATALOG,
+        images: IMAGE_CATALOG,
     };
 }

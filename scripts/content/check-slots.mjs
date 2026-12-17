@@ -14,13 +14,25 @@
          (with alt) is in that page's <head>, and the build serves that
          snapshot id. This is the round trip for every slot.
 
+   Both modes also check (contract v1.3):
+     footer  — the footer on /, /classes and /about is exactly the resolved
+               groups (resolveFooter: published, else built-in), in order,
+               with each link's href (trailing slash allowed on paths) and
+               external links opening in a new tab.
+     images  — every <img> of a snapshot image anywhere in the export carries
+               srcset = imageSrcSet(image) and a known sizes when the image
+               has variants, and neither when it has none.
+
    Text is compared on the visible HTML: scripts (flight data) removed, tags
    stripped (<br> → line break), entities decoded, whitespace collapsed.
    -------------------------------------------------------------------------- */
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { COPY_SLOTS, SEO_PAGES } from "../../src/lib/content/slots.ts";
+import { resolveFooter } from "../../src/lib/content/footer.ts";
+import { hiddenAnchors } from "../../src/lib/content/sections.ts";
+import { IMAGE_SIZES, encodeImageUrl, imageSrcSet } from "../../src/lib/content/media.ts";
 
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith("--")) ?? "out";
@@ -88,6 +100,51 @@ for (const p of SEO_PAGES) {
             check(meta(h, "name", "twitter:image").includes(seo.image.url), `${p.path} twitter:image`);
             check(meta(h, "name", "twitter:image:alt").includes(seo.image.alt), `${p.path} twitter:image:alt`);
         }
+    }
+}
+
+// Footer (v1.3).
+const footerHtml = (html) => html.match(/<footer>[\s\S]*?<\/footer>/i)?.[0] ?? "";
+const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}="([^"]*)"`, "i")); return m ? decode(m[1]) : undefined; };
+const groups = resolveFooter(snapshot?.footer, snapshot ? hiddenAnchors(snapshot) : undefined);
+for (const path of ["/", "/classes", "/about"]) {
+    const f = footerHtml(htmlFor(path));
+    const headings = [...f.matchAll(/<h4 class="tp-footer-shop-widget-title">([\s\S]*?)<\/h4>/g)].map((m) => decode(m[1]));
+    check(JSON.stringify(headings) === JSON.stringify(groups.map((g) => g.label)), `${path} footer groups are ${JSON.stringify(headings)}, want ${JSON.stringify(groups.map((g) => g.label))}`);
+    const anchors = [...f.matchAll(/<a class="tp-line-white"[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0])
+        .map((tag) => ({ href: attr(tag, "href"), target: attr(tag, "target"), rel: attr(tag, "rel"), text: squash(decode(tag.replace(/<[^>]+>/g, ""))) }));
+    const want = groups.flatMap((g) => g.links);
+    check(anchors.length === want.length, `${path} footer has ${anchors.length} links, want ${want.length}`);
+    want.forEach((l, i) => {
+        const a = anchors[i] ?? {};
+        const sameHref = l.external ? a.href === l.href
+            : (a.href ?? "").replace(/\/(?=#|$)/, "") === l.href.replace(/\/(?=#|$)/, "") || a.href === l.href;
+        check(a.text === l.label && sameHref, `${path} footer link ${i}: ${JSON.stringify(a)}, want ${l.label} → ${l.href}`);
+        if (l.external) check(a.target === "_blank" && a.rel === "noopener noreferrer", `${path} footer link ${l.href} should open in a new tab`);
+    });
+}
+
+// Responsive images (v1.3): every rendered snapshot image.
+if (snapshot) {
+    const images = [
+        ...snapshot.classes.map((c) => c.image), ...snapshot.events.map((e) => e.image), ...snapshot.team.map((p) => p.photo),
+    ].filter(Boolean);
+    const files = [];
+    const walk = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith(".html")) files.push(p); } };
+    walk(out);
+    const imgs = files.flatMap((file) => [...readFileSync(file, "utf8").replace(/<script[\s\S]*?<\/script>/gi, "").matchAll(/<img\b[^>]*>/gi)].map((m) => ({ file, tag: m[0] })));
+    const sizes = new Set(Object.values(IMAGE_SIZES));
+    for (const image of images) {
+        const src = encodeImageUrl(image.url);
+        const found = imgs.filter(({ tag }) => attr(tag, "src") === src);
+        if (!found.length) continue; // not rendered (another page's category, a past event…)
+        const want = imageSrcSet(image);
+        for (const { file, tag } of found) {
+            const where = `${file.replace(out + "/", "")} <img src=${src}>`;
+            check(attr(tag, "srcset") === want, `${where}: srcset is ${JSON.stringify(attr(tag, "srcset"))}, want ${JSON.stringify(want)}`);
+            check(want ? sizes.has(attr(tag, "sizes")) : attr(tag, "sizes") === undefined, `${where}: sizes is ${JSON.stringify(attr(tag, "sizes"))}`);
+        }
+        passed++; // rendered at least once
     }
 }
 

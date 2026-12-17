@@ -1,5 +1,5 @@
 /* --------------------------------------------------------------------------
-   TypeScript mirror of docs/contracts/website-content.schema.json (v1.2) — the
+   TypeScript mirror of docs/contracts/website-content.schema.json (v1.3) — the
    published-content snapshot Studio ONE writes and this site reads at build
    time. The JSON Schema is the source of truth and is shared with Studio ONE;
    these types only describe it. Change the schema there first, never here.
@@ -10,6 +10,14 @@ export interface ContentImage {
     alt: string;
     width: number;
     height: number;
+    /** v1.3. Smaller copies of the same picture, for srcset (media.ts). At most 8. */
+    variants?: ContentImageVariant[];
+}
+
+/** v1.3. A resized copy of a ContentImage. */
+export interface ContentImageVariant {
+    url: string; // https://
+    width: number;
 }
 
 export type ClassAudience = "adult" | "kids" | "teen" | "family";
@@ -110,4 +118,6 @@ export interface ContentSnapshot {
     pages: ContentPageCopy[];
     /** v1.2. Absent means "published". A "preview" snapshot is refused unless CONTENT_ALLOW_PREVIEW=1 (policy.ts). */
     kind?: "published" | "preview";
+    /** v1.3. Footer / secondary navigation: groups (navItem) whose children are the links. Empty or absent → the built-in footer (footer.ts). */
+    footer?: ContentNavItem[];
 }

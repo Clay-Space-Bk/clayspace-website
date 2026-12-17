@@ -12,6 +12,8 @@ import Analytics from "@/components/seo/Analytics";
 import { organizationSchema } from "@/lib/structured-data";
 import { NavProvider } from "@/components/clayspace/NavContext";
 import { resolveNav } from "@/components/clayspace/navData";
+import { FooterProvider } from "@/components/clayspace/FooterContext";
+import { BUILTIN_FOOTER, resolveFooter } from "@/lib/content/footer";
 import { getSnapshot, hiddenAnchors } from "@/lib/content";
 import { getLiveSnapshot } from "@/lib/content/load";
 import { BLURB, DEFAULT_SOCIAL_IMAGE, OPEN_GRAPH_BASE, SITE, SOCIAL_TITLE } from "@/lib/site-metadata";
@@ -57,13 +59,21 @@ export default async function RootLayout({
 }>) {
   const snapshot = await getSnapshot();
   // Links into sections the snapshot hides are dropped (hiddenAnchors, sections.ts).
-  const nav = resolveNav(snapshot.nav, undefined, hiddenAnchors(snapshot));
+  const hidden = hiddenAnchors(snapshot);
+  const nav = resolveNav(snapshot.nav, undefined, hidden);
+  // Footer groups (contract v1.3), by the nav's rules (src/lib/content/footer.ts).
+  // Provided only when they differ from the built-in footer, so an unpublished
+  // build's tree and flight data stay as they were.
+  const footer = resolveFooter(snapshot.footer, hidden);
+  const withFooter = (node: React.ReactNode) =>
+    footer === BUILTIN_FOOTER ? node : <FooterProvider footer={footer}>{node}</FooterProvider>;
   return (
     <html lang="en" className="no-js clayspace-light" data-scroll-behavior="smooth" suppressHydrationWarning={true}>
       <body suppressHydrationWarning={true} className="tp-magic-cursor">
         <JsonLd data={organizationSchema()} />
         <AppProvider>
           <NavProvider nav={nav}>
+            {withFooter(
             <Wrapper>
               <HashScroll />
               <VideoProvider>
@@ -71,6 +81,7 @@ export default async function RootLayout({
               </VideoProvider>
               <GlobalVideoModal />
             </Wrapper>
+            )}
           </NavProvider>
           <Analytics />
         </AppProvider>
