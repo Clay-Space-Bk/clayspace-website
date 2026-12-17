@@ -2,7 +2,9 @@
 
 Every interface the website exposes or calls. The site is a static export, so
 it has **no API of its own in production** except what `src/proxy.ts` answers
-while the pre-launch gate is in place.
+for a signed-in admin: the design agent and the release PR. Both stay gated
+after launch (`SITE_PUBLIC=1` opens everything else), and neither exists in a
+static export.
 
 ---
 
@@ -47,6 +49,49 @@ Errors come back as `{ "error": "…" }` with 400 (bad request), 401 (not
 signed in), 429 (rate limited), 502 (the model failed or rejected the key) or
 503 (no key typed and none on the host). A Codex 4xx carries OpenAI's own
 message — "model not found" means `OPENAI_MODEL` needs the current name.
+
+## Release PR — `POST /admin/design/release/`
+
+The release panel's **Open release PR**. Answered by `src/proxy.ts`,
+implemented in `src/lib/design/release.ts`.
+
+| | |
+| --- | --- |
+| **Who** | A signed-in admin only, same origin only, POST only |
+| **Where** | Vercel and `next dev`. Not in a static export |
+| **Settings** | `GITHUB_TOKEN` (required; fine-grained, clayspace-tokens only, Contents + Pull requests read/write) and `TOKENS_REPO` (default `Clay-Space-Bk/clayspace-tokens`). Never `NEXT_PUBLIC_`; the token is never logged or returned |
+
+Request — the working token set, the designer's notes and the next version:
+
+```json
+{ "notes": "Warmer orange for the spring campaign.", "version": "0.4.1", "tokens": { "…": "the working tokens.json" } }
+```
+
+Checked on the server before GitHub is called: body ≤ 256 KB; notes 10–2000
+characters after trimming (the client's `NOTES_MIN`); `version` plain
+`X.Y.Z`; the token set has exactly the installed package's token paths, string
+values, at least one change, and every changed value passes `safeValue`.
+
+Then, on `TOKENS_REPO`: read the default branch's `tokens.json` and
+`package.json`; refuse (409) if `version` isn't above the repo's highest
+version or a changed token has moved there since the site's install; create
+`release/vX.Y.Z`; commit `tokens.json` — the repo's file with only the
+designer's changes applied, `meta.version` set and `meta.release`
+`awaiting approval` — and the `package.json` version; open a PR whose body
+carries the notes, the change list and the approval checklist. Nothing is
+merged, approved or tagged.
+
+Response `201`:
+
+```json
+{ "url": "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8", "branch": "release/v0.4.1", "version": "0.4.1" }
+```
+
+Errors are `{ "error": "…" }`: 400 (validation), 401 (not signed in), 405
+(wrong method or origin), 409 (version not newer, token moved, or the branch
+exists — with `url` if its PR is open), 413 (too large), 502 (GitHub refused
+or failed), 503 (`GITHUB_TOKEN` unset — `"fallback": "download"`; the panel
+keeps the download).
 
 ## Sawyer — API client and MCP server
 

@@ -75,14 +75,17 @@ it is built see [ARCHITECTURE.md](ARCHITECTURE.md); for every route see
   hard-coded value.
 - `/style-guide` shows the package as installed.
 
-## Admin (pre-launch)
+## Admin
 
-- **Gate** — every page sits behind one admin sign-in until launch. `src/proxy.ts`
+- **Gate** — every page sits behind one admin sign-in until launch
+  (`src/proxy.ts`). With `SITE_PUBLIC=1` the site is public and only
+  `/admin/*` stays behind the sign-in.
 - **Chooser** — after sign-in, `/admin/` offers designer mode or the live site.
 - **Designer mode** — `/admin/design/`: the style guide, this sitemap and
   README, a page preview, and a prompt bar. The design agent edits colours,
   type and corners in a working copy that previews across the site for the
-  designer only; the version button downloads `tokens.json` for release.
+  designer only; the version button opens a release PR in clayspace-tokens
+  (or downloads `tokens.json` to open one by hand).
   See [API.md](API.md).
 
 ## Analytics

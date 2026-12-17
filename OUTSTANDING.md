@@ -57,8 +57,9 @@ https://clayspace-website.vercel.app. Tick items off as they land.
 
 ## 3 · Cutover (Dev, on launch day)
 
-- [ ] Remove the admin gate: delete `src/proxy.ts`, the `output` conditional in `next.config.ts`, and `/admin-login`. Then delete `ADMIN_PASSWORD` from Vercel.
-  **Designer mode (`/admin`, `/admin/design`) lives behind this gate** and its agent is answered by the proxy. Decide first: keep a gate on `/admin/*` only, or move designer mode to Studio ONE. Without the proxy, `/admin` pages export publicly and the agent stops working.
+- [ ] Open the site: set **`SITE_PUBLIC=1`** in Vercel (Production) and redeploy. Do **not** delete `src/proxy.ts`, the `output` conditional in `next.config.ts`, `/admin-login` or `ADMIN_PASSWORD`.
+  With `SITE_PUBLIC=1` every page is public and indexable except `/admin/*` — the chooser, designer mode, its agent (`POST /admin/design/agent/`) and its release PR endpoint (`POST /admin/design/release/`) — which still need the admin sign-in and send `noindex`. `/admin-login/` and `/admin-logout/` keep working. Unset `ADMIN_PASSWORD` still locks `/admin/*` (fails closed). Check after the deploy: `/` loads signed out; `/admin/` redirects to `/admin-login/`.
+  **Static-export caveat:** the gate is the proxy, and a static export (`npm run build` without `VERCEL`) has no proxy — it serves `/admin/` and `/admin/design/` to anyone. Production must stay on Vercel's server build (`VERCEL=1`, as now). If a static export is ever deployed (GitHub Pages, GCP bucket, any CDN), delete `out/admin/` before uploading, or move designer mode to Studio ONE first. The endpoints don't exist in an export at all.
 - [ ] Turn the 67 legacy signpost pages into real 301 redirects in `vercel.json` (Vercel can; the static export couldn't). Map the seven Squarespace URLs that would otherwise 404.
 - [ ] Add `www.clayspacebk.com` to the Vercel project; apex 301 → `www`.
 - [ ] Point DNS from Squarespace to Vercel.
@@ -78,6 +79,7 @@ https://clayspace-website.vercel.app. Tick items off as they land.
 ## 5 · Housekeeping (anytime)
 
 - [ ] Change the admin password to something stronger (it's short and guessable).
+- [ ] Release PRs from designer mode: create a fine-grained GitHub token scoped to `Clay-Space-Bk/clayspace-tokens` only (Contents + Pull requests: read/write) and set it as `GITHUB_TOKEN` in Vercel. Unset, the "Open release PR" button answers 503 and the download is the way.
 - [ ] Delete the unused GitHub secrets `CLAY` and `CLAY2` on Clay-Space-Bk/clayspace-website.
 - [ ] Narrow the Vercel GitHub app from "all repositories" to just `clayspace-website`.
 - [ ] Sawyer API: request access and docs, fix `ENDPOINTS` / base URL in `scripts/sawyer/client.mjs`, set `SAWYER_API_KEY` locally.

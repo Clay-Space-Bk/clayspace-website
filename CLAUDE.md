@@ -44,7 +44,9 @@ source of truth and are worth opening before non-trivial work:
   (required — unset locks everything) and `ADMIN_USERNAME` (default `admin`).
   The proxy only runs where Next serves the app, so `next.config.ts` drops
   `output: "export"` on Vercel and in `next dev`. **Static exports are not
-  gated.** Remove the proxy and the conditional at launch.
+  gated** — not even `/admin/`. Launch is **`SITE_PUBLIC=1`**, not deleting
+  the proxy: the site goes public and only `/admin/*` stays gated
+  (`src/lib/gate.ts`). Keep the proxy and the conditional.
   Signing in lands on **`/admin/`**: designer mode or the live site.
   **Designer mode** (`/admin/design/`) is the style guide on a working copy
   of the tokens, with a prompt bar. The proxy answers its agent at
@@ -53,8 +55,9 @@ source of truth and are worth opening before non-trivial work:
   sent as `x-agent-key`); blank falls back to `ANTHROPIC_API_KEY` /
   `OPENAI_API_KEY` (+ `OPENAI_MODEL`) on Vercel. Edits are a browser-only preview applied
   as `--cs-*` overrides; the **version button** (installed package version)
-  downloads `tokens.json` stamped with the next patch to release through
-  clayspace-tokens. Its nav also renders README, SITEMAP, FEATURES and API
+  opens the release panel: **Open release PR** (`POST /admin/design/release/`,
+  `src/lib/design/release.ts`, needs `GITHUB_TOKEN`) branches, commits and
+  opens a PR in clayspace-tokens; the download is the manual fallback. Its nav also renders README, SITEMAP, FEATURES and API
   markdown at build time (`src/app/admin/design/page.tsx`). `src/lib/design/tokens.ts#toVars` mirrors the
   package's `build.mjs` — keep them in step.
 
@@ -70,6 +73,10 @@ source of truth and are worth opening before non-trivial work:
   private tokens repo. Never edit it there: release a tag in clayspace-tokens,
   then `npm run tokens:sync -- <tag>`. The admin app should pin the same tag.
 
+- **Tests are `npm test`** — `node --test` on `tests/*.test.ts`, no extra
+  dependency (`tests/register.mjs` resolves `@/`, extensionless imports and
+  JSON). They cover the gate per path in both modes and the release endpoint
+  with `fetch` mocked; they never call GitHub.
 - **`next build` and `next dev` share `.next/`.** Stop the dev server before
   building or the directory is corrupted.
 - **The nav rail is the hydration canary.** After any change to the export or

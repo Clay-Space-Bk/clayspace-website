@@ -138,11 +138,19 @@ has been versioned, written up and approved. No exceptions for "small" changes.
    version button stamps the next patch (`0.4.0` → `0.4.1`) — right for value
    changes. Adding or removing a token is a minor bump; renaming one is a major
    bump: edit `meta.version` before opening the PR.
-2. **Notes on the changes.** The download is refused until the designer writes
-   release notes: *what* changed and *why*. The file carries them in
-   `meta.release` with the generated `token: from → to` list, the date and
-   `"status": "awaiting approval"`. Paste the same notes into the PR.
-3. **Approval in clayspace-tokens.** Open a PR there replacing `tokens.json`.
+2. **Notes on the changes.** The release PR and the download are both refused
+   until the designer writes release notes: *what* changed and *why*. They
+   land in `meta.release` with the generated `token: from → to` list, the date
+   and `"status": "awaiting approval"`.
+3. **Approval in clayspace-tokens.** **Open release PR** in the release panel
+   does this step's paperwork: it creates `release/vX.Y.Z` from the tokens
+   repo's default branch, commits `tokens.json` and the `package.json`
+   version, and opens a PR carrying the notes and the change list. It refuses
+   a version not above the repo's, and a token that has moved in the repo
+   since the site's install. It never merges, approves or tags. Without
+   `GITHUB_TOKEN` on the host, download the file and open the PR by hand,
+   pasting the notes. Before merging, run `npm run build` on the branch and
+   commit `dist/` (the PR's checklist says so).
    A second person — the studio owner or their named reviewer, never the
    person who made the change — approves it after checking the preview. Only
    then merge, set `meta.release.status` to `"approved"`, and tag `vX.Y.Z`.
