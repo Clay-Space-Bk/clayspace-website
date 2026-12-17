@@ -30,7 +30,8 @@ source of truth and are worth opening before non-trivial work:
 
 - **`output: "export"`.** No dynamic segments without `generateStaticParams`,
   no route handlers, no server actions, no `next/headers`. Adding one fails the
-  build — that is the point.
+  build — that is the point. (One exception: `src/app/content-snapshot.json/`
+  is a `force-static` GET handler, prerendered to a file like `robots.ts`.)
 - **`images: { unoptimized: true }`** is required; the export fails without it.
 - **Never commit `.env`.** The website receives no database credentials and no
   auth secret, ever. Studio ONE holds those and stays local.
@@ -115,6 +116,21 @@ source of truth and are worth opening before non-trivial work:
   `/assets/` strings — those need a post-build pass.
 - **`clayspace-light` on `<html>` and the selector in `_light.scss` must
   match.** Rename both or neither.
+
+- **A bad snapshot fails the production build.** With `CONTENT_SNAPSHOT_URL`
+  set, an unreachable, non-200, non-JSON, off-contract or `kind:"preview"`
+  snapshot stops `next build` (`src/lib/content/policy.ts`); a red deploy
+  beats a site that silently reverted. `CONTENT_ALLOW_FALLBACK=1` is the
+  emergency override, `CONTENT_ALLOW_PREVIEW=1` is for the preview deploy
+  only. With no URL nothing changes. Every page carries
+  `<meta name="content-snapshot">`; `/content-snapshot.json` says the same.
+- **Editable text is catalogued.** Page copy Studio ONE can change lives in
+  `COPY_SLOTS` (`src/lib/content/slots.ts`, `npm run content:slots`); SEO
+  pages in `SEO_PAGES`, read via `generateMetadata = () => pageMetadata(path)`.
+  Change page text that is a slot in both places — `npm test` and
+  `npm run check:slots -- out` (CI) fail when they drift. Pass a client
+  component published copy only via `copyProps()` so an unpublished build's
+  flight data is unchanged.
 
 ## Where things live
 

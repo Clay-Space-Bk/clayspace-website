@@ -154,7 +154,7 @@ Classes, workshops, camps, events, the team, the nav's labels and a few
 blocks of page copy can come from a **published snapshot** that Studio ONE
 writes. The shape is the contract in
 [`contracts/website-content.schema.json`](contracts/website-content.schema.json)
-(JSON Schema 2020-12, v1.1), shared with Studio ONE — change it there, by
+(JSON Schema 2020-12, v1.2), shared with Studio ONE — change it there, by
 agreement, never here alone. Published content only: no drafts, no member
 data, no credentials.
 
@@ -167,18 +167,47 @@ build. Two server-only settings (never `NEXT_PUBLIC_`):
 |---|---|
 | `CONTENT_SNAPSHOT_URL` | https URL of the published snapshot JSON |
 | `CONTENT_SNAPSHOT_FILE` | a local snapshot file, for dev and tests. Wins if both are set |
+| `CONTENT_STRICT` | `1`: a bad `CONTENT_SNAPSHOT_FILE` fails the build too (dev/CI) |
+| `CONTENT_ALLOW_PREVIEW` | `1` on the **preview deploy only**: accept a `kind: "preview"` snapshot |
+| `CONTENT_ALLOW_FALLBACK` | **emergency override**: `1` builds from the built-in content when the snapshot fails, instead of failing. Remove it afterwards |
 
-**The fallback is the guarantee.** No setting, a network error, a non-200,
-a body that isn't JSON, or one that fails the schema — any of these builds
-the site from its built-in content (`src/lib/content/fallback.ts`), which is
-exactly what rendered before snapshots existed. The loader never throws, so
-a bad snapshot cannot break a deploy. The build log always says which one it
-used, in one line:
+**Fail loud when a URL is set (WBS N5).** `resolveContent()` never throws:
+no setting, a network error, a non-200, a body that isn't JSON, or one that
+fails the schema each resolve to the built-in content
+(`src/lib/content/fallback.ts`) with a reason. `loadContent()` then applies
+the policy in `src/lib/content/policy.ts`:
+
+| Configured | Snapshot can't be used | Why |
+|---|---|---|
+| nothing | built-in content, one `[content]` line | dev, CI, forks: exactly the site before snapshots |
+| `CONTENT_SNAPSHOT_URL` (production) | **the build fails** (non-zero exit, red Vercel deploy) | a site that silently went back to old content is worse than a failed deploy: the last good deploy stays live |
+| `CONTENT_SNAPSHOT_FILE` (dev) | built-in content with a warning; **fails** with `CONTENT_STRICT=1` | local work shouldn't be blocked by a broken file |
+| any + `CONTENT_ALLOW_FALLBACK=1` | built-in content and a loud warning | emergency only — e.g. Blob is down and a code fix must ship |
+
+A snapshot with `kind: "preview"` (contract v1.2) carries drafts. It is
+refused — treated as unusable, so it fails a URL build — unless
+`CONTENT_ALLOW_PREVIEW=1`, which only the preview deploy sets. The build log
+says what happened:
 
 ```
-[content] Using snapshot 2027-spring-01 from CONTENT_SNAPSHOT_URL, published … by …
-[content] Using built-in content: CONTENT_SNAPSHOT_URL (https://…) answered HTTP 404.
+[content] Using snapshot 2027-spring-01 from CONTENT_SNAPSHOT_URL, published … by ….
+[content] Build stopped: CONTENT_SNAPSHOT_URL (https://…) answered HTTP 404.
+[content] CONTENT_SNAPSHOT_URL is set, so a snapshot that cannot be used fails the build … set CONTENT_ALLOW_FALLBACK=1 …
 ```
+
+The error rejects `loadContent()`, so every page that awaits it fails to
+prerender and `next build` exits 1.
+
+**Which snapshot is live.** Every page carries
+`<meta name="content-snapshot" content="<snapshotId>">` and
+`<meta name="content-snapshot-kind" content="published|preview|builtin">`
+(the root layout's `generateMetadata`; `builtin` for the built-in content),
+and the build writes `/content-snapshot.json` —
+`{ "snapshotId", "publishedAt", "kind" }`, `publishedAt` null for built-in —
+from a `force-static` GET handler (`src/app/content-snapshot.json/route.ts`),
+prerendered to `out/content-snapshot.json`. Studio ONE reads either to show
+which snapshot the site is serving. Before launch, both sit behind the admin
+gate on Vercel like every other path.
 
 Only the URL's origin is logged, so a signed URL's token stays out of build
 logs.
@@ -231,7 +260,8 @@ is why it starts from an import of the built-in content (below).
 | Team | `src/lib/content/builtin/team.ts` | `/team`, `/about#team` (the "Admin Team" group) | `group` and `pronouns` from the snapshot (v1.1); when absent, code-side from `TEAM_META` via `teamMetaFor` — by person `id`, else name + role, else a name only one built-in person has (Studio ONE's ids are UUIDs). Groups render in the built-in order, then new group names in order of their first person, then a trailing "Team" group for unmatched people with no group. An empty `pronouns` string shows none. A published `photo` (an `<img>` with its `alt`) and `bio` render in the person's cell (`TeamExtras.tsx`) |
 | Events | none — see below | `/events` "Upcoming" section, only if an event hasn't ended by build time | sorted and filtered by `startsAt`; the card shows `whenLabel` (v1.1) when it is non-blank, else the formatted `startsAt`. `image` renders as an `<img>` with its `alt`; `body` sits behind a "Details" disclosure |
 | Nav | `src/components/clayspace/navData.ts` (as a snapshot: `src/lib/content/builtin/nav.ts`) | `ClayNavRail`, `ClayMegaMenu`, via `NavContext` from `src/app/layout.tsx` | snapshot sets labels, order, links (paths may end in `#fragment`, v1.1); icons, blurbs, photos, CTAs and sub-menu groups stay code-side. A published item finds its built-in one by id, else by normalized href (no trailing slash; top level ignores the `#fragment`, children keep it; only if exactly one built-in item has it), else by the slug of its label (`resolveNav`). Studio ONE's ids are UUIDs, so the id alone is never relied on |
-| Page copy | at each `copy()` call site | see slots below | `pages[].path` + block key |
+| Page copy | `COPY_SLOTS` in `src/lib/content/slots.ts` (and inline at each use) | see slots below | `pages[].path` + block key |
+| Page SEO | `SEO_PAGES` in `src/lib/content/slots.ts` | the page's `<title>`, description, Open Graph, Twitter card | `pages[].path` → `seo` |
 
 The recurring list on `/events` ("Annual & recurring") stays page copy: it
 has no dates. Studio ONE can publish a recurring event with `whenLabel`
@@ -244,20 +274,58 @@ are their slugged labels) and the team with groups and pronouns. Resolving
 that nav gives back `navData.ts` exactly, so a build without a snapshot
 renders the same markup as before.
 
-**Page copy slots.** `copy(path, key, fallback)` in `src/lib/content/copy.ts`
-returns the published block, or `fallback` when there is none (blank counts
-as none). Wired today:
+**Page copy slots (WBS N4).** Every editable piece of text is catalogued in
+`src/lib/content/slots.ts` (`COPY_SLOTS`: path, key, label, maxLength,
+fallback, `multiline`, and for ProgramMain section bodies the built-in
+`section` heading). `npm run content:slots` prints the catalog as JSON —
+copy slots plus the SEO pages and limits — so Studio ONE offers exactly
+these. 29 slots on 12 pages:
 
-| Path | Key | What |
-|---|---|---|
-| `/` | `hero.title` | home hero H1; `\n` marks each line break |
-| `/classes` `/workshops` `/events` `/clay-camp` `/after-school-program` | `hero.title` | the `ProgramMain` H1 |
-| same | `lede` | the `ProgramMain` intro paragraph |
+| Path | Keys |
+|---|---|
+| `/` | `hero.title` (multiline), `amenities.body` (multiline) |
+| `/classes` | `hero.title`, `lede` (empty today: publishing one adds the paragraph), `privateLessons.body` |
+| `/workshops` | `hero.title`, `lede` |
+| `/clay-camp` | `hero.title`, `lede`, `whatToExpect.body` |
+| `/after-school-program` | `hero.title`, `lede`, `semester.body` |
+| `/events` | `hero.title`, `lede`, `hostWithUs.body` |
+| `/membership` | `hero.title`, `lede`, `beforeYouApply.body` |
+| `/about` | `hero.title`, `story.heading`, `story.body` |
+| `/team` | `hero.title`, `lede` |
+| `/cafe` | `hero.title` |
+| `/contact` | `hero.title`, `visit.heading` |
+| `/shop` | `hero.title`, `lede` |
 
-To add a slot: choose a key matching `^[a-z][a-zA-Z0-9.]{0,60}$`, call
-`await copy("/path", "key", "today's text")` in the page's server component,
-pass the string down as a prop, and add it to this table and to the comment
-in `copy.ts` so Studio ONE can offer it. Unknown keys are ignored.
+Not slots, on purpose: legal and policy text (cancellations, refunds, fees),
+prices, booking and ticket links. In a multiline slot `\n` is a line break.
+`maxLength` is the editor's limit (Studio ONE enforces it; the site renders
+what the contract allows). Blank values count as unset.
+
+How pages read them: `copy(path, key, fallback)` for one string in a server
+component; `programCopyFrom()` on ProgramMain pages (H1, lede, section
+bodies found by built-in heading); and for client components
+`pageCopy(path)` → only the *published* values, passed with
+`{...copyProps(values)}` so the prop is absent when nothing is published,
+read with `slotText(copy)(key, fallback)` from `slot-text.tsx`. Absent props
+keep the HTML and its flight data exactly as before.
+
+To add a slot: choose a key matching `^[a-z][a-zA-Z0-9.]{0,60}$`, add it to
+`COPY_SLOTS` with today's text as `fallback`, and read it as above. `npm
+test` fails if a fallback isn't found in the code; `npm run check:slots --
+out` (in CI, after the build) fails if it isn't what the export shows; with
+`--snapshot tests/fixtures/content/valid-all-slots.json` on a build from
+that file, it checks every slot and SEO field round-trips to the page.
+
+**Page SEO (WBS X3).** `pages[].seo { title ≤70, description ≤160, image }`
+overrides a page's metadata. Each SEO page exports
+`generateMetadata = () => pageMetadata("/path")` (`src/lib/content/seo.ts`).
+Nothing published → exactly the built-in title and description, with the
+root layout's Open Graph and Twitter blocks as before. Published → the
+title and description replace `<title>`, `description`, `og:*` and
+`twitter:*`; `image` becomes `og:image` and `twitter:image` with its `alt`
+(otherwise the site default image and alt); `og:url` is the page's URL.
+Static: `generateMetadata` is prerendered. `/about`'s built-in description
+is 161 characters, one over the contract's limit; it is kept as is.
 
 **Checking a snapshot.** `npm run check:content -- snapshot.json` validates
 any file against the contract. `npm run content:fallback` prints the built-in

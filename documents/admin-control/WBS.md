@@ -49,7 +49,9 @@ Score: **20** (Dec 16) → **64** reviewed (Dec 17) → **72** (Step 1) → **80
 | N2 | Rendered preview: preview snapshot to Blob path, preview deploy hook, URL in Publish screen | 2 | 10 | Agents | C6 | Staff open a Vercel preview showing their drafts on real pages; live site untouched |
 | N3 | Two-person design release: `github=` per account, per-account permissions, CODEOWNERS, approver ≠ requester check | 1 | 5 | Agents + Chris (CODEOWNERS) | C3, C7 | A release PR requested by X can't be approved by X |
 | N4 | ~25 editable text slots across main pages; class body readable without hover | 1 | 6 | Agents | — | Each slot round-trips Studio ONE → site; keyboard/touch shows class body |
+| | *Status (Dec 17, branch `copy-seo-failloud`): site side done — 29 slots on 12 pages in `src/lib/content/slots.ts`, `npm run content:slots` catalog; class body opens on focus, touch and a Details toggle. Studio ONE still has to offer the catalog.* | | | | | |
 | N5 | Fail loud: build fails on bad/unreachable snapshot when URL set; `content-snapshot` meta; Studio ONE shows live snapshot id | 0.5 | 3 | Agents | — | Broken snapshot → red Vercel build; Studio ONE shows which snapshot is live |
+| | *Status (Dec 17, `copy-seo-failloud`): site side done — URL builds fail on any bad/preview snapshot (`CONTENT_ALLOW_FALLBACK=1` override); `content-snapshot` meta + `/content-snapshot.json`. Studio ONE read-back not done.* | | | | | |
 | N6 | Live Blob upload + one real publish | 0.5 | 2 | Chris + agent | C2, C6 | Image served from Blob; site rebuilt from Blob snapshot |
 | | **Subtotal** | **8** | **26.5** | | | |
 
@@ -60,6 +62,7 @@ Score: **20** (Dec 16) → **64** reviewed (Dec 17) → **72** (Step 1) → **80
 | X1 | Page sections: contract v1.2 `sections`; Studio ONE editor; site honours order/visibility | 3 | 16 | Step 1 | Hiding/reordering a section on 3 pages works end to end; no-snapshot export unchanged |
 | X2 | Scheduled publishing: `publishAt`, early publish hidden-until, daily Vercel cron rebuild | 2 | 6 | N5 | An item scheduled for tomorrow appears after the next daily build, not before |
 | X3 | SEO panel: per-page title/description/image with length checks | 1 | 5 | X1 | Values appear in page `<head>`; limits enforced |
+| | *Status (Dec 17, `copy-seo-failloud`): site side done — `pages[].seo` → title, description, og/twitter image + alt on 12 pages, in the slot catalog. Studio ONE panel not done.* | | | | |
 | X4 | Writing help: draft-only suggestions, audited `assist` | 1 | 6 | — | Suggestion saved as draft; can't publish; audit row present |
 | X5 | Optional two-person content publish | 1 | 3 | staff accounts exist | With the setting on, a sole editor can't publish own change |
 | | **Subtotal** | **8** | **36** | | |
