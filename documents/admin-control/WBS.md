@@ -172,6 +172,64 @@ brought. Together:
 | V1 | Run `eval/run-e2e.sh`; update the sheet | 0.5 |
 | V2 | Independent reviewer re-scores against [EVAL](EVAL.md) | 3 |
 
+## 5. Path to 100 (agreed Dec 17)
+
+From the reviewed 73.5. Part 1 is what the current rubric still withholds;
+Part 2 is the Step 3 rubric (EVAL §2, rows Y1–Y17). Live status is the sheet
+tab "Path to 100".
+
+### Part 1 — 73.5 → 80 (+6.5)
+
+| # | Task | Pts | Hours | Owner | Rubric |
+|---|---|---|---|---|---|
+| 1 | Push `admin-80`, open PR into `main` | — | 0.25 | Chris | — |
+| 2 | Review and merge Studio ONE #9 → #10/#11 → #12 → #17 | — | 2 | Chris | — |
+| 3 | Merge the website PR into `main` | — | 0.25 | Chris | — |
+| 4 | Ruleset on clayspace-website | 1 | 0.25 | Chris | S3 |
+| 5 | Ruleset on clayspace-studio-one | 1 | 0.25 | Chris | S3 |
+| 6 | Ruleset on clayspace-tokens | 1 | 0.25 | Chris | S3 |
+| 7 | Release bot account + `GITHUB_TOKEN` | — | 0.5 | Chris | D4 |
+| 8 | Tokens repo: GitHub App + `main`-only environment | — | 0.5 | Chris | D4 |
+| 9 | Tokens repo: workflows, CODEOWNERS, `release-pushers`, rulesets | — | 0.75 | Chris | D4 |
+| 10 | `ADMIN_USERS` `github=`/`perms=`; tokens README step 7 | 1 | 0.5 | Chris | D4 |
+| 11 | Public Blob store; `WEBSITE_BLOB_TOKEN` | — | 0.25 | Chris | D5/U2 |
+| 12 | Publish deploy hook; production `CONTENT_SNAPSHOT_URL` | — | 0.25 | Chris | D5 |
+| 13 | Migrations, setup SQL, passwords, import content | — | 0.75 | Chris | — |
+| 14 | One real upload and publish, checked live | 1 | 0.5 | Chris + Claude | D5, U2 |
+| 15 | Private preview store, preview hook, `preview` branch, 3 env vars | — | 0.75 | Chris | U4 |
+| 16 | One real preview, confirmed private | 1 | 0.5 | Chris + Claude | U4 |
+| 17 | `VERCEL_DEPLOY_HOOK_URL` secret; run daily rebuild once | 0.5 | 0.25 | Chris | X2 |
+| 18 | Independent review 4 | — | 3 | Agents | all |
+| | **Part 1** | **6.5** | **11.75** | | |
+
+### Part 2 — 80 → 100 (+20)
+
+| # | Task | Pts | Hours | Owner | Rubric |
+|---|---|---|---|---|---|
+| 19 | Launch on clayspacebk.com, `SITE_PUBLIC=1`, retire shared password | 2 | 2 | Chris + agents | Y1 |
+| 20 | Studio ONE backups + tested restore | 1 | 4 | Agents | Y2 |
+| 21 | Playwright tests of Studio ONE screens in CI | 2 | 10 | Agents | Y3 |
+| 22 | Accessibility audit + fixes (WCAG AA) | 1 | 6 | Agents | Y4 |
+| 23 | Approve button for two-person publish | 1 | 4 | Agents | Y5 |
+| 24 | Staff accounts; hand over roles | 1 | 1 | Chris | Y6 |
+| 25 | Staff guide + 30-minute training | 1 | 5 | Agents + Chris | Y7 |
+| 26 | One-click publish rollback | 1 | 5 | Agents | Y8 |
+| 27 | Media library: replace, where-used, unused, strip EXIF | 1 | 6 | Agents | Y9 |
+| 28 | Events from Sawyer | 2 | 10 | Agents | Y10 |
+| 29 | Classes from Sawyer | 1 | 8 | Agents | Y11 |
+| 30 | Vercel firewall rate limit on sign-in | — | 0.5 | Chris | — |
+| 31 | Deploy and stale-site alerts | 1 | 4 | Agents | Y12 |
+| 32 | Pre-publish link check | 1 | 4 | Agents | Y13 |
+| 33 | Responsive image sizes on upload | 1 | 6 | Agents | Y14 |
+| 34 | Footer and secondary nav editable | 1 | 5 | Agents | Y15 |
+| 35 | Audit log export + retention | 1 | 2 | Agents | Y17 |
+| 36 | Cross-repo CI runs the eval | 1 | 6 | Agents | Y16 |
+| | **Part 2** | **20** | **88.5** | | |
+
+Blockers: Part 1 is almost all Chris's accounts. Tasks 28–29 need Sawyer's
+API documentation (the client's endpoints are still placeholders). Tasks
+19 and 24 need DNS access and the staff's emails.
+
 ## Totals
 
 | Block | Hours |
@@ -180,6 +238,8 @@ brought. Together:
 | Step 1 agent work (N2–N6) | 26 |
 | Step 2 agent work (X1–X5) | 36 |
 | Verification (×2) | 7 |
-| **All** | **≈ 74** |
+| **All, to 80 (original plan)** | **≈ 74** |
+| Path to 100, Part 1 (§5) | 11.75 |
+| Path to 100, Part 2 (§5) | 88.5 |
 
 Critical path to 72: C3 (0.5 h) + C6 → N2 (10 h) → V2. N3–N5 run in parallel.

@@ -46,8 +46,33 @@ and result). Partial credit is allowed only with a stated reason. Rows marked
 | X4 Writing help | 1 | Suggestions saved as drafts only; audited; never publishes |
 | X5 Two-person publish | 1 | Setting blocks a sole editor publishing their own change |
 
-Score = 20 + sum of awarded points. The rubric covers 80; the last 20 points
-are not yet defined.
+### Step 3 rows (20 points, 80 → 100, added Dec 17)
+
+Agreed with Chris on Dec 17. WBS §5 and the sheet tab "Path to 100" carry the
+tasks, hours and owners. *Live* rows need real accounts or real staff.
+
+| Row | Pts | Full credit requires |
+|---|---|---|
+| Y1 Launch | 2 | *Live:* `SITE_PUBLIC=1` on clayspacebk.com; every public page 200 on the real domain; `/admin/*` still gated; `ADMIN_PASSWORD` removed |
+| Y2 Backups | 1 | Nightly Studio ONE database backup off the machine; a restore drill into a scratch database passes and is documented |
+| Y3 Browser tests | 2 | Playwright drives create, edit, upload, preview, publish, restore and access in Studio ONE; runs in CI on every PR |
+| Y4 Accessibility | 1 | Studio ONE website screens pass axe with no serious issues; the whole edit-and-publish flow works by keyboard alone |
+| Y5 Approve button | 1 | A reviewer can approve a changed item without editing it; approval is audited and satisfies two-person publish; approver ≠ last editor enforced |
+| Y6 Staff accounts | 1 | *Live:* Janine, Olive, Gabrielle and Raphael sign in with their own accounts and roles; Chris's temporary extra roles removed |
+| Y7 Guide and training | 1 | Staff guide published; each staff member has made and published (or had approved) one real change |
+| Y8 Roll back a publish | 1 | One action restores the previous published snapshot, audited, and triggers a rebuild; tested end to end |
+| Y9 Media library | 1 | Replace an image everywhere, see where it's used, remove unused ones (blocked while used), strip EXIF location on upload |
+| Y10 Events from Sawyer | 2 | Sawyer events sync into Studio ONE as drafts and reach the site; no double entry; sync failures visible. Depends on Sawyer's API |
+| Y11 Classes from Sawyer | 1 | Same for class listings, keeping booking links in step. Depends on Sawyer's API |
+| Y12 Alerts | 1 | A failed deploy, or the live site behind the latest publish for over 30 minutes, notifies Chris; tested by forcing each |
+| Y13 Link check | 1 | Publish checks booking, ticket and image links and blocks broken ones with an item-level error |
+| Y14 Image sizes | 1 | Uploads produce responsive sizes; the site serves them with `srcset`; total image weight on the home page drops measurably |
+| Y15 Footer and secondary nav | 1 | Footer and secondary links editable through an additive contract change, validated both sides; no-snapshot export unchanged |
+| Y16 Cross-repo CI | 1 | Every PR in either repo runs the end-to-end eval against the other repo's main and must pass |
+| Y17 Audit export and retention | 1 | Owners export the audit log as CSV for a date range; a documented retention rule is enforced without breaking append-only history |
+
+Score = 20 + sum of awarded points (maximum 100). If Sawyer's API can't
+support Y10/Y11, replace those 3 points with rows agreed in writing first.
 
 ## 3. Results so far
 
