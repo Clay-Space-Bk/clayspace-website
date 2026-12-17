@@ -1,7 +1,12 @@
 import { ArrowFourteen } from '@/svg';
 import Link from 'next/link';
+import { Fragment } from 'react';
 
-const StartupAgencyHero = () => {
+/** Built-in hero heading. Published copy can replace it: page "/", block "hero.title". "\n" breaks a line. */
+export const HERO_TITLE = "Clay Space is a ceramic center\noffering memberships, classes\n& community events for all ages\nin Greenpoint, Brooklyn.";
+
+const StartupAgencyHero = ({ title = HERO_TITLE }: { title?: string }) => {
+    const lines = title.split("\n");
     return (
         <div className="st-hero-area st-hero-ptb tp-bounce-trigger p-relative">
             <div className="st-hero-border">
@@ -28,10 +33,9 @@ const StartupAgencyHero = () => {
                     <div className="col-xl-12">
                         <div className="st-hero-heading-box z-index-1">
                             <h1 className="clay-hero-line">
-                                Clay Space is a ceramic center <br />
-                                offering memberships, classes <br />
-                                &amp; community events for all ages <br />
-                                in Greenpoint, Brooklyn.
+                                {lines.map((line, i) => (
+                                    <Fragment key={i}>{i > 0 && <br />}{i < lines.length - 1 ? `${line} ` : line}</Fragment>
+                                ))}
                             </h1>
                         </div>
                     </div>
