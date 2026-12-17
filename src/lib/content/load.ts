@@ -15,6 +15,8 @@
    -------------------------------------------------------------------------- */
 
 import { readFile } from "node:fs/promises";
+import { get as httpGet } from "node:http";
+import { get as httpsGet } from "node:https";
 import { fallbackSnapshot } from "./fallback";
 import type { ContentSnapshot } from "./types";
 import { validateSnapshot } from "./validate";
@@ -39,8 +41,44 @@ export interface LoaderDeps {
     timeoutMs: number;
 }
 
+const MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * A plain Node GET. Deliberately not `fetch`: Next patches the global fetch
+ * and keeps build-time responses in .next/cache/fetch-cache, which survives
+ * between builds (and Vercel restores it), so a rebuild would serve the old
+ * snapshot. Opting out with `cache: "no-store"` would make every page dynamic
+ * and break the static export. Follows up to 3 redirects; caps the body.
+ */
+function nodeGet(url: string, init: { signal: AbortSignal; headers: Record<string, string> }, redirects = 3): ReturnType<LoaderDeps["fetch"]> {
+    return new Promise((resolve, reject) => {
+        const get = url.startsWith("https:") ? httpsGet : httpGet;
+        const req = get(url, { headers: init.headers, signal: init.signal }, (res) => {
+            const status = res.statusCode ?? 0;
+            if (status >= 300 && status < 400 && res.headers.location && redirects > 0) {
+                res.resume();
+                resolve(nodeGet(new URL(res.headers.location, url).toString(), init, redirects - 1));
+                return;
+            }
+            const chunks: Buffer[] = [];
+            let size = 0;
+            res.on("data", (c: Buffer) => {
+                size += c.length;
+                if (size > MAX_BYTES) { req.destroy(new Error(`response is over ${MAX_BYTES} bytes`)); return; }
+                chunks.push(c);
+            });
+            res.on("end", () => {
+                const body = Buffer.concat(chunks).toString("utf8");
+                resolve({ ok: status >= 200 && status < 300, status, text: () => Promise.resolve(body) });
+            });
+            res.on("error", reject);
+        });
+        req.on("error", reject);
+    });
+}
+
 const defaultDeps: LoaderDeps = {
-    fetch: (url, init) => fetch(url, init),
+    fetch: nodeGet,
     readFile: (path) => readFile(path, "utf8"),
     timeoutMs: 15_000,
 };
