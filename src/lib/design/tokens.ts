@@ -20,6 +20,11 @@ export type Release = {
     changes: string[];
     /** Who opened the release PR from designer mode: the signed-in admin, from their session. */
     requestedBy?: string;
+    /**
+     * The requester's GitHub login, from their ADMIN_USERS entry. clayspace-tokens'
+     * release-approval check refuses an approval from this login.
+     */
+    requestedByGithub?: string;
 };
 export type TokenSource = {
     meta: { name?: string; source: string; version?: string; release?: Release };

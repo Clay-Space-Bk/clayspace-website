@@ -228,6 +228,12 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
     const back = () => { const prev = undo.at(-1); if (prev) { setUndo((u) => u.slice(0, -1)); setTokens(prev); } };
 
     const preview = PAGES.find(([h]) => h === view)?.[1];
+    // Display only: the proxy and release.ts refuse these on their own.
+    const cantRelease = !session ? null
+        : !session.named ? "The shared admin login can't open release PRs. Use the download, or sign in with a named account."
+        : !session.perms.includes("release") ? `${session.username} doesn't have the release permission. Use the download and hand it to someone who does.`
+        : !session.github ? `${session.username} has no GitHub login on record, so a release PR can't be opened. Use the download for now.`
+        : null;
 
     return (
         <div className="cs-dm">
@@ -284,10 +290,11 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
                         Required. Nothing goes live from here: both buttons make a release candidate marked
                         &ldquo;awaiting approval&rdquo; in a PR in clayspace-tokens (the download is for opening it by hand).
                         A second person approves it before it is tagged and synced to the site.
-                        {session && <> The PR records that {session.username} requested it.</>}
+                        {session && <> The PR records that {session.username}{session.github ? <> (GitHub {session.github})</> : null} requested it, and {session.github ? "that login" : "they"} can&rsquo;t approve it.</>}
                     </p>
+                    {cantRelease && <p className="cs-dm-panel-note" role="note">{cantRelease}</p>}
                     <div className="cs-dm-release-actions">
-                        <button type="button" className="cs-dm-release-go" onClick={openPr} disabled={notes.trim().length < NOTES_MIN || !!pr.busy}>
+                        <button type="button" className="cs-dm-release-go" onClick={openPr} disabled={notes.trim().length < NOTES_MIN || !!pr.busy || !!cantRelease}>
                             {pr.busy ? "Opening PR…" : "Open release PR"}
                         </button>
                         <button type="button" className="cs-dm-release-go cs-dm-release-alt" onClick={exportJson} disabled={notes.trim().length < NOTES_MIN}>

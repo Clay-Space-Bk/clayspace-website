@@ -21,9 +21,16 @@ import { NOTES_MAX, NOTES_MIN, PACKAGE_SOURCE, clone, compareSemver, diff, leave
    The token is sent only to api.github.com and never logged or echoed.
 
    Who asked: the proxy passes the signed-in admin from the verified session
-   cookie. It goes into the PR body ("Requested by"), the commit message and
-   meta.release.requestedBy. Anything the request body says about who is
-   asking is ignored.
+   cookie, with their GitHub login and permissions from ADMIN_USERS. Both
+   names go into the PR body ("Requested by"), the commit message and
+   meta.release.requestedBy / requestedByGithub. Anything the request body
+   says about who is asking is ignored.
+
+   Two people: only a named account with the `release` permission and a
+   GitHub login (`;github=` in ADMIN_USERS) may open a release PR. The shared
+   login names no one, so it is refused. clayspace-tokens' required
+   `release-approval` check (documents/admin-control/tokens-repo/) then fails
+   until someone other than requestedByGithub approves the PR.
    -------------------------------------------------------------------------- */
 
 export const DEFAULT_TOKENS_REPO = "Clay-Space-Bk/clayspace-tokens";
@@ -32,8 +39,11 @@ export const MAX_BODY_BYTES = 256 * 1024;
 const API = "https://api.github.com";
 
 type Change = { path: string; from: string; to: string };
-/** The signed-in admin. `named`: a person from ADMIN_USERS, not the shared login. */
-export type Requester = { username: string; named: boolean };
+/**
+ * The signed-in admin. `named`: a person from ADMIN_USERS, not the shared
+ * login. `github` and `perms` come from their ADMIN_USERS entry.
+ */
+export type Requester = { username: string; named: boolean; github?: string; perms?: readonly string[] };
 export type ReleaseInput = { notes: string; tokens: TokenSource; version: string; changes: Change[] };
 type Fail = { ok: false; status: number; error: string };
 type Result<T> = { ok: true; value: T } | Fail;
@@ -107,7 +117,10 @@ export function planRelease(input: ReleaseInput, repoTokens: TokenSource, repoVe
     const changes = diff(repoTokens, edited);
     if (!changes.length) return fail(409, `clayspace-tokens v${repoVersion} already has these values.`);
     const tokens = withRelease(repoTokens, edited, input.version, repoVersion, input.notes);
-    if (requestedBy) tokens.meta.release!.requestedBy = requestedBy.username;
+    if (requestedBy) {
+        tokens.meta.release!.requestedBy = requestedBy.username;
+        if (requestedBy.github) tokens.meta.release!.requestedByGithub = requestedBy.github;
+    }
     return { ok: true, value: { tokens, changes } };
 }
 
@@ -136,7 +149,8 @@ export function bumpPackageVersion(raw: string, version: string): string {
 const code = (s: string) => `\`${s.replace(/`/g, "'")}\``;
 
 /** "Requested by" as the PR and commit show it. The shared login says it isn't a person. */
-export const requestedByLine = (r: Requester) => `Requested by: ${code(r.username)}${r.named ? "" : " (the shared admin login, not a named person)"}`;
+export const requestedByLine = (r: Requester) =>
+    `Requested by: ${code(r.username)}${r.github ? ` (GitHub ${code(r.github)})` : ""}${r.named ? "" : " (the shared admin login, not a named person)"}`;
 
 export function prBody(version: string, previous: string, notes: string, changes: Change[], requestedBy?: Requester): string {
     return [
@@ -155,7 +169,7 @@ export function prBody(version: string, previous: string, notes: string, changes
         "",
         "### Before merging — README, \"Releasing design changes from Admin\"",
         "",
-        "- [ ] Approved by someone other than the person who made the change, after checking the preview",
+        `- [ ] Approved by someone other than the person who made the change${requestedBy?.github ? ` (${code(requestedBy.github)})` : ""}, after checking the preview — the \`release-approval\` check enforces this`,
         "- [ ] `npm run build` run on this branch and `dist/` committed (`npm run check` passes)",
         `- [ ] After merging: set \`meta.release.status\` to \`"approved"\` and tag \`v${version}\``,
         `- [ ] Then on the website: \`npm run tokens:sync -- v${version}\` in a PR quoting these notes`,
@@ -281,6 +295,11 @@ const json = (body: unknown, status = 200) =>
  */
 export async function designRelease(req: Request, env: Record<string, string | undefined> = process.env, fetchImpl?: Fetch, requestedBy?: Requester | null): Promise<Response> {
     if (!requestedBy?.username) return json({ error: "Your session ended. Sign in again." }, 401);
+    // Two-person rule: the PR must name a person and their GitHub login, or
+    // nothing can check that the approver is someone else.
+    if (!requestedBy.named) return json({ error: "The shared admin login can't open release PRs: it names no one, so no one can check the approver is someone else. Sign in with a named account, or use the download." }, 403);
+    if (!requestedBy.perms?.includes("release")) return json({ error: `${requestedBy.username} can't open release PRs. Ask someone with the release permission, or use the download.` }, 403);
+    if (!requestedBy.github) return json({ error: `${requestedBy.username} has no GitHub login on record (add ;github=<login> to their ADMIN_USERS entry). Without it the tokens repo can't tell the approver from the requester.` }, 403);
     const token = (env.GITHUB_TOKEN ?? "").trim();
     if (!token) return json({ error: "Release PRs aren't set up on this host (GITHUB_TOKEN is unset). Download the file and open the PR by hand.", fallback: "download" }, 503);
     const repo = (env.TOKENS_REPO || DEFAULT_TOKENS_REPO).trim();

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdminSession } from "./useAdminSession";
+import { safeNextPath } from "@/lib/safe-next";
 
 /* /admin — where the admin lands after signing in to the pre-launch gate:
    designer mode (the style guide, editable through the design agent) or the
@@ -47,9 +48,8 @@ export default function AdminChooser() {
     const session = useAdminSession();
 
     useEffect(() => {
-        const n = new URLSearchParams(window.location.search).get("next") || "/";
         // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from the URL, an external system
-        setNext(n.startsWith("/") && !n.startsWith("//") ? n : "/");
+        setNext(safeNextPath(new URLSearchParams(window.location.search).get("next"), window.location.origin, ["/admin-login/"]));
     }, []);
 
     return (
@@ -62,8 +62,8 @@ export default function AdminChooser() {
             </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 340px))", gap: 22, justifyContent: "center", width: "100%" }}>
-                <Choice href="/admin/design/" icon={<DesignIcon />} title="Designer mode" dark
-                    text="The style guide, live. Ask the design agent to change colours, type and corners, preview them across the site, then export." />
+                {(!session || session.perms.includes("design")) && <Choice href="/admin/design/" icon={<DesignIcon />} title="Designer mode" dark
+                    text="The style guide, live. Ask the design agent to change colours, type and corners, preview them across the site, then export." />}
                 <Choice href={next} icon={<SiteIcon />} title="Live site"
                     text="Browse the website as visitors will see it." />
             </div>

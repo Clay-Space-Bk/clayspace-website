@@ -132,13 +132,12 @@ describe("proxy", () => {
         }
     });
 
-    test("release endpoint without GITHUB_TOKEN: 503 asking for the download", async () => {
+    test("the shared login may use designer mode but not open release PRs (403, even without GITHUB_TOKEN)", async () => {
         const cookie = await signIn();
+        assert.ok(passes(await proxy(req("/admin/design/", { cookie }))));
         const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: "{}" }));
-        assert.equal(res.status, 503);
-        const body = await res.json();
-        assert.equal(body.fallback, "download");
-        assert.match(body.error, /GITHUB_TOKEN/);
+        assert.equal(res.status, 403);
+        assert.match((await res.json()).error, /release/);
     });
 });
 
@@ -148,14 +147,18 @@ const NAMED = { "dev-engineer": "dev-engineer-test-pw", "operations-manager": "o
 type Name = keyof typeof NAMED;
 const SESSION_SECRET = "session-secret-for-tests-0123456789";
 let LINES: Record<Name, string>;
-const usersEnv = (names: Name[] = Object.keys(NAMED) as Name[]) => names.map((n) => LINES[n]).join("\n");
+/* What each test account may do: dev-engineer is a legacy entry (design only);
+   super-admin has no perms= and so gets everything; operations-manager is
+   given release explicitly. */
+const ATTRS: Record<Name, string> = { "dev-engineer": "", "operations-manager": ";github=ops-gh;perms=design+release", "product-owner": ";github=po-gh", "super-admin": ";github=Chris-GH" };
+const usersEnv = (names: Name[] = Object.keys(NAMED) as Name[], attrs: Partial<Record<Name, string>> = {}) => names.map((n) => LINES[n] + (attrs[n] ?? ATTRS[n])).join("\n");
 
 const login = (username: string, password: string) =>
     proxy(req("/admin-login/", { method: "POST", body: new URLSearchParams({ username, password, next: "/" }) }));
 const failed = (res: Response) => res.status === 303 && /error=1/.test(res.headers.get("location") ?? "") && !res.headers.get("set-cookie");
 const whoAmI = async (cookie?: string) => {
     const res = await proxy(req("/admin/session/", { cookie }));
-    return res.status === 200 ? (await res.json()) as { username: string; named: boolean } : res.status;
+    return res.status === 200 ? (await res.json()) as { username: string; named: boolean; perms: string[]; github: string | null } : res.status;
 };
 
 describe("proxy with ADMIN_USERS", () => {
@@ -174,7 +177,10 @@ describe("proxy with ADMIN_USERS", () => {
                 const cookie = await signIn(name, pw);
                 assert.match(cookie, new RegExp(`^cs_admin=v2\\.${name}\\.\\d+\\.[A-Za-z0-9_-]+$`));
                 assert.ok(passes(await proxy(req("/admin/design/", { cookie }))), name);
-                assert.deepEqual(await whoAmI(cookie), { username: name, named: true });
+                const me = await whoAmI(cookie);
+                assert.ok(typeof me === "object");
+                assert.equal(me.username, name);
+                assert.equal(me.named, true);
             }
         }
     });
@@ -253,22 +259,147 @@ describe("proxy with ADMIN_USERS", () => {
         const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody({ requestedBy: "mallory", username: "mallory" })) }));
         assert.equal(res.status, 201);
         const pr = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/pulls"))!;
-        assert.match(String(pr.body!.body), /^Requested by: `operations-manager`$/m);
+        assert.match(String(pr.body!.body), /^Requested by: `operations-manager` \(GitHub `ops-gh`\)$/m);
         const tok = gh.calls.find((c) => c.method === "PUT" && c.url.endsWith("/contents/tokens.json"))!;
         assert.equal((JSON.parse(unb64(String(tok.body!.content))) as TokenSource).meta.release!.requestedBy, "operations-manager");
         assert.ok(!JSON.stringify(gh.calls).includes("mallory"));
     });
 
-    test("legacy mode: the release PR says it came from the shared login", async (t) => {
+    test("legacy mode: the shared login can't open a release PR — it names no one to keep from approving", async (t) => {
         env({ ADMIN_USERS: undefined, GITHUB_TOKEN: "ghp_test" });
         const gh = fakeGitHub();
         t.mock.method(globalThis, "fetch", gh.fetchImpl);
         const cookie = await signIn();
-        assert.deepEqual(await whoAmI(cookie), { username: "admin", named: false });
+        assert.deepEqual(await whoAmI(cookie), { username: "admin", named: false, perms: ["design"], github: null });
         const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody({ requestedBy: "dev-engineer" })) }));
-        assert.equal(res.status, 201);
-        const pr = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/pulls"))!;
-        assert.match(String(pr.body!.body), /Requested by: `admin` \(the shared admin login, not a named person\)/);
+        assert.equal(res.status, 403);
+        assert.equal(gh.calls.length, 0);
+    });
+
+    /* ---- permissions ---- */
+
+    test("/admin/session/ reports perms and GitHub login from ADMIN_USERS", async () => {
+        const expect: Record<Name, [string[], string | null]> = {
+            "dev-engineer": [["design"], null], "operations-manager": [["design", "release"], "ops-gh"],
+            "product-owner": [["design"], "po-gh"], "super-admin": [["design", "release"], "chris-gh"],
+        };
+        for (const [name, [perms, github]] of Object.entries(expect)) {
+            assert.deepEqual(await whoAmI(await signIn(name, NAMED[name as Name])), { username: name, named: true, perms, github }, name);
+        }
+    });
+
+    test("a design-only account gets 403 on release, before GitHub is called; release accounts get through", async (t) => {
+        env({ GITHUB_TOKEN: "ghp_test" });
+        const gh = fakeGitHub();
+        t.mock.method(globalThis, "fetch", gh.fetchImpl);
+        for (const name of ["dev-engineer", "product-owner"] as Name[]) {
+            const cookie = await signIn(name, NAMED[name]);
+            const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody()) }));
+            assert.equal(res.status, 403, name);
+            assert.match((await res.json()).error, /can't open release PRs/);
+            assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
+            assert.ok(passes(await proxy(req("/admin/design/", { cookie }))), `${name} still has designer mode`);
+        }
+        assert.equal(gh.calls.length, 0);
+        const cookie = await signIn("super-admin", NAMED["super-admin"]);
+        const ok = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody()) }));
+        assert.equal(ok.status, 201);
+        const tok = gh.calls.find((c) => c.method === "PUT" && c.url.endsWith("/contents/tokens.json"))!;
+        const rel = (JSON.parse(unb64(String(tok.body!.content))) as TokenSource).meta.release!;
+        assert.deepEqual([rel.requestedBy, rel.requestedByGithub], ["super-admin", "chris-gh"]);
+    });
+
+    test("super-admin without GITHUB_TOKEN: 503 asking for the download", async () => {
+        const cookie = await signIn("super-admin", NAMED["super-admin"]);
+        const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: "{}" }));
+        assert.equal(res.status, 503);
+        const body = await res.json();
+        assert.equal(body.fallback, "download");
+        assert.match(body.error, /GITHUB_TOKEN/);
+    });
+
+    test("release permission without a GitHub login: 403 naming the fix", async (t) => {
+        env({ ADMIN_USERS: usersEnv(undefined, { "dev-engineer": ";perms=design+release" }), GITHUB_TOKEN: "ghp_test" });
+        const gh = fakeGitHub();
+        t.mock.method(globalThis, "fetch", gh.fetchImpl);
+        const cookie = await signIn("dev-engineer", NAMED["dev-engineer"]);
+        const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody()) }));
+        assert.equal(res.status, 403);
+        assert.match((await res.json()).error, /;github=/);
+        assert.equal(gh.calls.length, 0);
+    });
+
+    test("an account without design is kept out of designer mode and its agent, in both modes", async () => {
+        for (const mode of [undefined, "1"]) {
+            env({ SITE_PUBLIC: mode, ADMIN_USERS: usersEnv(undefined, { "product-owner": ";github=po-gh;perms=release" }) });
+            const cookie = await signIn("product-owner", NAMED["product-owner"]);
+            for (const p of ["/admin/design/", "/admin/design", "/ADMIN/DESIGN/", "/%61dmin/design/", "/admin/design/anything"]) {
+                const res = await proxy(req(p, { cookie }));
+                assert.equal(res.status, 403, p);
+                assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
+            }
+            assert.equal((await proxy(req("/admin/design/agent/", { method: "POST", cookie, origin: ORIGIN, body: "{}" }))).status, 403);
+            assert.ok(passes(await proxy(req("/admin/", { cookie }))), "the chooser still opens");
+        }
+    });
+
+    test("permissions are read per request: taking release away works at once, without signing out", async (t) => {
+        env({ GITHUB_TOKEN: "ghp_test" });
+        t.mock.method(globalThis, "fetch", fakeGitHub().fetchImpl);
+        const cookie = await signIn("operations-manager", NAMED["operations-manager"]);
+        env({ ADMIN_USERS: usersEnv(undefined, { "operations-manager": ";github=ops-gh;perms=design" }) });
+        const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody()) }));
+        assert.equal(res.status, 403);
+        assert.ok(passes(await proxy(req("/admin/design/", { cookie }))), "still signed in");
+    });
+
+    /* ---- sign-in hardening ---- */
+
+    test("a sign-in POST from another site is refused, before the password is checked", async () => {
+        const refused: Record<string, string>[] = [{ origin: "https://evil.test" }, { origin: "null" }, { "sec-fetch-site": "cross-site" }, { "sec-fetch-site": "same-site" },
+            { origin: ORIGIN, "sec-fetch-site": "cross-site" }];
+        for (const headers of refused) {
+            const res = await proxy(new NextRequest(`${ORIGIN}/admin-login/`, { method: "POST", headers, body: new URLSearchParams({ username: "super-admin", password: NAMED["super-admin"], next: "/" }) }));
+            assert.equal(res.status, 403, JSON.stringify(headers));
+            assert.equal(res.headers.get("set-cookie"), null);
+        }
+        const allowed: Record<string, string>[] = [{ origin: ORIGIN }, { origin: ORIGIN, "sec-fetch-site": "same-origin" }, { "sec-fetch-site": "same-origin" }, {}];
+        for (const headers of allowed) {
+            const res = await proxy(new NextRequest(`${ORIGIN}/admin-login/`, { method: "POST", headers, body: new URLSearchParams({ username: "super-admin", password: NAMED["super-admin"], next: "/" }) }));
+            assert.equal(res.status, 303, JSON.stringify(headers));
+            assert.match(res.headers.get("set-cookie") ?? "", /cs_admin=v2\./);
+        }
+    });
+
+    test("next= can't leave the site: /\\evil, //evil, tabs and absolute URLs become /", async () => {
+        const after = async (next: string) => {
+            const res = await proxy(req("/admin-login/", { method: "POST", origin: ORIGIN, body: new URLSearchParams({ username: "super-admin", password: NAMED["super-admin"], next }) }));
+            assert.equal(res.status, 303);
+            return new URL(res.headers.get("location")!).searchParams.get("next") ?? "/";
+        };
+        for (const bad of ["/\\evil.test", "/\\/evil.test", "//evil.test", "/\t/evil.test", "https://evil.test/", "/.//evil.test", "/admin-login/", "evil"]) {
+            assert.equal(await after(bad), "/", bad);
+        }
+        assert.equal(await after("/classes/?a=1#b"), "/classes/?a=1#b");
+        const cookie = await signIn("super-admin", NAMED["super-admin"]);
+        const res = await proxy(req("/admin-login/?next=%2F%5Cevil.test", { cookie }));
+        assert.equal(new URL(res.headers.get("location")!).searchParams.get("next"), null);
+    });
+
+    test("failed named sign-ins are logged by listed username with a counter; never the password or an unlisted name", async (t) => {
+        const lines: string[] = [];
+        t.mock.method(console, "warn", (m: string) => { lines.push(m); });
+        await login("dev-engineer", "wrong-password-one");
+        await login("dev-engineer", "wrong-password-two");
+        await login("my-secret-password-typed-here", "x");
+        assert.equal(lines.length, 3);
+        assert.match(lines[0], /^\[admin-gate\] failed sign-in for dev-engineer: wrong password \((\d+) for dev-engineer, failure \d+ on this instance\)$/);
+        const n = (l: string) => Number(/\((\d+) for/.exec(l)![1]);
+        assert.equal(n(lines[1]), n(lines[0]) + 1);
+        assert.match(lines[2], /unknown username/);
+        for (const l of lines) for (const s of ["wrong-password-one", "wrong-password-two", "my-secret-password-typed-here"]) assert.ok(!l.includes(s), l);
+        await signIn("dev-engineer", NAMED["dev-engineer"]);
+        assert.equal(lines.length, 3, "a good sign-in logs nothing");
     });
 });
 
