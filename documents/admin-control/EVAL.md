@@ -64,13 +64,42 @@ are not yet defined.
 
 ### Review 3 (Dec 17) — 73.5
 
-The reviewer's per-row sheet was not passed to the authors with the defect
-list, so it is not reproduced here; the total and the defects are. **To do:
-paste the reviewer's row table here.** The authors' reading, unconfirmed by
-the reviewer, is that most of the 26.5 withheld points sit in the *live* rows
-and items that need Chris's accounts: branch protection (S3), a real Blob publish and deploy hook
-(D5, U2), a rendered preview on Vercel (U4), and the tokens-repo install that
-makes "requester can't approve own release" (D4) enforceable on GitHub.
+Reviewer's per-row scores (website `admin-80` before `dbc3575`, Studio ONE
+`website-80` before `240166f`). 53.5 of 60 rubric points; the 6.5 withheld
+all need Chris's accounts.
+
+| Row | Awarded / available | Reviewer's evidence or reason |
+|---|---|---|
+| S1 | 3 / 3 | Live `VERCEL=1 next start`, `SITE_PUBLIC=1`: every `/admin` variant gated; endpoints 401 / 405 |
+| S3 | 0 / 3 | `gh api`: website and Studio ONE `main` unprotected, no rulesets |
+| W1 | 3 / 3 | Export vs `main`: same visible text; only intended markup differences |
+| W2 | 2 / 2 | E2E-33…37 |
+| W3 | 1 / 1 | E2E-06, 22, 28…32 |
+| W4 | 2 / 2 | `release.test`; live 403 for design-only, 503 without token |
+| D1 | 5 / 5 | `test:website` 148/148 |
+| D2 | 3 / 3 | E2E-17/18 |
+| D3 | 3 / 3 | E2E-05/07/08/12/17/21 |
+| D4 | 8 / 9 | −1: requester-can't-approve not enforced until the tokens-repo files pass on GitHub (WBS N3) |
+| D5 | 3.5 / 4 | −0.5: live Blob + deploy hook unverified |
+| U1 | 6 / 6 | 29 slots on 12 pages; every contract field rendered and editable |
+| U2 | 3.5 / 4 | −0.5: live Blob upload unverified |
+| U3 | 1 / 1 | One-transaction reorder; nav-order unit test |
+| U4 | 2 / 3 | −1: no real preview deployment (*live*) |
+| X1 | 3 / 3 | E2E-38/39/49/50 |
+| X2 | 1.5 / 2 | −0.5: daily rebuild not operational until merged to `main` with the hook secret |
+| X3 | 1 / 1 | E2E-41/52 |
+| X4 | 1 / 1 | E2E-43/44; mutation run caught a write |
+| X5 | 1 / 1 | E2E-46/47 (piggyback since fixed, E2E-62) |
+
+Mutation audit: four deliberate product breakages (assist writes the draft;
+preview writes the live snapshot; two-person check disabled; `isVisible`
+always true) were each caught by the intended check.
+
+Smallest path to 80 (+6.5): branch protection on all three repos (+3);
+tokens-repo install with `github=`/`perms=` and the README step 7 test (+1);
+Blob store + live deploy hook, one real upload and publish (+1); preview hook +
+`preview` branch, one real preview (+1); merge to `main` and run the daily
+rebuild once (+0.5).
 
 | Defect (review 3) | Severity | Status |
 |---|---|---|
