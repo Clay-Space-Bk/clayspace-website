@@ -84,4 +84,6 @@ export interface ContentSnapshot {
     team: ContentPerson[];
     nav: ContentNavItem[];
     pages: ContentPageCopy[];
+    /** v1.2. Absent means "published". A "preview" snapshot is refused unless CONTENT_ALLOW_PREVIEW=1 (policy.ts). */
+    kind?: "published" | "preview";
 }
