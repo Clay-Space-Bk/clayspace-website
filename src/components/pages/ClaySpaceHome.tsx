@@ -19,7 +19,7 @@ import CartOffcanvas from '@/components/offcanvas/CartOffcanvas';
 import ShopModernHeader from '@/layouts/headers/ShopModernHeader';
 import ShopModernFooter from '@/layouts/footers/ShopModernFooter';
 
-const ClaySpaceHome = () => {
+const ClaySpaceHome = ({ heroTitle }: { heroTitle?: string }) => {
     return (
         <ScrollSmoothProvider>
             <CursorAndBackgroundProvider bgColor='var(--cs-cream)'>
@@ -39,7 +39,7 @@ const ClaySpaceHome = () => {
                         <div id="smooth-content">
                             {/* Main Content Sections */}
                             <main>
-                                <StartupAgencyHero />
+                                <StartupAgencyHero title={heroTitle} />
                                 <StartupAgencyVideo />
                                 <ClayClassCards />
                                 <StartupAgencyPortfolio />

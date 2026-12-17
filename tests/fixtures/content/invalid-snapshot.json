@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "snapshotId": "fixture-invalid-0001",
+  "publishedAt": "yesterday",
+  "publishedBy": "Fixture Editor",
+  "classes": [
+    {
+      "id": "center-and-throw",
+      "slug": "Center & Throw",
+      "title": "INVALID FIXTURE CLASS",
+      "audience": "adult",
+      "category": "class",
+      "bookingUrl": "http://insecure.example.com",
+      "order": 10
+    }
+  ],
+  "events": [],
+  "team": [],
+  "nav": [],
+  "pages": [],
+  "draft": true
+}

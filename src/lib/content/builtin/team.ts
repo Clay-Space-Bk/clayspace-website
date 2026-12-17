@@ -1,0 +1,89 @@
+/* --------------------------------------------------------------------------
+   Built-in team — moved here from TeamMain.tsx and AboutMain.tsx. This is the
+   fallback list; a published snapshot's `team` replaces it.
+
+   The v1 contract has no field for a person's group or pronouns, so both stay
+   code-side, keyed by person `id` (TEAM_META below), the way nav icons are.
+   A published person whose id is not listed here renders in a trailing
+   "Team" group with no pronouns until the contract grows those fields.
+   -------------------------------------------------------------------------- */
+
+import type { ContentPerson } from "../types";
+
+/** Group headings on /team, in page order. The first is also /about#team. */
+export const TEAM_GROUPS = [
+    "Admin Team",
+    "Instructors",
+    "Specialty Instructors · TryNights & Private Lessons",
+    "Tech Team",
+    "Support Staff · Clay Ops, Monitors & Assistants",
+] as const;
+export const TEAM_FALLBACK_GROUP = "Team";
+
+type Row = [id: string, name: string, pronouns: string, role: string];
+
+const groups: [group: (typeof TEAM_GROUPS)[number], people: Row[]][] = [
+    ["Admin Team", [
+        ["janine-sopp", "Janine Sopp", "she/her", "Founding Director, Owner"],
+        ["olivia-hock", "Olivia Hock", "she/her", "Admin Assistant, Youth Coordinator, Social Media"],
+        ["michael-gundlach", "Michael Gundlach", "he/him", "Studio Manager"],
+        ["gabrielle-tang", "Gabrielle Tang", "she/they", "Director of Education"],
+        ["liam-kelly", "Liam Kelly", "they/them", "Events Coordinator, Social Media"],
+    ]],
+    ["Instructors", [
+        ["amanda-gayle", "Amanda Gayle", "she/her", "Youth Instructor"],
+        ["atlas-thomas", "Atlas Thomas", "he/they", "Adult Instructor"],
+        ["barbara-stone", "Barbara Stone", "she/her", "Adult Instructor"],
+        ["dalia-tomilchiki", "Dalia Tomilchiki", "they/them", "Adult Instructor"],
+        ["carmen-cespedes", "Carmen Cespedes", "she/her", "Adult Instructor"],
+        ["jacob-reinstein", "Jacob Reinstein", "he/him", "Adult + Youth Instructor"],
+        ["jessica-thompson-lee", "Jessica Thompson-Lee", "she/her", "Adult Instructor"],
+        ["joanne-lee", "Joanne Lee", "she/her", "Adult Instructor"],
+        ["johnathan-huang", "Johnathan Huang", "he/him", "Adult Instructor"],
+        ["ian-privett", "Ian Privett", "he/him", "Adult + Youth Instructor"],
+        ["nina-berinstein", "Nina Berinstein", "she/her", "Adult Instructor"],
+        ["shauna-fahley", "Shauna Fahley", "she/her", "Adult Instructor"],
+        ["minkyung-choi", "Minkyung Choi", "she/her", "Adult Instructor"],
+    ]],
+    ["Specialty Instructors · TryNights & Private Lessons", [
+        ["hannah-groff", "Hannah Groff", "she/her", "TryNights, Private Lessons"],
+        ["kat-lee", "Kat Lee", "she/her", "TryNights, Private Lessons"],
+        ["maya-blair", "Maya Blair", "she/her", "Private Lessons"],
+        ["nikki-brown", "Nikki Brown", "she/her", "TryNights, Private Lessons"],
+        ["ryan-chang", "Ryan Chang", "he/him", "TryNights, Private Lessons"],
+        ["senia-cade", "Senia Cade", "she/her", "Private Lessons"],
+    ]],
+    // Ian and Dalia hold a second role here, so they appear twice with separate ids.
+    ["Tech Team", [
+        ["caroline-vieregge", "Caroline Vieregge", "she/her", "Studio Tech"],
+        ["ian-privett-tech", "Ian Privett", "he/him", "Assistant Studio Manager"],
+        ["haley-kay", "Haley Kay", "she/her", "Assistant Studio Manager"],
+        ["holland-meyer", "Holland Meyer", "she/her", "Studio Tech"],
+        ["monty-mattison", "Monty Mattison", "he/him", "Studio Tech, Maintenance"],
+        ["siri-burt", "Siri Burt", "she/her", "Studio Tech"],
+        ["dalia-tomilchik-tech", "Dalia Tomilchik", "any", "Studio Tech"],
+    ]],
+    ["Support Staff · Clay Ops, Monitors & Assistants", [
+        ["elly-cimperman", "Elly Cimperman", "she/her", "Kids' Class Assistant"],
+        ["elsa-zanandrea-stern", "Elsa Zanandrea-Stern", "she/her", "Clay Operations"],
+        ["emily-brodrick", "Emily Brodrick", "she/her", "Kids' Class Assistant"],
+        ["ivonne-tejada", "Ivonne Tejada", "she/her", "Studio Monitor"],
+        ["melina-minaya", "Melina Minaya", "she/her", "Studio Monitor"],
+        ["nazuk-kochhar", "Nazuk Kochhar", "she/her", "Studio Monitor"],
+        ["nicky-fuganjananon", "Nicky Fuganjananon", "she/her", "Studio Monitor"],
+        ["odile-henriques", "Odile Henriques", "she/her", "Clay Operations"],
+        ["peter-carmine", "Peter Carmine", "he/him", "Studio Monitor"],
+        ["sahiba-johar", "Sahiba Johar", "she/her", "Clay Operations"],
+        ["seyeon-k-seon", "Seyeon K Seon", "she/her", "Clay Operations"],
+        ["spinks", "Spinks", "she/her", "Studio Monitor"],
+    ]],
+];
+
+/** Code-side presentation for each built-in person, keyed by id. */
+export const TEAM_META: Record<string, { group: string; pronouns: string }> = Object.fromEntries(
+    groups.flatMap(([group, people]) => people.map(([id, , pronouns]) => [id, { group, pronouns }])),
+);
+
+export const builtinTeam: ContentPerson[] = groups
+    .flatMap(([, people]) => people)
+    .map(([id, name, , role], i) => ({ id, name, role, order: (i + 1) * 10 }));

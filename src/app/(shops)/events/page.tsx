@@ -1,17 +1,22 @@
-import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
+import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
 import { Metadata } from 'next';
+import { eventOffering, getSnapshot, programCopyFrom, upcomingEvents } from '@/lib/content';
 
 export const metadata: Metadata = {
     title: "Clay Space — Events",
     description: "Markets, open studios and community events at 275 Calyer: the Great Brooklyn Throw Down, Greenpoint Open Studios and the Members' Holiday Market.",
 };
 
-const data: ProgramData = {
+// Dated events come from the published snapshot and render as "Upcoming" —
+// only when there are some that have not ended by build time. The recurring
+// list below is page copy: it has no dates, and the contract's events need one.
+const build = (upcoming: Offering[]): ProgramData => ({
     kicker: "Community",
     title: "Events",
     lede: "Markets, open studios, and community happenings at 275 Calyer — from the Great Brooklyn Throw Down to our Annual Members' Holiday Market. Join our mailing list to hear about them first.",
     heroImg: "/assets/img/clayspace/about/about-6.jpg",
     sections: [
+        ...(upcoming.length ? [{ heading: "Upcoming", items: upcoming }] : []),
         {
             heading: "Annual & recurring",
             items: [
@@ -29,6 +34,10 @@ const data: ProgramData = {
             cta: { label: "Contact us", href: "/contact" },
         },
     ],
-};
+});
 
-export default function page() { return <ProgramMain data={data} />; }
+export default async function page() {
+    const snapshot = await getSnapshot();
+    const data = build(upcomingEvents(snapshot).map(eventOffering));
+    return <ProgramMain data={programCopyFrom(snapshot, "/events", data)} />;
+}
