@@ -32,6 +32,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # node --test: the admin gate per path, release PR validation and the
+      # GitHub calls with fetch mocked. No network, no tokens.
+      - name: Test
+        run: npm test
+
       # Brand colours must reach the page as --cs-* from @clayspace/tokens.
       # A hex typed into a component is invisible to a palette change.
       - name: Token compliance

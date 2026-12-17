@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "npx --yes serve@latest out -l 3008",
     "typecheck": "tsc --noEmit",
+    "test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\"",
     "lint": "eslint .",
     "check:tokens": "bash scripts/check-tokens.sh",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
