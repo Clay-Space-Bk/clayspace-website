@@ -131,8 +131,12 @@ cleanup() {
 	fi
 }
 on_exit() {
+	local rc=$?
 	grep -q '^EVAL ' "$LOG" || summary || true
 	cleanup
+	# A step that stopped the harness (set -e) exits with that command's own
+	# status; report it as a failed run. 2 (bad usage) is kept.
+	if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then exit 1; fi
 }
 trap 'on_exit' EXIT
 
@@ -172,20 +176,25 @@ export E2E_LEDE="E2E classes lede marker 5520."
 
 # ── E2E-02  fresh database + migrations ──────────────────────────────────────
 V12=docs/website-module/website_v1_2.up.sql
-{
-	"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)"
-	"${PSQL[@]}" "$ADMIN_URL" -c "CREATE DATABASE \"$DB_NAME\""
+# Every command is chained with `|| return 1`: `set -e` does not apply inside
+# a function called from an `&&`/`||` list, so without it a missing migration
+# file would be logged and skipped rather than fail the step.
+migrate() {
+	"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)" || return 1
+	"${PSQL[@]}" "$ADMIN_URL" -c "CREATE DATABASE \"$DB_NAME\"" || return 1
 	# Stand-in for Studio ONE's HR `staff` table, only when the database has none.
 	"${PSQL[@]}" "$EVAL_DB_URL" -c "DO \$\$ BEGIN IF to_regclass('public.staff') IS NULL THEN
-		CREATE TABLE staff (id bigserial PRIMARY KEY, name text NOT NULL, role text); END IF; END \$\$"
+		CREATE TABLE staff (id bigserial PRIMARY KEY, name text NOT NULL, role text); END IF; END \$\$" || return 1
+	local f
 	for f in docs/staff-auth/staff_auth_v1.up.sql docs/website-module/website_v1.up.sql docs/website-module/website_v1_1.up.sql; do
-		"${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$f"
+		"${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$f" || return 1
 	done
 	# website v1.2 (website.previews, website.settings) exists from Studio ONE's
 	# website-80 on. Optional so older checkouts (website-review-fixes) still run;
 	# the three above are required and fail the step if missing.
-	if [ -f "$S1_DIR/$V12" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$V12"; fi
-} >"$OUT_DIR/migrate.log" 2>&1 && MIGRATED=1 || MIGRATED=0
+	if [ -f "$S1_DIR/$V12" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$V12" || return 1; fi
+}
+migrate >"$OUT_DIR/migrate.log" 2>&1 && MIGRATED=1 || MIGRATED=0
 if [ "$MIGRATED" = 1 ]; then
 	TABLES=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='website'")
 	# The four content tables with a stable `key` (v1.1). website.settings (v1.2)
