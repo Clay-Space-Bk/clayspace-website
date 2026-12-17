@@ -226,6 +226,19 @@ tab "Path to 100".
 | 36 | Cross-repo CI runs the eval | 1 | 6 | Agents | Y16 |
 | | **Part 2** | **20** | **88.5** | | |
 
+**Task 36 status (Dec 17).** Built: `.github/workflows/e2e.yml` in both
+repos runs `eval/run-e2e.sh` on every PR and push to `main` (Postgres service
+container, both repos side by side, no secrets on the Studio ONE side); the
+harness takes `--s1/--web/--db/--out` and has no absolute paths
+([eval/README.md](eval/README.md), "CI"). Left for Chris, 0.25 h:
+(a) website repo secret **`STUDIO_ONE_READ_TOKEN`** — fine-grained token,
+only `cmangun/clayspace-studio-one`, Contents: Read-only; without it the
+website job skips with a notice; (b) until tasks 2–3 land, repository
+variables `WEBSITE_REF=admin-80` (Studio ONE) and `STUDIO_ONE_REF=website-80`
+(website), deleted after the merges — neither `main` has the other half yet,
+so with the defaults both jobs skip with a warning; (c) add the `e2e` check
+to the rulesets in tasks 4–5 so it gates merges (Y16 "must pass").
+
 Blockers: Part 1 is almost all Chris's accounts. Tasks 28–29 need Sawyer's
 API documentation (the client's endpoints are still placeholders). Tasks
 19 and 24 need DNS access and the staff's emails.

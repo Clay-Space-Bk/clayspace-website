@@ -153,6 +153,13 @@ line and say why in a comment — see the cart-hydration effect in
 
 CI does not deploy. Publishing is manual, by the steps above.
 
+**End-to-end eval.** `.github/workflows/e2e.yml` runs the admin → website
+eval (`documents/admin-control/eval/run-e2e.sh`) on every PR and push to
+`main`, against a checkout of Studio ONE. Studio ONE is private, so it needs
+the repository secret `STUDIO_ONE_READ_TOKEN` (fine-grained, that one repo,
+Contents: Read-only); without it the job skips with a notice. Setup and the
+ref variables: `documents/admin-control/eval/README.md`, "CI".
+
 **Daily rebuild.** `.github/workflows/daily-rebuild.yml` (separate from CI)
 POSTs a Vercel deploy hook at 00:17 New York time every day, so scheduled
 content (`visibleFrom`) appears and past events drop off. It needs the repo

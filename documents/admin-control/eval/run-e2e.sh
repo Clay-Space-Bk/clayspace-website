@@ -2,30 +2,57 @@
 # End-to-end evaluation of the Clay Space admin/content system:
 # Studio ONE (drafts, roles, versions, publish) -> snapshot -> website build.
 #
+#   documents/admin-control/eval/run-e2e.sh [--s1 DIR] [--web DIR] [--db URL] [--out DIR]
+#
 #   S1_DIR=/path/to/clayspace-studio-one \
 #   EVAL_DB_URL=postgresql://user:pass@localhost:5432/eval_harness_test \
 #   documents/admin-control/eval/run-e2e.sh
 #
-# Env:
-#   S1_DIR       Studio ONE checkout with node_modules installed (required)
-#   WEB_DIR      website checkout (default: this repo's root)
-#   EVAL_DB_URL  Postgres URL whose database name ends in _test (required).
-#                The database is DROPPED and recreated.
-#   OUT_DIR      where logs, the snapshot and both exports go (default ./eval-out)
-#   KEEP_DB=1    keep the database afterwards (default: drop it)
+# Arguments override the environment; the environment overrides the defaults.
+#   --s1  / S1_DIR       Studio ONE checkout with node_modules installed
+#                        (default: a sibling checkout, ../clayspace-studio-one,
+#                        next to the website checkout)
+#   --web / WEB_DIR      website checkout (default: this repo's root)
+#   --db  / EVAL_DB_URL  Postgres URL whose database name ends in _test.
+#                        The database is DROPPED and recreated. Default
+#                        postgresql://localhost:5432/eval_harness_test, with
+#                        user and password from PGUSER / PGPASSWORD (libpq and
+#                        node-postgres both read them)
+#   --out / OUT_DIR      where logs, the snapshot and the exports go (default ./eval-out)
+#   KEEP_DB=1            keep the database afterwards (default: drop it)
 #
-# Prints `PASS E2E-nn …` / `FAIL E2E-nn …: detail` per check, then
-# `EVAL <passed>/<total>`. Exit 0 only if every check passed.
+# Prints `PASS E2E-nn …` / `FAIL E2E-nn …: detail` per check, then the summary
+# line `EVAL <passed>/<total>` (plus the failed ids, if any). Exit 0 only if
+# every check passed; 1 if any failed or did not run; 2 on bad usage.
+# Under GitHub Actions (GITHUB_ACTIONS=true) every FAIL is also an ::error::
+# annotation and the result goes to the job summary.
 # What each check proves: checks.md. How to run and what is not covered: README.md.
 set -euo pipefail
+
+usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'; }
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--s1) S1_DIR=${2:?--s1 needs a directory}; shift 2 ;;
+	--web) WEB_DIR=${2:?--web needs a directory}; shift 2 ;;
+	--db) EVAL_DB_URL=${2:?--db needs a URL}; shift 2 ;;
+	--out) OUT_DIR=${2:?--out needs a directory}; shift 2 ;;
+	--s1=*) S1_DIR=${1#*=}; shift ;;
+	--web=*) WEB_DIR=${1#*=}; shift ;;
+	--db=*) EVAL_DB_URL=${1#*=}; shift ;;
+	--out=*) OUT_DIR=${1#*=}; shift ;;
+	-h | --help) usage; exit 0 ;;
+	*) echo "run-e2e.sh: unknown argument '$1' (--help)" >&2; exit 2 ;;
+	esac
+done
 
 START=$(date +%s)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEFAULT_WEB="$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null || (cd "$HERE/../../.." && pwd))"
 WEB_DIR="$(cd "${WEB_DIR:-$DEFAULT_WEB}" && pwd)"
-: "${S1_DIR:?Set S1_DIR to a Studio ONE checkout}"
+S1_DIR="${S1_DIR:-$WEB_DIR/../clayspace-studio-one}"
+[ -d "$S1_DIR" ] || { echo "run-e2e.sh: Studio ONE checkout not found at '$S1_DIR' (set S1_DIR or --s1)" >&2; exit 2; }
 S1_DIR="$(cd "$S1_DIR" && pwd)"
-: "${EVAL_DB_URL:?Set EVAL_DB_URL (database name must end in _test)}"
+EVAL_DB_URL="${EVAL_DB_URL:-postgresql://localhost:5432/eval_harness_test}"
 OUT_DIR="${OUT_DIR:-./eval-out}"
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
@@ -50,20 +77,39 @@ if [ "$V12_SUPPORTED" = 1 ]; then ALL_IDS=$(seq -f 'E2E-%02g' 1 62); else ALL_ID
 
 say() { echo "$*" | tee -a "$LOG"; }
 pass() { say "PASS $1 $2"; }
-fail() { say "FAIL $1 $2: $3"; }
+fail() {
+	say "FAIL $1 $2: $3"
+	# One annotation per failed check on the PR (newlines would end it early).
+	if [ "${GITHUB_ACTIONS:-}" = true ]; then echo "::error title=$1::$(printf '%s: %s' "$2" "$3" | tr '\n' ' ' | head -c 900)"; fi
+}
 note() { echo "   · $*" | tee -a "$LOG" >&2; }
 
 summary() {
-	local passed=0 total=0 id
+	local passed=0 total=0 id failed=""
 	for id in $ALL_IDS; do
 		total=$((total + 1))
 		if grep -q "^PASS $id " "$LOG"; then
 			passed=$((passed + 1))
-		elif ! grep -q "^FAIL $id " "$LOG"; then
-			say "FAIL $id did not run: the harness stopped before reaching it"
+		else
+			grep -q "^FAIL $id " "$LOG" || fail "$id" "did not run" "the harness stopped before reaching it"
+			failed+="${failed:+ }$id"
 		fi
 	done
-	say "EVAL $passed/$total  ($(($(date +%s) - START))s)"
+	say "EVAL $passed/$total  ($(($(date +%s) - START))s)${failed:+  failed: $failed}"
+	if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+		{
+			echo "### End-to-end eval: $passed/$total"
+			echo
+			if [ -n "$failed" ]; then echo "Failed: \`$failed\` — logs in the \`eval-out\` artifact."; else echo "Every check passed."; fi
+			echo
+			echo '<details><summary>All checks</summary>'
+			echo
+			echo '```'
+			grep -E '^(PASS|FAIL) ' "$LOG" || true
+			echo '```'
+			echo '</details>'
+		} >>"$GITHUB_STEP_SUMMARY"
+	fi
 	[ "$passed" -eq "$total" ]
 }
 
@@ -85,8 +131,12 @@ cleanup() {
 	fi
 }
 on_exit() {
+	local rc=$?
 	grep -q '^EVAL ' "$LOG" || summary || true
 	cleanup
+	# A step that stopped the harness (set -e) exits with that command's own
+	# status; report it as a failed run. 2 (bad usage) is kept.
+	if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then exit 1; fi
 }
 trap 'on_exit' EXIT
 
@@ -126,20 +176,41 @@ export E2E_LEDE="E2E classes lede marker 5520."
 
 # ── E2E-02  fresh database + migrations ──────────────────────────────────────
 V12=docs/website-module/website_v1_2.up.sql
-{
-	"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)"
-	"${PSQL[@]}" "$ADMIN_URL" -c "CREATE DATABASE \"$DB_NAME\""
+# Every command is chained with `|| return 1`: `set -e` does not apply inside
+# a function called from an `&&`/`||` list, so without it a missing migration
+# file would be logged and skipped rather than fail the step.
+migrate() {
+	"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)" || return 1
+	"${PSQL[@]}" "$ADMIN_URL" -c "CREATE DATABASE \"$DB_NAME\"" || return 1
 	# Stand-in for Studio ONE's HR `staff` table, only when the database has none.
 	"${PSQL[@]}" "$EVAL_DB_URL" -c "DO \$\$ BEGIN IF to_regclass('public.staff') IS NULL THEN
-		CREATE TABLE staff (id bigserial PRIMARY KEY, name text NOT NULL, role text); END IF; END \$\$"
+		CREATE TABLE staff (id bigserial PRIMARY KEY, name text NOT NULL, role text); END IF; END \$\$" || return 1
+	local f
 	for f in docs/staff-auth/staff_auth_v1.up.sql docs/website-module/website_v1.up.sql docs/website-module/website_v1_1.up.sql; do
-		"${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$f"
+		"${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$f" || return 1
 	done
 	# website v1.2 (website.previews, website.settings) exists from Studio ONE's
 	# website-80 on. Optional so older checkouts (website-review-fixes) still run;
 	# the three above are required and fail the step if missing.
-	if [ -f "$S1_DIR/$V12" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$V12"; fi
-} >"$OUT_DIR/migrate.log" 2>&1 && MIGRATED=1 || MIGRATED=0
+	if [ -f "$S1_DIR/$V12" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$V12" || return 1; fi
+	# Later migrations, in Studio ONE's order, each only where the checkout has it:
+	# v1.3 media variants, ops v1 alerts, v1.4 approvals/rollback, v1.5 footer.
+	for f in $LATER; do
+		if [ -f "$S1_DIR/docs/website-module/$f" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/docs/website-module/$f" || return 1; fi
+	done
+}
+LATER="website_v1_3.up.sql website_ops_v1.up.sql website_v1_4.up.sql website_v1_5.up.sql"
+# Tables and keyed content tables each later migration adds.
+EXTRA_TABLES=0 EXTRA_KEYS=0 EXTRA_NAMES=""
+for f in $LATER; do
+	[ -f "$S1_DIR/docs/website-module/$f" ] || continue
+	EXTRA_NAMES="$EXTRA_NAMES ${f%.up.sql}"
+	case "$f" in
+		website_ops_v1.up.sql | website_v1_4.up.sql) EXTRA_TABLES=$((EXTRA_TABLES + 1)) ;;
+		website_v1_5.up.sql) EXTRA_TABLES=$((EXTRA_TABLES + 1)) EXTRA_KEYS=$((EXTRA_KEYS + 1)) ;;
+	esac
+done
+migrate >"$OUT_DIR/migrate.log" 2>&1 && MIGRATED=1 || MIGRATED=0
 if [ "$MIGRATED" = 1 ]; then
 	TABLES=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='website'")
 	# The four content tables with a stable `key` (v1.1). website.settings (v1.2)
@@ -151,10 +222,12 @@ if [ "$MIGRATED" = 1 ]; then
 	else
 		WANT_TABLES=10 APPLIED="v1 and v1.1" V12OK=2
 	fi
-	if [ "$TABLES" -eq "$WANT_TABLES" ] && [ "$HASKEY" -eq 4 ] && [ "$V12OK" -eq 2 ]; then
-		pass E2E-02 "fresh database; staff_auth v1, website $APPLIED migrations applied ($TABLES website tables, key on 4 content tables)"
+	WANT_TABLES=$((WANT_TABLES + EXTRA_TABLES)) WANT_KEYS=$((4 + EXTRA_KEYS))
+	[ -n "$EXTRA_NAMES" ] && APPLIED="$APPLIED, then$EXTRA_NAMES"
+	if [ "$TABLES" -eq "$WANT_TABLES" ] && [ "$HASKEY" -eq "$WANT_KEYS" ] && [ "$V12OK" -eq 2 ]; then
+		pass E2E-02 "fresh database; staff_auth v1, website $APPLIED migrations applied ($TABLES website tables, key on $WANT_KEYS content tables)"
 	else
-		fail E2E-02 "fresh database; migrations applied" "website tables $TABLES (want $WANT_TABLES), key columns $HASKEY (want 4), v1.2 tables $V12OK/2"
+		fail E2E-02 "fresh database; migrations applied" "website tables $TABLES (want $WANT_TABLES), key columns $HASKEY (want $WANT_KEYS), v1.2 tables $V12OK/2"
 	fi
 else
 	fail E2E-02 "fresh database; migrations applied" "see $OUT_DIR/migrate.log: $(tail -n 3 "$OUT_DIR/migrate.log" | tr '\n' ' ')"
