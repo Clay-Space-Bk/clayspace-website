@@ -61,15 +61,28 @@ EVAL_DB_URL=postgresql://user:pass@localhost:5432/eval_harness_test \
 documents/admin-control/eval/run-e2e.sh
 ```
 
-| Env | Default | |
-|---|---|---|
-| `S1_DIR` | required | Studio ONE checkout |
-| `WEB_DIR` | this repo's root | website checkout |
-| `EVAL_DB_URL` | required | **must end in `_test`** — anything else is refused before any connection. The database is dropped and recreated |
-| `OUT_DIR` | `./eval-out` | logs, `snapshot/snapshot.json`, `out-builtin/`, `out-snapshot/`, `compare.log`, `eval.log`; with v1.2 also `snapshot-v12/` (second publish + `preview/`), `out-v12/`, `out-preview/`, `out-fallback/`, `bad/snapshot.json`, `build-{v12,preview-refused,preview,bad,fallback}.log` |
-| `KEEP_DB=1` | unset | keep the database afterwards for inspection (default: dropped on exit) |
+or with arguments, which override the environment:
 
-Output: one line per check, then the summary; exit 0 only if all pass.
+```bash
+PGUSER=user PGPASSWORD=pass documents/admin-control/eval/run-e2e.sh \
+  --s1 ../clayspace-studio-one --db postgresql://localhost:5432/eval_harness_test --out /tmp/eval-out
+```
+
+| Argument | Env | Default | |
+|---|---|---|---|
+| `--s1` | `S1_DIR` | `../clayspace-studio-one` (a sibling of the website checkout) | Studio ONE checkout, `npm ci` done. Missing → exit 2 |
+| `--web` | `WEB_DIR` | this repo's root | website checkout |
+| `--db` | `EVAL_DB_URL` | `postgresql://localhost:5432/eval_harness_test` | **must end in `_test`** — anything else is refused before any connection. The database is dropped and recreated. With no user or password in the URL, `psql` and node-postgres take them from `PGUSER` / `PGPASSWORD`. Use your own name when other runs share the server |
+| `--out` | `OUT_DIR` | `./eval-out` | logs, `snapshot/snapshot.json`, `out-builtin/`, `out-snapshot/`, `compare.log`, `eval.log`; with v1.2 also `snapshot-v12/` (second publish + `preview/`), `out-v12/`, `out-preview/`, `out-fallback/`, `bad/snapshot.json`, `build-{v12,preview-refused,preview,bad,fallback}.log` |
+| | `KEEP_DB=1` | unset | keep the database afterwards for inspection (default: dropped on exit) |
+
+No path in the harness is absolute; `--help` prints the header.
+
+Output: one line per check, then the summary line `EVAL <passed>/<total>`,
+followed by `failed: E2E-nn …` when any failed. Exit 0 only if all pass; 1 if
+any check failed or did not run; 2 on bad usage (no Studio ONE checkout, a
+database name not ending in `_test`). Under GitHub Actions each FAIL is also an
+`::error::` annotation and the result is written to the job summary.
 
 ```
 PASS E2E-01 EVAL_DB_URL names a *_test database (eval_harness_test)
@@ -100,6 +113,61 @@ network is used: publish and preview run in dry-run mode, image URLs are on
 `example.test`, writing help gets a mocked `fetch` (the global `fetch` throws
 while it runs), and the snapshot URL and the live readback go to a
 `127.0.0.1` server the harness starts and stops.
+
+## CI
+
+Both repos run this harness on every pull request and on pushes to `main`,
+in a workflow named **`e2e`** (`.github/workflows/e2e.yml` in each). Each job
+starts a Postgres 16 service container, checks out both repos side by side
+(`website/`, `studio-one/`), runs `npm ci` in each, then
+
+```bash
+bash website/documents/admin-control/eval/run-e2e.sh \
+  --s1 studio-one --web website --db "$EVAL_DB_URL" --out eval-out
+```
+
+with `EVAL_DB_URL=postgresql://studio:studio@localhost:5432/studioone_e2e_test`
+(the service container's throwaway credentials, not a secret). The job fails
+if any check fails; the failed checks appear as annotations on the PR and in
+the job summary.
+
+| | Studio ONE (`cmangun/clayspace-studio-one`, private) | Website (`Clay-Space-Bk/clayspace-website`, public) |
+|---|---|---|
+| Other repo checked out | the website, public — **no secret needed** | Studio ONE, private — needs **`STUDIO_ONE_READ_TOKEN`** |
+| Which ref of it | `website_ref` input (manual run) → repository variable `WEBSITE_REF` → `main` | `studio_one_ref` input (manual run) → repository variable `STUDIO_ONE_REF` → `main` |
+| If that ref can't run the eval | no `run-e2e.sh` there: **skipped with a warning** | no website module there: **skipped with a warning** |
+| No token | — | **skipped with a notice** (not set yet, or a pull request from a fork) |
+| Logs (`eval-out` artifact) | always, 14 days | only when a check failed, 3 days — this repo is public and the logs come partly from private code |
+
+Until both sides are merged into `main`, neither `main` has the other half
+(the harness is not on the website's `main`; the website module is not on
+Studio ONE's `main`), so with the default refs both jobs skip with a warning.
+Point the variables at the working branches meanwhile — `WEBSITE_REF=admin-80`
+on Studio ONE, `STUDIO_ONE_REF=website-80` on the website — and delete them
+after the merges so both run against `main` (EVAL Y16). To make the eval a
+merge gate, add the `e2e` check to each repo's ruleset (WBS tasks 4–5).
+
+### The one setting to add: `STUDIO_ONE_READ_TOKEN` (website repo)
+
+1. GitHub → your avatar → **Settings → Developer settings → Personal access
+   tokens → Fine-grained tokens → Generate new token**.
+   - **Resource owner:** `cmangun`
+   - **Repository access:** *Only select repositories* → `clayspace-studio-one`
+   - **Repository permissions:** **Contents → Read-only** (Metadata →
+     Read-only is added automatically). Nothing else.
+   - **Expiration:** your choice; when it expires the job starts skipping
+     with the notice, so set a reminder.
+2. **Clay-Space-Bk/clayspace-website → Settings → Secrets and variables →
+   Actions → Repository secrets → New repository secret**, name
+   `STUDIO_ONE_READ_TOKEN`, value the token. (A repository secret, not an
+   environment secret: the job has no environment.)
+
+How it is kept safe: the workflow triggers on `pull_request`, never
+`pull_request_target`, so pull requests from forks run without secrets and
+skip; the token is passed only to the Studio ONE checkout step, with
+`persist-credentials: false` so it is not left in `.git/config` for later
+steps; the workflow's own `GITHUB_TOKEN` is `contents: read`. Studio ONE's
+workflow needs no setting at all.
 
 ## What it does NOT cover
 

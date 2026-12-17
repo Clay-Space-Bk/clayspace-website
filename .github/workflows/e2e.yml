@@ -1,0 +1,157 @@
+name: e2e
+
+# The end-to-end eval of the admin → website content path
+# (documents/admin-control/eval/run-e2e.sh; checks.md says what each check
+# proves), run against this checkout and the private Studio ONE repo.
+#
+# Studio ONE is private, so checking it out needs the repository secret
+# STUDIO_ONE_READ_TOKEN: a fine-grained personal access token with
+#   Repository access: only cmangun/clayspace-studio-one
+#   Repository permissions: Contents → Read-only (Metadata → Read-only is implied)
+# Set it under Settings → Secrets and variables → Actions → Repository secrets.
+# Without it — not set yet, or a pull request from a fork, which never gets
+# secrets — the job skips with a notice instead of failing.
+#
+# The trigger is `pull_request`, never `pull_request_target`: fork PRs run
+# without secrets, so their code never sees the token. The token is used only
+# by the Studio ONE checkout step, and that checkout does not keep it in
+# .git/config (persist-credentials: false).
+#
+# Which Studio ONE ref: the `studio_one_ref` input on a manual run, else the
+# repository variable STUDIO_ONE_REF, else `main`. The harness needs the
+# website module there (Studio ONE `website-review-fixes` or later; 62 checks
+# from `website-80` on); if the ref lacks it, the job skips with a warning.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      studio_one_ref:
+        description: cmangun/clayspace-studio-one branch, tag or SHA to evaluate against
+        required: false
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: studio
+          POSTGRES_PASSWORD: studio
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U studio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      STUDIO_ONE_REF: ${{ inputs.studio_one_ref || vars.STUDIO_ONE_REF || 'main' }}
+      # The harness drops and recreates this database; it refuses any name
+      # that does not end in _test.
+      EVAL_DB_URL: postgresql://studio:studio@localhost:5432/studioone_e2e_test
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      # Secrets cannot appear in `if:` directly; expose only whether it is set.
+      - name: Studio ONE token available?
+        id: token
+        env:
+          HAS_TOKEN: ${{ secrets.STUDIO_ONE_READ_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = true ]; then
+            echo "present=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "present=false" >>"$GITHUB_OUTPUT"
+            msg="STUDIO_ONE_READ_TOKEN is not available (not set on this repository, or this is a pull request from a fork), so the end-to-end eval was skipped. To enable it, add a fine-grained token with Contents: Read-only on cmangun/clayspace-studio-one as the repository secret STUDIO_ONE_READ_TOKEN (documents/admin-control/eval/README.md, \"CI\")."
+            echo "::notice title=e2e skipped::$msg"
+            { echo "### End-to-end eval: skipped"; echo; echo "$msg"; } >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Checkout website
+        if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@v5
+        with:
+          path: website
+
+      - name: Checkout Studio ONE (${{ env.STUDIO_ONE_REF }})
+        if: steps.token.outputs.present == 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: cmangun/clayspace-studio-one
+          ref: ${{ env.STUDIO_ONE_REF }}
+          token: ${{ secrets.STUDIO_ONE_READ_TOKEN }}
+          persist-credentials: false
+          path: studio-one
+
+      - name: Studio ONE ref has the website module?
+        id: module
+        if: steps.token.outputs.present == 'true'
+        run: |
+          if [ -f studio-one/docs/website-module/website_v1_1.up.sql ]; then
+            echo "present=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "present=false" >>"$GITHUB_OUTPUT"
+            msg="clayspace-studio-one@$STUDIO_ONE_REF has no website module (docs/website-module/website_v1_1.up.sql), so the end-to-end eval was skipped. Point the STUDIO_ONE_REF repository variable (or the studio_one_ref input) at a Studio ONE ref that has it."
+            echo "::warning title=e2e skipped::$msg"
+            { echo "### End-to-end eval: skipped"; echo; echo "$msg"; } >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v5
+        if: steps.module.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            website/package-lock.json
+            studio-one/package-lock.json
+
+      - name: psql
+        if: steps.module.outputs.present == 'true'
+        run: command -v psql || (sudo apt-get update -q && sudo apt-get install -y -q postgresql-client)
+
+      - name: Install website
+        if: steps.module.outputs.present == 'true'
+        working-directory: website
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Studio ONE
+        if: steps.module.outputs.present == 'true'
+        working-directory: studio-one
+        run: npm ci --no-audit --no-fund
+
+      - name: End-to-end eval
+        if: steps.module.outputs.present == 'true'
+        run: >-
+          bash website/documents/admin-control/eval/run-e2e.sh
+          --s1 studio-one --web website --db "$EVAL_DB_URL" --out eval-out
+
+      # This repo is public, so its artifacts are readable by anyone signed in
+      # to GitHub, and these logs come partly from the private Studio ONE
+      # code. Upload them only when a check failed, and keep them briefly.
+      - name: Upload eval logs
+        if: failure() && steps.module.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-out
+          # Logs, snapshots and build logs; the exported sites are large and
+          # rebuildable, so they stay behind.
+          path: |
+            eval-out/*.log
+            eval-out/*.json
+            eval-out/*.stderr
+            eval-out/snapshot*/
+          if-no-files-found: ignore
+          retention-days: 3
