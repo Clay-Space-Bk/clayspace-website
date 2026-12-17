@@ -41,7 +41,7 @@ export const classOfferings = (
 
 const TZ = "America/New_York";
 
-/** "Sat, Dec 20 · 6:00 PM" in studio time. */
+/** "Sat, Dec 20 · 6:00 PM" in studio time. A non-blank whenLabel (v1.1) replaces it on the card. */
 export function eventWhen(e: ContentEvent): string {
     const d = new Date(e.startsAt);
     const day = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" }).format(d);
@@ -60,7 +60,7 @@ export function upcomingEvents(snapshot: ContentSnapshot, now: Date = new Date()
 export function eventOffering(e: ContentEvent): Offering {
     return {
         title: e.title,
-        meta: [eventWhen(e), e.location].filter(Boolean).join(" · "),
+        meta: [e.whenLabel?.trim() || eventWhen(e), e.location].filter(Boolean).join(" · "),
         desc: e.summary,
         ...(e.ticketUrl ? { href: e.ticketUrl, ctaLabel: "Tickets" } : {}),
         ...(e.image ? { img: cssSafeUrl(e.image.url) } : {}),
@@ -71,18 +71,28 @@ export function eventOffering(e: ContentEvent): Offering {
 export type TeamRow = [name: string, pronouns: string, role: string];
 export interface TeamGroup { title: string; people: TeamRow[] }
 
+/** A person's group and pronouns: the snapshot's (v1.1) if given, else TEAM_META by id. */
+export function personGroup(p: ContentPerson): string {
+    return p.group?.trim() || TEAM_META[p.id]?.group || TEAM_FALLBACK_GROUP;
+}
+export function personPronouns(p: ContentPerson): string {
+    return p.pronouns ?? TEAM_META[p.id]?.pronouns ?? "";
+}
+
 /**
- * The team in page groups. Group and pronouns are code-side (TEAM_META) because
- * the v1 contract has no field for them; unknown ids land in a trailing group.
+ * The team in page groups. Group and pronouns come from the snapshot when it
+ * has them (v1.1) and from code (TEAM_META, by id) when it does not. Groups
+ * render in TEAM_GROUPS order, then any new group in the order its first
+ * person appears, then the trailing "Team" group for people with neither.
+ * An empty `pronouns` string is kept: it means "none shown".
  */
 export function teamGroups(snapshot: ContentSnapshot): TeamGroup[] {
     const people = [...snapshot.team].sort(byOrder);
-    const titles: string[] = [...TEAM_GROUPS, TEAM_FALLBACK_GROUP];
-    const row = (p: ContentPerson): TeamRow => [p.name, TEAM_META[p.id]?.pronouns ?? "", p.role];
+    const known: string[] = [...TEAM_GROUPS];
+    const added = people.map(personGroup).filter((g) => !known.includes(g) && g !== TEAM_FALLBACK_GROUP);
+    const titles = [...new Set([...known, ...added, TEAM_FALLBACK_GROUP])];
+    const row = (p: ContentPerson): TeamRow => [p.name, personPronouns(p), p.role];
     return titles
-        .map((title) => ({
-            title,
-            people: people.filter((p) => (TEAM_META[p.id]?.group ?? TEAM_FALLBACK_GROUP) === title).map(row),
-        }))
+        .map((title) => ({ title, people: people.filter((p) => personGroup(p) === title).map(row) }))
         .filter((g) => g.people.length > 0);
 }

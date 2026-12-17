@@ -2,10 +2,11 @@
    Built-in team — moved here from TeamMain.tsx and AboutMain.tsx. This is the
    fallback list; a published snapshot's `team` replaces it.
 
-   The v1 contract has no field for a person's group or pronouns, so both stay
-   code-side, keyed by person `id` (TEAM_META below), the way nav icons are.
-   A published person whose id is not listed here renders in a trailing
-   "Team" group with no pronouns until the contract grows those fields.
+   Contract v1.1 carries a person's group and pronouns, and the fallback
+   snapshot sets both from this list (so Studio ONE can be seeded with them).
+   A snapshot without them still works: TEAM_META below supplies them by
+   person `id`, and an unknown id with no group renders in a trailing "Team"
+   group with no pronouns.
    -------------------------------------------------------------------------- */
 
 import type { ContentPerson } from "../types";
@@ -85,5 +86,5 @@ export const TEAM_META: Record<string, { group: string; pronouns: string }> = Ob
 );
 
 export const builtinTeam: ContentPerson[] = groups
-    .flatMap(([, people]) => people)
-    .map(([id, name, , role], i) => ({ id, name, role, order: (i + 1) * 10 }));
+    .flatMap(([group, people]) => people.map((row) => [group, row] as const))
+    .map(([group, [id, name, pronouns, role]], i) => ({ id, name, role, order: (i + 1) * 10, group, pronouns }));

@@ -1,5 +1,5 @@
 /* --------------------------------------------------------------------------
-   TypeScript mirror of docs/contracts/website-content.schema.json (v1) — the
+   TypeScript mirror of docs/contracts/website-content.schema.json (v1.1) — the
    published-content snapshot Studio ONE writes and this site reads at build
    time. The JSON Schema is the source of truth and is shared with Studio ONE;
    these types only describe it. Change the schema there first, never here.
@@ -43,6 +43,8 @@ export interface ContentEvent {
     body?: string;
     ticketUrl?: string;
     image?: ContentImage;
+    /** v1.1. Display text for recurring or loosely dated events, e.g. "Every Friday, 7pm"; shown instead of the formatted startsAt, which still sorts and hides past events. */
+    whenLabel?: string;
 }
 
 export interface ContentPerson {
@@ -52,11 +54,16 @@ export interface ContentPerson {
     bio?: string;
     photo?: ContentImage;
     order: number;
+    /** v1.1. Heading the person is listed under on /team. Absent → TEAM_META by id. */
+    group?: string;
+    /** v1.1. Absent → TEAM_META by id. */
+    pronouns?: string;
 }
 
 export interface ContentNavItem {
     id: string;
     label: string;
+    /** A site path, optionally ending in #fragment (v1.1), or an https URL. */
     href: string;
     order: number;
     children?: ContentNavItem[];
