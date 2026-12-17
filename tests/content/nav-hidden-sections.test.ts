@@ -3,8 +3,6 @@
 // slots inside keyed sections find their section by key. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { nav, resolveNav } from "@/components/clayspace/navData";
 import { toContentNav } from "@/lib/content/builtin/nav";
