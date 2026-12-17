@@ -329,7 +329,9 @@ await check('E2E-18', 'editor cannot restore', async () => {
 // ── E2E-19  preview-only image blocks publish ──
 await check('E2E-19', 'a preview-only local upload blocks publish (422-style problem at /photo/url), nothing written', async () => {
 	const png = Buffer.from(
-		'89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8cfc0f01f0005000201a1e1d8a40000000049454e44ae426082',
+		// A valid 1×1 RGBA PNG (correct CRCs): Studio ONE re-encodes uploads with sharp,
+		// which refuses a file that only looks like an image.
+		'89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6338d090f01f00064402a062a6d88e0000000049454e44ae426082',
 		'hex'
 	);
 	const up = await storeUpload(
@@ -351,7 +353,8 @@ await check('E2E-19', 'a preview-only local upload blocks publish (422-style pro
 	// repoint to the https photo
 	const p2 = await store.getItem(pool, 'team', S.teamUuid);
 	await store.updateItem(editor, 'team', S.teamUuid, { draft: { photoId: S.teamImg }, expectedRev: p2.draftRev });
-	await store.deleteItem(editor, 'media', m.id);
+	// Deleting an image is an approver's (or owner's) call since the media library (task 27).
+	await store.deleteItem(approver, 'media', m.id);
 	return `${probs.length} problem(s), first ${probs[0].path}`;
 });
 

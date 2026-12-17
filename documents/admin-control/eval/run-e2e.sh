@@ -193,7 +193,23 @@ migrate() {
 	# website-80 on. Optional so older checkouts (website-review-fixes) still run;
 	# the three above are required and fail the step if missing.
 	if [ -f "$S1_DIR/$V12" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$V12" || return 1; fi
+	# Later migrations, in Studio ONE's order, each only where the checkout has it:
+	# v1.3 media variants, ops v1 alerts, v1.4 approvals/rollback, v1.5 footer.
+	for f in $LATER; do
+		if [ -f "$S1_DIR/docs/website-module/$f" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/docs/website-module/$f" || return 1; fi
+	done
 }
+LATER="website_v1_3.up.sql website_ops_v1.up.sql website_v1_4.up.sql website_v1_5.up.sql"
+# Tables and keyed content tables each later migration adds.
+EXTRA_TABLES=0 EXTRA_KEYS=0 EXTRA_NAMES=""
+for f in $LATER; do
+	[ -f "$S1_DIR/docs/website-module/$f" ] || continue
+	EXTRA_NAMES="$EXTRA_NAMES ${f%.up.sql}"
+	case "$f" in
+		website_ops_v1.up.sql | website_v1_4.up.sql) EXTRA_TABLES=$((EXTRA_TABLES + 1)) ;;
+		website_v1_5.up.sql) EXTRA_TABLES=$((EXTRA_TABLES + 1)) EXTRA_KEYS=$((EXTRA_KEYS + 1)) ;;
+	esac
+done
 migrate >"$OUT_DIR/migrate.log" 2>&1 && MIGRATED=1 || MIGRATED=0
 if [ "$MIGRATED" = 1 ]; then
 	TABLES=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='website'")
@@ -206,10 +222,12 @@ if [ "$MIGRATED" = 1 ]; then
 	else
 		WANT_TABLES=10 APPLIED="v1 and v1.1" V12OK=2
 	fi
-	if [ "$TABLES" -eq "$WANT_TABLES" ] && [ "$HASKEY" -eq 4 ] && [ "$V12OK" -eq 2 ]; then
-		pass E2E-02 "fresh database; staff_auth v1, website $APPLIED migrations applied ($TABLES website tables, key on 4 content tables)"
+	WANT_TABLES=$((WANT_TABLES + EXTRA_TABLES)) WANT_KEYS=$((4 + EXTRA_KEYS))
+	[ -n "$EXTRA_NAMES" ] && APPLIED="$APPLIED, then$EXTRA_NAMES"
+	if [ "$TABLES" -eq "$WANT_TABLES" ] && [ "$HASKEY" -eq "$WANT_KEYS" ] && [ "$V12OK" -eq 2 ]; then
+		pass E2E-02 "fresh database; staff_auth v1, website $APPLIED migrations applied ($TABLES website tables, key on $WANT_KEYS content tables)"
 	else
-		fail E2E-02 "fresh database; migrations applied" "website tables $TABLES (want $WANT_TABLES), key columns $HASKEY (want 4), v1.2 tables $V12OK/2"
+		fail E2E-02 "fresh database; migrations applied" "website tables $TABLES (want $WANT_TABLES), key columns $HASKEY (want $WANT_KEYS), v1.2 tables $V12OK/2"
 	fi
 else
 	fail E2E-02 "fresh database; migrations applied" "see $OUT_DIR/migrate.log: $(tail -n 3 "$OUT_DIR/migrate.log" | tr '\n' ' ')"
