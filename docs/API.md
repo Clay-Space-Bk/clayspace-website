@@ -125,6 +125,13 @@ readback fetches it to show which published snapshot the site is serving.
 | `publishedAt` | the snapshot's `publishedAt`; `null` for built-in |
 | `kind` | `"published"`, `"preview"` (the preview deploy only, `CONTENT_ALLOW_PREVIEW=1`) or `"builtin"` |
 
+The **build's** outbound request for the snapshot is a plain GET of
+`CONTENT_SNAPSHOT_URL?build=<ms>`. On the preview deploy the URL is Studio
+ONE's private Blob store and the request carries
+`Authorization: Bearer $CONTENT_SNAPSHOT_TOKEN` — to that origin only (a
+redirect to another host goes without it), https only, never logged.
+ARCHITECTURE §6, "The preview deploy".
+
 Built-in content — no `CONTENT_SNAPSHOT_URL`, or `CONTENT_ALLOW_FALLBACK=1`
 after a failure — is exactly
 `{"snapshotId":"builtin","publishedAt":null,"kind":"builtin"}`. Studio ONE

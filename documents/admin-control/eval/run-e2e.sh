@@ -36,15 +36,17 @@ LOG="$OUT_DIR/eval.log"
 # scheduling, rendered preview, fail-loud, live readback, two-person publish,
 # writing help). They run only when the Studio ONE checkout has them
 # (website_v1_2 migration and the modules below) and the website has the
-# fail-loud policy; otherwise the harness is the original 37 checks.
+# fail-loud policy; otherwise the harness is the original 37 checks plus E2E-61.
 V12_SUPPORTED=1
 for f in docs/website-module/website_v1_2.up.sql src/lib/website/preview.ts src/lib/website/live.ts \
 	src/lib/website/settings.ts src/lib/website/assist.ts src/lib/website/catalog.ts; do
 	[ -f "$S1_DIR/$f" ] || V12_SUPPORTED=0
 done
 [ -f "$WEB_DIR/src/lib/content/policy.ts" ] || V12_SUPPORTED=0
-if [ "$V12_SUPPORTED" = 1 ]; then LAST_ID=60; else LAST_ID=37; fi
-ALL_IDS=$(seq -f 'E2E-%02g' 1 "$LAST_ID")
+# E2E-61 (a changed nav order reaches the site) runs on every checkout, so the
+# base set is E2E-01 … 37 plus 61 (38 checks). E2E-62 (two-person: no
+# piggybacking on an editor's save) is v1.2: E2E-01 … 62 (62 checks).
+if [ "$V12_SUPPORTED" = 1 ]; then ALL_IDS=$(seq -f 'E2E-%02g' 1 62); else ALL_IDS="$(seq -f 'E2E-%02g' 1 37) E2E-61"; fi
 
 say() { echo "$*" | tee -a "$LOG"; }
 pass() { say "PASS $1 $2"; }
@@ -97,8 +99,9 @@ fi
 export STUDIOONE_DATABASE_URL="$EVAL_DB_URL"
 SNAP_DIR="$OUT_DIR/snapshot"
 MEDIA_DIR="$OUT_DIR/media"
+NAV_DIR="$OUT_DIR/snapshot-nav"
 rm -rf "$SNAP_DIR" "$MEDIA_DIR" "$OUT_DIR/out-builtin" "$OUT_DIR/out-snapshot" "$OUT_DIR/out-v12" "$OUT_DIR/out-preview" \
-	"$OUT_DIR/out-fallback" "$OUT_DIR/snapshot-v12" "$OUT_DIR/bad"
+	"$OUT_DIR/out-fallback" "$OUT_DIR/snapshot-v12" "$OUT_DIR/bad" "$NAV_DIR" "$OUT_DIR/out-nav"
 mkdir -p "$SNAP_DIR" "$MEDIA_DIR"
 
 # People. Display names never contain '@' (a DB check enforces it).
@@ -271,12 +274,30 @@ else
 	fail E2E-23 "snapshot passes check:content" "$(grep -i fail "$OUT_DIR/check-content.log" | head -n 3 | tr '\n' ' ')"
 fi
 
-# ── E2E-24  no email addresses ───────────────────────────────────────────────
-if grep -q '@' "$SNAP"; then
-	fail E2E-24 "snapshot contains no '@' (no emails)" "$(grep -o '.\{30\}@.\{30\}' "$SNAP" | head -n 2 | tr '\n' ' ')"
-else
-	pass E2E-24 "snapshot contains no '@' (no staff or member emails; publishedBy is a display name)"
-fi
+# ── E2E-24  no email addresses, in EVERY snapshot the run produces ────────────
+# Every JSON file Studio ONE wrote: the first publish, and — scored at the end
+# of the run — the v1.2 publish, the dry-run preview (preview/latest.json and
+# its kept copy) and the nav publish (E2E-61). Each run's files are listed.
+no_at() { # $@ = directories Studio ONE published into
+	local files=() d f hits=""
+	for d in "$@"; do
+		[ -d "$d" ] || continue
+		while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$d" -type f -name '*.json' ! -name expected.json -print0 | sort -z)
+	done
+	if [ ${#files[@]} -eq 0 ]; then
+		fail E2E-24 "every snapshot contains no '@' (no emails)" "no snapshot files found"
+		return
+	fi
+	for f in "${files[@]}"; do
+		grep -q '@' "$f" && hits+="${f#"$OUT_DIR"/}: $(grep -o '.\{0,30\}@.\{0,30\}' "$f" | head -n 1); "
+	done
+	if [ -n "$hits" ]; then
+		fail E2E-24 "every snapshot contains no '@' (no emails)" "$hits"
+	else
+		pass E2E-24 "every snapshot the run produced (${#files[@]} files: $(for f in "${files[@]}"; do printf '%s ' "${f#"$OUT_DIR"/}"; done| sed 's/ $//')) contains no '@' (no staff or member emails; publishedBy is a display name)"
+	fi
+}
+# (Called at the end of the run, after every publish.)
 
 # ── E2E-25 / E2E-26  build twice ─────────────────────────────────────────────
 build() { # $1 = out name, rest = env assignments
@@ -363,7 +384,7 @@ check_text E2E-37 "class title, home hero and /classes lede render from the snap
 # E2E-38 … E2E-60  contract v1.2 / Step 2, only where Studio ONE has it
 # ═════════════════════════════════════════════════════════════════════════════
 if [ "$V12_SUPPORTED" != 1 ]; then
-	note "Studio ONE checkout has no website v1.2 modules: E2E-38 … E2E-60 skipped (37 checks)"
+	note "Studio ONE checkout has no website v1.2 modules: E2E-38 … E2E-60 and E2E-62 skipped (38 checks: E2E-01 … 37 and 61)"
 else
 	V12_DIR="$OUT_DIR/snapshot-v12"
 	mkdir -p "$V12_DIR"
@@ -492,7 +513,54 @@ print("; ".join(bad)); sys.exit(1 if bad else 0)' "$1" "$2" "$3"; }
 
 		# ── E2E-58 … E2E-60  Studio ONE's live readback against the served exports
 		seed_v12 live E2E_LIVE_BASE="$BASE" E2E_FIRST_SNAPSHOT_ID="$SNAP_ID"
+
+		# ── E2E-62  two-person publish: no piggybacking on an editor's earlier save
+		seed_v12 piggyback
 	fi
 fi
+
+# ═════════════════════════════════════════════════════════════════════════════
+# E2E-61  a changed nav order reaches the site (every checkout; runs last,
+# because it publishes)
+# ═════════════════════════════════════════════════════════════════════════════
+nav_order_ok() { python3 -c '
+import html,json,re,sys
+out,exp=sys.argv[1],json.load(open(sys.argv[2]))
+s=open(out+"/index.html",encoding="utf-8").read()
+m=re.search(r"<nav class=\"clay-top-nav\"[^>]*>(.*?)</nav>",s,re.S)
+got=[html.unescape(t).strip() for t in re.findall(r"class=\"clay-top-nav-link\"[^>]*>([^<]+)<",m.group(1))] if m else []
+want=exp["labels"]
+# Branches without children are plain links; compare the order of the labels the menu shows.
+shown=[l for l in want if l in got]
+ok=bool(got) and got==shown and len(shown)>=3 and shown!=sorted(shown,key=lambda l: exp["builtin"].index(l) if l in exp["builtin"] else 99)
+print("menu %s; published %s" % (" > ".join(got), " > ".join(want)))
+sys.exit(0 if ok else 1)' "$1" "$2"; }
+mkdir -p "$NAV_DIR"
+if (
+	cd "$S1_DIR"
+	S1_DIR="$S1_DIR" E2E_NAV_DIR="$NAV_DIR" E2E_APPROVER="$APPROVER" E2E_EDITOR="$EDITOR" \
+		TSX_TSCONFIG_PATH="$S1_DIR/tsconfig.json" WEBSITE_BLOB_TOKEN='' WEBSITE_DEPLOY_HOOK_URL='' \
+		WEBSITE_PREVIEW_DEPLOY_HOOK_URL='' WEBSITE_REQUIRE_SECOND_PERSON='' \
+		node_modules/.bin/tsx "$HERE/seed-nav.mts"
+) >"$OUT_DIR/seed-nav.log" 2>&1; then
+	python3 -c '
+import json,sys
+e=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2]))
+e["builtin"]=[n["label"] for n in b["nav"]]
+json.dump(e,open(sys.argv[1],"w"))' "$NAV_DIR/expected.json" "$FALLBACK"
+	NAV_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["snapshotId"])' "$NAV_DIR/expected.json")
+	if (cd "$WEB_DIR" && env -u CONTENT_SNAPSHOT_URL -u CONTENT_ALLOW_PREVIEW -u CONTENT_ALLOW_FALLBACK CONTENT_SNAPSHOT_FILE="$NAV_DIR/snapshot.json" CONTENT_STRICT=1 npm run -s build) >"$OUT_DIR/build-nav.log" 2>&1 &&
+		rm -rf "$OUT_DIR/out-nav" && cp -a "$WEB_DIR/out" "$OUT_DIR/out-nav" &&
+		NAVMSG=$(nav_order_ok "$OUT_DIR/out-nav" "$NAV_DIR/expected.json"); then
+		pass E2E-61 "a reordered top-level nav (editor reorders, approver publishes $NAV_ID) renders in that order on the built site ($NAVMSG)"
+	else
+		fail E2E-61 "a reordered nav renders in that order on the built site" "${NAVMSG:-$(grep -E '\[content\]|rror' "$OUT_DIR/build-nav.log" | head -n 3 | tr '\n' ' ')}"
+	fi
+else
+	fail E2E-61 "a reordered nav is published" "$(tail -n 3 "$OUT_DIR/seed-nav.log" | tr '\n' ' ')"
+fi
+
+# E2E-24 over every snapshot written: first, v1.2, preview, nav.
+no_at "$SNAP_DIR" "$OUT_DIR/snapshot-v12" "$NAV_DIR"
 
 summary

@@ -1,15 +1,18 @@
 # E2E checks — what each one proves
 
 Run by [`run-e2e.sh`](run-e2e.sh); E2E-08 … E2E-22 run inside
-[`seed.mts`](seed.mts) against Studio ONE's own library, E2E-38 … 47 and
-58 … 60 inside [`seed-v12.mts`](seed-v12.mts), E2E-49 … 53 in
-[`check_v12.py`](check_v12.py). Ids are stable:
+[`seed.mts`](seed.mts) against Studio ONE's own library, E2E-38 … 47,
+58 … 60 and 62 inside [`seed-v12.mts`](seed-v12.mts), E2E-49 … 53 in
+[`check_v12.py`](check_v12.py), and the Studio ONE half of E2E-61 in
+[`seed-nav.mts`](seed-nav.mts). Ids are stable:
 [EVAL.md](../EVAL.md) cites them. A check id that never prints (the harness
 stopped early) counts as failed in the `EVAL n/<total>` line. The total is
-**60** when the Studio ONE checkout has the v1.2 work (`website_v1_2.up.sql`
-and `src/lib/website/{preview,live,settings,assist,catalog}.ts`, i.e.
-`website-80` and later) and the website has `src/lib/content/policy.ts`;
-otherwise E2E-38 … 60 are skipped and the total is **37**.
+**62** (E2E-01 … 62) when the Studio ONE checkout has the v1.2 work
+(`website_v1_2.up.sql` and `src/lib/website/{preview,live,settings,assist,catalog}.ts`,
+i.e. `website-80` and later) and the website has `src/lib/content/policy.ts`;
+otherwise E2E-38 … 60 and 62 are skipped and the total is **38** (E2E-01 … 37
+and 61). Until December 17, 2026 the totals were 60 and 37: E2E-61 and 62 were
+appended, nothing was renumbered.
 
 ## Checklist rows
 
@@ -30,7 +33,7 @@ The last column maps each check to the row of the scoring checklist in
 | D5 | Publish | 15, 19, 20, 21, 23, 24 (dry run; live Blob + hook not covered) |
 | U1 | Edit forms reach site | 08–11, 22, 27, 33–37 |
 | U2 | Image upload + alt | 13, 14, 19, 33 (local upload only; live Blob not covered) |
-| U3 | Nav reorder | 12 (transactional reorder, audit, stale refusal). The order is put back before publish so the export diff stays exact, so "order reaches site" is shown only as "published nav = navData order" (22, 28–32), not for a changed order |
+| U3 | Nav reorder | 12 (transactional reorder, audit, stale refusal); 61 (a changed top-level order, published, renders in that order in the built site's menu) |
 | U4 | Preview | 20 (preview snapshot is publishable, saves nothing); 45, 54, 55 (N2 dry run: preview file written, nothing published, a preview snapshot builds only with `CONTENT_ALLOW_PREVIEW=1` and says so). A real Vercel preview deployment is not covered |
 | D5 (N5) | Fail loud + readback | 54, 56, 57 (bad or preview snapshot at `CONTENT_SNAPSHOT_URL` stops the build; emergency override); 58–60 (Studio ONE live readback: match / builtin / behind) |
 | D4 (N3) | Two-person design release | none — website `npm test` and the tokens repo `release-approval` check |
@@ -39,7 +42,7 @@ The last column maps each check to the row of the scoring checklist in
 | X2 | Scheduling | 42 (New York ↔ UTC incl. DST), 47, 53 |
 | X3 | SEO panel | 41, 47, 52 |
 | X4 | Writing help | 43, 44 |
-| X5 | Two-person publish | 46, 47 |
+| X5 | Two-person publish | 46, 47, 62 |
 
 E2E-01 and E2E-02 are harness integrity (safe database, clean migrations)
 rather than a scored row.
@@ -71,7 +74,7 @@ rather than a scored row.
 | E2E-21 | Dry-run publish as the approver (`WEBSITE_SNAPSHOT_DIR`) | Writes `snapshot.json`; one `publishes` row; one publish audit row; `publishedBy` is the display name; every live item is now `published` | D1, D3, D5 |
 | E2E-22 | Reads the snapshot back | It carries the class title, event (whenLabel, body, image alt), team bio + photo alt, both page slots; nav ids and order equal navData | W3, U1 |
 | E2E-23 | `npm run check:content -- snapshot.json` in the website | The website's own contract validator accepts Studio ONE's output (v1.1) | W1, D5 |
-| E2E-24 | Greps the snapshot for `@` | No staff or member email reaches the public file | D5 |
+| E2E-24 | Greps **every** JSON file Studio ONE wrote during the run for `@` — the first publish, and where they exist the v1.2 publish, the dry-run preview (`preview/latest.json` and its kept copy) and the nav publish (E2E-61). Scored at the end of the run; the PASS line lists the files | No staff or member email reaches any public or preview file | D5 |
 | E2E-25 | `npm run build` with no snapshot variables | Builds; the log says it used built-in content and `/content-snapshot.json` is `{"snapshotId":"builtin","publishedAt":null,"kind":"builtin"}` | W1 |
 | E2E-26 | `npm run build` with `CONTENT_SNAPSHOT_FILE` | Builds; the log names the snapshot id and "Janine"; every page's `<meta name="content-snapshot">` and `/content-snapshot.json` carry that id with `kind: "published"` (N5 readback) | W1, D5 |
 | E2E-27 | [`compare_exports.py`](compare_exports.py) on the two exports (visible HTML; scripts, links, hashes and the content-snapshot meta values normalised — E2E-26 checks those) | Same page set; differences on exactly `/`, `/classes`, `/events`, `/team`, `/about` — every edit shows, and nothing else moved (the round-tripped import renders like today's site) | W1, W2, U1 |
@@ -108,3 +111,5 @@ rather than a scored row.
 | E2E-58 | `liveStatus` with `WEBSITE_PUBLIC_URL` = the served v1.2 export | `match` on the latest publish | D5 (N5) |
 | E2E-59 | … = the served built-in export | `builtin` | D5 (N5) |
 | E2E-60 | … = the served export of the first publish | `behind` (a snapshot this Studio ONE published, not the latest) | D5 (N5) |
+| E2E-61 | **Every checkout**, last (it publishes): the editor moves the last top-level nav branch to the front (`reorderItems`), the approver publishes (dry run), the editor reorders back (drafts only); the site is built from that snapshot with `CONTENT_STRICT=1` | The published `nav` is in the new order, and the built `/`'s main menu (`nav.clay-top-nav`) shows the branches in that order, which differs from the built-in order | U3 |
+| E2E-62 | v1.2 only, after E2E-60: two-person publish on; the editor saves a class title, then the approver edits the same class; the approver publishes; then the editor saves again | The approver's publish is refused with `SecondPersonRequired` (409) naming the class, nothing written ("piggybacking" on the editor's earlier save doesn't count as a second person); after the editor's later save the class is no longer counted as the approver's solo edit; setting turned off again | X5 |

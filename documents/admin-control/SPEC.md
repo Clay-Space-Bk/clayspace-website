@@ -30,9 +30,10 @@ Trust boundary: the website holds **no database credentials and no Studio ONE
 secret**. The only thing crossing from Studio ONE to the site is the published
 snapshot, validated on both sides against the contract.
 
-## 2. Content contract (v1.1)
+## 2. Content contract (v1.2)
 
-`website-content.schema.json`, JSON Schema 2020-12, additive changes only.
+`website-content.schema.json`, JSON Schema 2020-12, additive changes only
+(`schemaVersion` stays `1`; v1.1 and v1.2 added optional fields).
 
 | Collection | Key fields | Notes |
 |---|---|---|
@@ -40,9 +41,10 @@ snapshot, validated on both sides against the contract.
 | `events` | id, slug, title, startsAt, endsAt, whenLabel, location, summary, body, ticketUrl, image | `startsAt` required (next occurrence for recurring); `whenLabel` shown instead of date |
 | `team` | id, name, role, group, pronouns, bio, photo, order | |
 | `nav` | id, label, href, order, children | href may end in `#fragment` |
-| `pages` | path, blocks{key → text} | Only keys the site renders are used |
+| `pages` | path, blocks{key → text}, sections[{key, visible, order}], seo{title, description, image} | Only keys the site renders are used. `sections` (v1.2) reorders/hides sections the page component already renders; `seo` (v1.2) feeds `<head>` with length limits |
+| scheduling (v1.2) | `visibleFrom` on classes, events, team | Item hidden until the first build after that time (daily rebuild) |
 | image | url (https), alt (≥3 visible chars), width, height | |
-| envelope | schemaVersion 1, snapshotId, publishedAt, publishedBy (display name, never an email) | |
+| envelope | schemaVersion 1, snapshotId, publishedAt, publishedBy (display name, never an email), `kind` (v1.2: `published` — the default — or `preview`) | A `preview` snapshot carries drafts; the site refuses it unless `CONTENT_ALLOW_PREVIEW=1` |
 
 Published `id` values are Studio ONE **keys** (stable slugs), not row UUIDs.
 
@@ -59,8 +61,13 @@ Published `id` values are Studio ONE **keys** (stable slugs), not row UUIDs.
 | `publishes` | One row per publish: exact snapshot sent, deploy-hook result |
 | `staff_roles` | (email, role, display name); roles `editor`, `approver`, `designer` |
 
+| `previews` (v1.2) | One row per rendered-preview request: snapshot, where it was written, preview deploy-hook result |
+| `settings` (v1.2) | Studio-wide switches, e.g. `require_second_person` (two-person publish); every change audited |
+
 Migrations: `website_v1.up.sql`, `website_v1_1.up.sql` (keys, visible-alt
-check), `staff_auth_v1.up.sql`. Each has a down file.
+check), `website_v1_2.up.sql` (`previews`, `settings`; sections, SEO and
+`visibleFrom` live in the drafts' jsonb), `staff_auth_v1.up.sql`. Each has a
+down file. The eval harness applies `website_v1_2` when the checkout has it.
 
 ### Access (R2, R5)
 
@@ -96,6 +103,19 @@ verified email matching exactly one active staff row. Passwords are set with
 
 Live mode needs both settings; one without the other is refused.
 
+**Two-person publish (R18, v1.2).** With `require_second_person` on, a publish
+is refused (409, `SecondPersonRequired`, naming the items) when the publisher
+wrote the **latest version** of any item the publish would change — so an
+approver can't publish their own edit, nor edit after an editor's save and
+publish that ("piggyback"); someone else must save after the approver's last
+edit (Studio ONE PR #17, `240166f`; eval E2E-46, 47, 62).
+
+**Rendered preview (R11, v1.2).** Preview writes `website/preview/<id>.json`
+and `website/preview/latest.json` (`kind: "preview"`) to a separate **private**
+Blob store and calls the preview deploy hook (branch `preview`). Nothing
+published changes. The preview build reads `latest.json` with
+`CONTENT_SNAPSHOT_TOKEN` (§4).
+
 ### Staff UI (`/studio/website`)
 
 Overview · Classes · Events · Team · Page text · Nav (drag or arrows, one
@@ -118,23 +138,42 @@ the store, so every row is versioned and audited. Idempotent; ids become keys.
 - Named accounts: `ADMIN_USERS` (`username:scrypt$…`), `ADMIN_SESSION_SECRET`.
   Cookie `v2.<username>.<exp>.<hmac>`, re-checked against the list each request.
   Malformed config fails closed. Unset → legacy shared login.
-- Static exports are not gated; production must stay on Vercel's server build.
+- Static exports are not gated; production must stay on Vercel's server build
+  (`vercel.json` pins `"framework": "nextjs"`; the project setting reads
+  `null`/"Other", which the file overrides — docs/DEPLOYING.md).
+- Sign-in and design-endpoint POSTs must come from this site: the Origin must
+  equal the request URL's origin, the browser's Host, Vercel's forwarded host
+  (only with `VERCEL=1`) or an `ADMIN_ALLOWED_ORIGINS` entry
+  (`src/lib/origin.ts`); never a cross-site origin. `next=` is same-site only
+  (`src/lib/safe-next.ts`).
 
 ### Design release (`src/lib/design/release.ts`)
 
 `POST /admin/design/release/` (signed-in, same-origin): validates notes,
 semver, token values; creates `release/vX.Y.Z` in `clayspace-tokens`, commits
 `tokens.json` + `package.json`, opens a PR with notes and "Requested by"
-(from the cookie only). Never merges or tags. No `GITHUB_TOKEN` → 503 and the
-download fallback.
+(from the cookie only) and `meta.release.requestedByGithub`. Never merges or
+tags. No `GITHUB_TOKEN` → 503 and the download fallback. In clayspace-tokens the
+required commit status `release-approval` — posted only by a GitHub App from a
+default-branch-only workflow, never by anything a PR contains — refuses the
+requester, the PR's author and anyone who pushed to it
+(`documents/admin-control/tokens-repo/`).
 
 ### Content loader (`src/lib/content/`)
 
 - `CONTENT_SNAPSHOT_FILE` wins over `CONTENT_SNAPSHOT_URL`; URL fetched once per
   build process with plain `node:http(s)` (not Next's cached fetch), 5 MB cap,
   15 s timeout, `?build=<ms>` cache-buster unless the URL looks signed.
-- Validated with ajv against the contract file; any failure → built-in content
-  and one `[content]` log line (R12 will make this fail the build when a URL is set).
+- Validated with ajv against the contract file. **Fail loud (R12, implemented):**
+  with `CONTENT_SNAPSHOT_URL` set, any failure — or a `kind: "preview"`
+  snapshot without `CONTENT_ALLOW_PREVIEW=1` — stops `next build`
+  (`src/lib/content/policy.ts`); `CONTENT_ALLOW_FALLBACK=1` is the emergency
+  override. With only `CONTENT_SNAPSHOT_FILE` (dev) it falls back with a
+  warning unless `CONTENT_STRICT=1`. Every page carries
+  `<meta name="content-snapshot">`, and `/content-snapshot.json` says the same
+  for Studio ONE's live readback.
+- `CONTENT_SNAPSHOT_TOKEN` (preview deploy only): `Authorization: Bearer` for
+  the private preview store, same origin only, https only, never logged.
 - `EMPTY_MEANS_BUILTIN = ["classes","team","nav"]`: an empty list uses built-in.
 - Nav and team metadata match by id, then href, then label slug, so Studio ONE
   keys or UUIDs both resolve.
@@ -149,7 +188,10 @@ download fallback.
 | | `ADMIN_USERS`, `ADMIN_SESSION_SECRET` | Named admin accounts |
 | | `ADMIN_PASSWORD`, `ADMIN_USERNAME` | Legacy; remove after cutover |
 | | `GITHUB_TOKEN`, `TOKENS_REPO` | Release PR button |
-| | `CONTENT_SNAPSHOT_URL` | Published snapshot |
+| | `CONTENT_SNAPSHOT_URL` | Published snapshot (Production); preview `latest.json` (Preview, branch `preview`) |
+| | `CONTENT_SNAPSHOT_TOKEN`, `CONTENT_ALLOW_PREVIEW` | Preview, branch `preview` only: private store token; accept `kind: "preview"` |
+| | `CONTENT_ALLOW_FALLBACK` | Emergency only |
+| | `ADMIN_ALLOWED_ORIGINS` | Optional extra origins for the admin POSTs (custom domain, proxy) |
 | | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENAI_MODEL` | Design agent |
 | Studio ONE `.env.local` | `STUDIOONE_DATABASE_URL` | Postgres |
 | | `STUDIO_OWNER_EMAILS` | Owners (Chris's email for now) |
@@ -157,7 +199,14 @@ download fallback.
 | | `WEBSITE_SNAPSHOT_DIR`, `WEBSITE_MEDIA_DIR` | Dry run, local uploads |
 | | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_DEBUG` | Sign-in |
 
-## 6. Next steps — design notes (WBS Step 1–2)
+## 6. Design notes (WBS Step 1–2) — as designed; status Dec 17, 2026
+
+Built on `admin-80` / Studio ONE PR #17 unless noted: rendered preview (live
+store and hook still to be set up), fail loud, two-person design release (to
+install in clayspace-tokens), page sections, scheduling (a GitHub Actions
+daily rebuild rather than a Vercel cron), SEO, writing help, two-person
+publish. Branch protection is Chris's (needs admin). Where the build differs
+from the note below, §2–§4 above describe what was built.
 
 | Item | Design |
 |---|---|

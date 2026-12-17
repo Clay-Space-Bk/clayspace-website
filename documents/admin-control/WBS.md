@@ -60,8 +60,11 @@ in `documents/admin-control/tokens-repo/`, tested by
 `tests/release-approval.test.ts`. Also fixed: `next=` open redirect, login
 Origin/Sec-Fetch-Site check, failed sign-in log line. **Open — Chris
 (≈1 h):** add `github=`/`perms=` to `ADMIN_USERS`; a separate release account
-for `GITHUB_TOKEN`; install the tokens-repo files and the ruleset (needs a plan
-with rulesets on private repos — C3). The point counts once step 7 of that
+for `GITHUB_TOKEN`; install the tokens-repo files, the release-approval
+GitHub App and environment, and the two rulesets (`main`, `release/*`) — needs
+GitHub Team for rulesets and environments on a private repo (C3). Hardened
+after review 3: the required status comes only from the App, posted by a
+default-branch-only workflow (§3, "Review 3 fixes"). The point counts once step 7 of that
 README passes on GitHub.
 | N4 | ~25 editable text slots across main pages; class body readable without hover | 1 | 6 | Agents | — | Each slot round-trips Studio ONE → site; keyboard/touch shows class body |
 | | *Status (Dec 17, branch `copy-seo-failloud`): site side done — 29 slots on 12 pages in `src/lib/content/slots.ts`, `npm run content:slots` catalog; class body opens on focus, touch and a Details toggle. Studio ONE still has to offer the catalog.* | | | | | |
@@ -136,12 +139,31 @@ brought. Together:
   `/about/`, `/membership/`, `/cafe/`, `/team/` (built-in and combined
   fixture); `eval/run-e2e.sh` 37/37 against Studio ONE `website-review-fixes`
   (s1-fix) and `website-80` (now with migration v1.2).
-- **Still open:** the Studio ONE halves (sections editor, slot/SEO panel,
-  live readback UI, `visibleFrom` on publish) and Chris's setup (deploy-hook
-  secret for the daily rebuild, `ADMIN_USERS` `github=`/`perms=`, tokens-repo
-  ruleset, branch protection). Legacy signpost pages (`/our-story`,
-  `/amenities`, …) still point at their fragment; with that section hidden
-  they land at the top of `/about`.
+- **Studio ONE halves exist** in Studio ONE PR #17 (branch `website-80`,
+  head `240166f`): sections editor, slot/SEO panel, live readback, `visibleFrom`
+  on publish, rendered preview (private preview store), writing help,
+  two-person publish on the latest edit. The harness exercises them
+  (E2E-38 … 60, 62).
+- **Still open (Dec 17, after review 3):** Chris's setup — deploy-hook secret
+  for the daily rebuild; the preview environment (branch `preview`:
+  `CONTENT_SNAPSHOT_URL`, `CONTENT_SNAPSHOT_TOKEN`, `CONTENT_ALLOW_PREVIEW=1`)
+  and preview deploy hook; `ADMIN_USERS` `github=`/`perms=`; the tokens-repo
+  install (GitHub App, `release-approval` environment, two rulesets —
+  `documents/admin-control/tokens-repo/README.md`); branch protection; one
+  real Blob publish (N6). Legacy signpost pages (`/our-story`, `/amenities`, …)
+  still point at their fragment; with that section hidden they land at the
+  top of `/about`.
+
+### Review 3 fixes (Dec 17, website `admin-80`)
+
+| Defect (review 3) | Fix | Evidence |
+|---|---|---|
+| tokens-repo two-person check swappable by the PR (medium) | Evaluator runs only from the default branch (`pull_request_target`, `workflow_run`, `schedule`) and posts the commit status `release-approval` with a GitHub App whose key is in a `main`-only environment; ruleset pins the App as the status source; review listener has no permissions; requesters read from every commit; pushers excluded; force-pushed PRs fail; `release/*` ruleset (no force-push or deletion, pushes by the release bot only) | `tests/release-approval.test.ts` (45 tests); `tokens-repo/README.md` |
+| Origin check behind a proxy / 127.0.0.1 vs localhost (low) | `src/lib/origin.ts`: URL origin, browser Host, `X-Forwarded-Host` only with `VERCEL=1`, `ADMIN_ALLOWED_ORIGINS`; never cross-site | `tests/origin.test.ts` |
+| Vercel project `framework: null` (question) | Not a defect: `vercel.json` pins `nextjs` and overrides it; production build log shows the Next builder and the proxy; `/admin/` answers with the sign-in page | `tests/vercel-config.test.ts`; docs/DEPLOYING.md |
+| Harness: E2E-24 scanned one snapshot; no changed-nav-order check; no piggyback check | E2E-24 scans every snapshot file of the run; E2E-61 (all checkouts) and E2E-62 (v1.2) appended — totals 38 and 62 | `eval/run-e2e.sh`, `eval/seed-nav.mts`, `eval/seed-v12.mts`, `eval/checks.md` |
+| Stale docs | EVAL §3, SPEC §2–§6, this WBS, PRD status, link counts in CLAUDE.md / SITEMAP / docs/WBS | — |
+| Preview needs a private store (from Studio ONE `240166f`) | `CONTENT_SNAPSHOT_TOKEN`: Bearer to the snapshot origin only, https only, never logged | `tests/content/private-token.test.ts` |
 
 ## 4. Verification after each step
 

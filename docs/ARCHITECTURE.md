@@ -167,6 +167,7 @@ build. Two server-only settings (never `NEXT_PUBLIC_`):
 |---|---|
 | `CONTENT_SNAPSHOT_URL` | https URL of the published snapshot JSON |
 | `CONTENT_SNAPSHOT_FILE` | a local snapshot file, for dev and tests. Wins if both are set |
+| `CONTENT_SNAPSHOT_TOKEN` | **preview deploy only**: bearer token for Studio ONE's **private** Blob store. Sent as `Authorization: Bearer …` on the snapshot GET, and on a redirect only to the same origin — never to another host; https only (loopback allowed for tests); never logged. Without it a private store answers 403, which fails the build like any non-200 |
 | `CONTENT_STRICT` | `1`: a bad `CONTENT_SNAPSHOT_FILE` fails the build too (dev/CI) |
 | `CONTENT_ALLOW_PREVIEW` | `1` on the **preview deploy only**: accept a `kind: "preview"` snapshot |
 | `CONTENT_ALLOW_FALLBACK` | **emergency override**: `1` builds from the built-in content when the snapshot fails, instead of failing. Remove it afterwards |
@@ -197,6 +198,27 @@ says what happened:
 
 The error rejects `loadContent()`, so every page that awaits it fails to
 prerender and `next build` exits 1.
+
+**The preview deploy (WBS N2).** Studio ONE writes the preview snapshot to a
+separate **private** Vercel Blob store and fires the preview deploy hook. The
+preview build fetches
+`https://<store>.private.blob.vercel-storage.com/website/preview/latest.json`
+with the store's token (Vercel's private storage takes
+`Authorization: Bearer <BLOB_READ_WRITE_TOKEN>`). A private blob URL is a plain
+URL, not a signed query, so `?build=<ms>` is still appended. Setup in Vercel →
+clayspace-website → Settings → Environment Variables:
+
+| Variable | Environment | Value |
+|---|---|---|
+| `CONTENT_SNAPSHOT_URL` | **Preview**, branch **`preview`** only | the private store's `…/website/preview/latest.json` |
+| `CONTENT_SNAPSHOT_TOKEN` | **Preview**, branch **`preview`** only (sensitive) | the private store's read-write token |
+| `CONTENT_ALLOW_PREVIEW` | **Preview**, branch **`preview`** only | `1` |
+
+**None of the three in Production** — production reads the public published
+store's URL without a token, and refuses `kind: "preview"`. The preview deploy
+hook must target branch `preview`. Tests: `tests/content/private-token.test.ts`
+(token sent when set, absent when unset, kept on a same-origin redirect,
+dropped on a cross-host one, 403 fails the build).
 
 **Which snapshot is live.** Every page carries
 `<meta name="content-snapshot" content="<snapshotId>">` and

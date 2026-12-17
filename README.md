@@ -153,8 +153,10 @@ has been versioned, written up and approved. No exceptions for "small" changes.
    a version not above the repo's, and a token that has moved in the repo
    since the site's install. It never merges, approves or tags. Without
    `GITHUB_TOKEN` on the host, download the file and open the PR by hand,
-   pasting the notes. Before merging, run `npm run build` on the branch and
-   commit `dist/` (the PR's checklist says so).
+   pasting the notes. `dist/` is rebuilt in a follow-up PR after the release
+   merges — release branches accept pushes from the release bot only — or
+   committed on the branch by a member of `release-pushers`, whose approval
+   then doesn't count (the PR's checklist says so).
    A second person — the studio owner or their named reviewer, never the
    person who made the change — approves it after checking the preview.
    "Requested by" says who asked; it is not an approval, and the requester

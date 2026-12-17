@@ -78,7 +78,9 @@ source of truth and are worth opening before non-trivial work:
   `meta.release.requestedByGithub`, which clayspace-tokens' `release-approval`
   check refuses as an approver — `documents/admin-control/tokens-repo/`).
   `next=` goes through `src/lib/safe-next.ts`; login POSTs check
-  Origin/Sec-Fetch-Site. Edits are a browser-only preview applied
+  Origin/Sec-Fetch-Site, and the design endpoints need an Origin — "this site"
+  is `src/lib/origin.ts` (URL, Host, `X-Forwarded-Host` only with `VERCEL=1`,
+  `ADMIN_ALLOWED_ORIGINS`), never a cross-site origin. Edits are a browser-only preview applied
   as `--cs-*` overrides; the **version button** (installed package version)
   opens the release panel: **Open release PR** (`POST /admin/design/release/`,
   `src/lib/design/release.ts`, needs `GITHUB_TOKEN`) branches, commits and
@@ -210,9 +212,11 @@ Verified clean as of the September 2026 handoff:
   heuristic. Data arrays are trimmed to what renders.
 - **No type errors.** `typescript.ignoreBuildErrors` is absent from
   `next.config.ts`, so type failures break the build. Keep it that way.
-- **No dead internal links.** All 82 distinct internal links across the 41
-  exported pages resolve — checked against `out/`, so runtime-built `href`
-  values are covered.
+- **No dead internal links.** Checked against `out/`, so runtime-built `href`
+  values are covered. September 2026: 82 links across 41 pages. December 17,
+  2026 (fresh export): 49 distinct internal `href`s across 118 HTML files (47
+  pages + 71 signposts) all resolve, except `/admin-logout/`, which only the
+  proxy serves. docs/SITEMAP.md §4.
 - **Font licences resolved.** One self-hosted family, everything else Google
   Fonts. No icon font. See [ATTRIBUTION.md](ATTRIBUTION.md).
 

@@ -8,6 +8,7 @@
  *
  *   node_modules/.bin/tsx seed-v12.mts edit   E2E-38 … E2E-47 (after seed.mts and the first builds)
  *   node_modules/.bin/tsx seed-v12.mts live   E2E-58 … E2E-60 (after the v1.2 builds, with a local server up)
+ *   node_modules/.bin/tsx seed-v12.mts piggyback   E2E-62 (after live: an approver who edits after the editor can't publish alone)
  *
  * Env (set by run-e2e.sh): S1_DIR, STUDIOONE_DATABASE_URL (_test), E2E_APPROVER,
  * E2E_EDITOR, E2E_V12_DIR (dry-run folder for the second publish and the
@@ -25,8 +26,8 @@ import { join } from 'node:path';
 const S1 = process.env.S1_DIR;
 const PHASE = process.argv[2];
 
-if (!S1 || !['edit', 'live'].includes(PHASE || '')) {
-	console.error('seed-v12.mts: set S1_DIR and pass "edit" or "live"');
+if (!S1 || !['edit', 'live', 'piggyback'].includes(PHASE || '')) {
+	console.error('seed-v12.mts: set S1_DIR and pass "edit", "live" or "piggyback"');
 	process.exit(2);
 }
 
@@ -486,6 +487,38 @@ if (PHASE === 'live') {
 		assert(r.live.status === 'ok' && r.live.snapshotId === first && first !== latest, `site ${JSON.stringify(r.live).slice(0, 200)}`);
 		assert(r.comparison.state === 'behind', `${r.comparison.state}: ${r.comparison.message}`);
 		return r.comparison.message.slice(0, 90);
+	});
+}
+
+if (PHASE === 'piggyback') {
+	// ── E2E-62  two-person publish: the approver may not piggyback on an editor's earlier save ──
+	// The editor saves an item, then the approver edits it again: the version
+	// that would go live is the approver's alone, so the approver's publish
+	// must be refused. After the editor saves once more, it may go.
+	await check('E2E-62', 'two-person publish: an approver who edits after an editor\'s save is refused 409 (the last edit must be someone else\'s), nothing written; allowed once the editor saves again', async () => {
+		const KEY = 'handbuilding-tableware';
+		const cls = await store.findByKey(pool, 'classes', KEY);
+		assert(cls, `class ${KEY} not found`);
+		const original = cls.draft.title;
+		await settings.setSecondPersonSetting(approver, true, {});
+		try {
+			const byEditor = await store.updateItem(editor, 'classes', cls.id, { draft: { title: `${original} (editor 6201)` }, expectedRev: cls.draftRev });
+			const byApprover = await store.updateItem(approver, 'classes', cls.id, { draft: { title: `${original} (approver 6202)` }, expectedRev: byEditor.draftRev });
+			assert(byApprover.draftRev === byEditor.draftRev + 1, 'the approver save wrote no version');
+			const before = await publishedState();
+			const e = await expectThrow(() => publishWebsite(approver, { env: DRY }), 'piggyback publish');
+			assert(e instanceof settings.SecondPersonRequired && e.status === 409, `got ${e.constructor.name}: ${e.message}`);
+			assert(e.items.some((i: any) => i.id === cls.id && i.entity === 'classes'), `items ${JSON.stringify(e.items)}`);
+			assert(same(await publishedState(), before), 'the refused publish wrote something');
+			// The editor restores the title (a real change): the last edit is theirs again.
+			const restored = await store.updateItem(editor, 'classes', cls.id, { draft: { title: original }, expectedRev: byApprover.draftRev });
+			assert(restored.draftRev === byApprover.draftRev + 1, 'the restoring save wrote no version');
+			const solo = await settings.soloEditedItems(pool, approver);
+			assert(!solo.some((i: any) => i.id === cls.id), `still counted as the approver's: ${JSON.stringify(solo)}`);
+			return `refused: ${e.items.map((i: any) => i.label).join(', ').slice(0, 80)}; editor's later save clears it`;
+		} finally {
+			await settings.setSecondPersonSetting(approver, false, {});
+		}
 	});
 }
 

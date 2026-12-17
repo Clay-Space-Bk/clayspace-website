@@ -159,9 +159,13 @@ the refresh still follows the link.
 
 ## 4 · Links
 
-All 82 distinct internal links across the 41 exported pages resolve to a page
-that exists. Verified against `out/`, not against source, so `href` values built
-at runtime are covered.
+As of the September 2026 handoff, all 82 distinct internal links across the 41
+exported pages then resolved to a page that existed — verified against `out/`,
+not against source, so `href` values built at runtime are covered. The site
+has changed since (legacy URLs became signpost pages, admin pages were added),
+so those numbers are historical.
+
+Re-checked December 17, 2026 on a fresh static export (`npm run build`, built-in content): 118 HTML files — 47 pages (including `/404`, `/_not-found` and the three `/admin*` pages) plus 71 meta-refresh signpost pages — carry 49 distinct internal `href`s (40 distinct pages once `#…` and `?…` are dropped). Every one resolves in `out/` except `/admin-logout/`, which exists only where the proxy runs (Vercel, `next dev`) — by design.
 
 ---
 

@@ -82,6 +82,29 @@ grep -rl '"/assets/' out --include='*.html' --include='*.js' --include='*.css' \
 > This step is manual today and is the most likely thing to be forgotten.
 > Scripting it is a small, worthwhile task.
 
+## Vercel: the framework preset (checked December 17, 2026)
+
+Vercel's API reports the project **clayspace-website** with `"framework": null`
+— the dashboard's "Other" preset. That project setting is **overridden by
+`vercel.json`**, which pins `"framework": "nextjs"` (committed since
+`eb7110b`, the deployed production commit). Evidence from production deployment
+`dpl_9bPB6oAZfLnyHFwJHeAahn1npJwP`: the build log says "Detected Next.js
+version: 16.3.0", "Applying modifyConfig from Vercel" and lists
+"ƒ Proxy (Middleware)", and a request for `/admin/` answers with the sign-in
+page (`x-matched-path: /admin-login`, `x-robots-tag: noindex, nofollow`) — the
+proxy runs. Vercel's docs: the `framework` property in `vercel.json`
+"override[s] the Framework Preset in Project Settings", and `null` selects
+"Other". Under "Other", `src/proxy.ts` would **not** run as Next middleware and
+the admin gate would be gone, so:
+
+- Keep `vercel.json`'s `"framework": "nextjs"` and add no `outputDirectory` or
+  `buildCommand` there (`tests/vercel-config.test.ts` fails if you do).
+- Optional tidy-up, Chris: Project → Settings → Build and Deployment →
+  Framework Preset → **Next.js**, so the dashboard agrees with the file. Not
+  required while `vercel.json` pins it.
+- After any change to either, check a fresh deployment: `/admin/` must
+  redirect (or answer) with the sign-in page and `x-robots-tag: noindex`.
+
 ## Publish
 
 Whatever the target, `out/` **is** the web root — directory structure is URL

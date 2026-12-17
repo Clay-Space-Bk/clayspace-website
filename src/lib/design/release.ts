@@ -170,7 +170,7 @@ export function prBody(version: string, previous: string, notes: string, changes
         "### Before merging — README, \"Releasing design changes from Admin\"",
         "",
         `- [ ] Approved by someone other than the person who made the change${requestedBy?.github ? ` (${code(requestedBy.github)})` : ""}, after checking the preview — the \`release-approval\` check enforces this`,
-        "- [ ] `npm run build` run on this branch and `dist/` committed (`npm run check` passes)",
+        "- [ ] `dist/` rebuilt (`npm run build`, `npm run check` passes): in a follow-up PR to the default branch after this merges, or committed here by a member of `release-pushers` — whose approval then no longer counts",
         `- [ ] After merging: set \`meta.release.status\` to \`"approved"\` and tag \`v${version}\``,
         `- [ ] Then on the website: \`npm run tokens:sync -- v${version}\` in a PR quoting these notes`,
         "",

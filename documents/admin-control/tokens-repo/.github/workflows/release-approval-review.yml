@@ -1,0 +1,25 @@
+# Two-person rule for design releases — the review listener.
+#
+# pull_request_review runs the PR's OWN copy of this file, so it is trusted
+# for nothing: it has no permissions, reads no secrets and decides nothing.
+# Its only job is to finish, which fires release-approval-evaluator
+# (workflow_run, default branch) to re-read every open PR from the API.
+#
+# If a PR deletes or rewrites this file, the worst outcome is a late
+# re-evaluation: the evaluator's schedule catches up within 15 minutes, and
+# the required status stays whatever the evaluator last posted.
+name: release-approval-review
+
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions: {}
+
+jobs:
+  notify:
+    name: notify
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "A review changed; release-approval-evaluator re-checks open PRs from the default branch."

@@ -4,7 +4,7 @@
 |---|---|
 | Owner | Chris Mangun (technical lead) |
 | Approver | Janine Sopp (Clay Space) |
-| Status | Phases 1–2 built on branches and draft PRs; not merged. Independent score **64 / 100** (Dec 17, 2026) |
+| Status | Phases 1–2 and Step 2 built on branches and draft PRs (website `admin-80`, Studio ONE PR #17); not merged. Independent score **73.5 / 100** (review 3, Dec 17, 2026; review 2 was 64). Review 3 defects fixed on the branches — see [EVAL §3](EVAL.md#3-results-so-far) |
 | Targets | **72** (finish the original checklist), then **80** (new capability) |
 | Repos | `Clay-Space-Bk/clayspace-website` (this repo), `cmangun/clayspace-studio-one` |
 | Companion docs | [SPEC](SPEC.md) · [WBS](WBS.md) · [EVAL](EVAL.md) · [eval harness](eval/README.md) |

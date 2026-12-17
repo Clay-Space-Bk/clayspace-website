@@ -25,6 +25,15 @@
    The URL is fetched with `?build=<ms timestamp>` appended (cacheBustedUrl):
    Studio ONE overwrites one fixed Blob pathname and fires the deploy hook at
    once, and Blob's CDN can serve the previous copy for up to ~60 s.
+
+   CONTENT_SNAPSHOT_TOKEN (server-only, optional) is sent as
+   `Authorization: Bearer <token>` — the preview deploy reads Studio ONE's
+   PRIVATE Blob store (https://<store>.private.blob.vercel-storage.com/…),
+   which refuses requests without it. The token goes only to the URL's own
+   origin: it is sent on a redirect only when the target has the same scheme,
+   host and port, and never over plain http except to a loopback host (tests).
+   It is never logged — messages name the URL's origin only. A private blob
+   URL is a plain URL, not a signed query, so the ?build= rule still applies.
    -------------------------------------------------------------------------- */
 
 import { readFile } from "node:fs/promises";
@@ -49,6 +58,8 @@ export interface LoadedContent {
 export interface LoaderEnv {
     CONTENT_SNAPSHOT_FILE?: string;
     CONTENT_SNAPSHOT_URL?: string;
+    /** Bearer token for a private snapshot URL (Vercel Blob private store). Never logged. */
+    CONTENT_SNAPSHOT_TOKEN?: string;
 }
 
 export interface LoaderDeps {
@@ -67,7 +78,9 @@ const MAX_BYTES = 5 * 1024 * 1024;
  * between builds (and Vercel restores it), so a rebuild would serve the old
  * snapshot. Opting out with `cache: "no-store"` would make every page dynamic
  * and break the static export. Follows up to 3 redirects, carrying a numeric
- * `build` parameter to the target (cacheBustedUrl); caps the body.
+ * `build` parameter to the target (cacheBustedUrl); caps the body. An
+ * Authorization header is carried only to a target with the same origin —
+ * never to another host, port or scheme.
  */
 function nodeGet(url: string, init: { signal: AbortSignal; headers: Record<string, string> }, redirects = 3): ReturnType<LoaderDeps["fetch"]> {
     return new Promise((resolve, reject) => {
@@ -79,7 +92,9 @@ function nodeGet(url: string, init: { signal: AbortSignal; headers: Record<strin
                 // Carry the cache-busting parameter to the target, under the same rules.
                 const build = new URL(url).searchParams.get("build");
                 const next = new URL(res.headers.location, url).toString();
-                resolve(nodeGet(build && /^\d+$/.test(build) ? cacheBustedUrl(next, Number(build)) : next, init, redirects - 1));
+                const sameOrigin = new URL(next).origin === new URL(url).origin;
+                const headers = sameOrigin ? init.headers : withoutAuthorization(init.headers);
+                resolve(nodeGet(build && /^\d+$/.test(build) ? cacheBustedUrl(next, Number(build)) : next, { ...init, headers }, redirects - 1));
                 return;
             }
             const chunks: Buffer[] = [];
@@ -98,6 +113,14 @@ function nodeGet(url: string, init: { signal: AbortSignal; headers: Record<strin
         req.on("error", reject);
     });
 }
+
+/** The headers minus any Authorization, whatever its case. */
+export function withoutAuthorization(headers: Record<string, string>): Record<string, string> {
+    return Object.fromEntries(Object.entries(headers).filter(([k]) => k.toLowerCase() !== "authorization"));
+}
+
+/** Plain http is acceptable for a bearer token only on this machine (tests, local dev). */
+const LOOPBACK = /^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/i;
 
 const defaultDeps: LoaderDeps = {
     fetch: nodeGet,
@@ -189,13 +212,25 @@ export async function resolveContent(env: LoaderEnv, deps: LoaderDeps = defaultD
         if (!url) return fallback("CONTENT_SNAPSHOT_URL is not set");
         if (!/^https?:\/\//.test(url)) return fallback("CONTENT_SNAPSHOT_URL is not an http(s) URL");
 
+        const token = clean(env.CONTENT_SNAPSHOT_TOKEN);
+        const headers: Record<string, string> = { accept: "application/json" };
+        if (token) {
+            const u = new URL(url);
+            if (u.protocol !== "https:" && !LOOPBACK.test(u.hostname)) return fallback(`CONTENT_SNAPSHOT_TOKEN is set, so CONTENT_SNAPSHOT_URL (${where(url)}) must be https`);
+            if (/[\r\n]/.test(token)) return fallback("CONTENT_SNAPSHOT_TOKEN contains a line break");
+            headers.authorization = `Bearer ${token}`;
+        }
+
         let res: Awaited<ReturnType<LoaderDeps["fetch"]>>;
         try {
-            res = await deps.fetch(cacheBustedUrl(url, (deps.now ?? Date.now)()), { signal: AbortSignal.timeout(deps.timeoutMs), headers: { accept: "application/json" } });
+            res = await deps.fetch(cacheBustedUrl(url, (deps.now ?? Date.now)()), { signal: AbortSignal.timeout(deps.timeoutMs), headers });
         } catch (err) {
             return fallback(`CONTENT_SNAPSHOT_URL (${where(url)}) could not be fetched (${(err as Error).message})`);
         }
-        if (!res.ok) return fallback(`CONTENT_SNAPSHOT_URL (${where(url)}) answered HTTP ${res.status}`);
+        if (!res.ok) {
+            const hint = res.status === 401 || res.status === 403 ? (token ? " — check CONTENT_SNAPSHOT_TOKEN is the private store's read-write token" : " — a private Blob store needs CONTENT_SNAPSHOT_TOKEN") : "";
+            return fallback(`CONTENT_SNAPSHOT_URL (${where(url)}) answered HTTP ${res.status}${hint}`);
+        }
         let text: string;
         try {
             text = await res.text();
@@ -233,6 +268,7 @@ export function loadContent(): Promise<LoadedContent> {
         const env = {
             CONTENT_SNAPSHOT_FILE: process.env.CONTENT_SNAPSHOT_FILE,
             CONTENT_SNAPSHOT_URL: process.env.CONTENT_SNAPSHOT_URL,
+            CONTENT_SNAPSHOT_TOKEN: process.env.CONTENT_SNAPSHOT_TOKEN,
             CONTENT_STRICT: process.env.CONTENT_STRICT,
             CONTENT_ALLOW_FALLBACK: process.env.CONTENT_ALLOW_FALLBACK,
             CONTENT_ALLOW_PREVIEW: process.env.CONTENT_ALLOW_PREVIEW,

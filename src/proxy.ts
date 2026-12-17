@@ -4,6 +4,7 @@ import { designRelease } from "@/lib/design/release";
 import { access, isAdminPath, isSitePublic, normalisePath } from "@/lib/gate";
 import { SHARED_PERMS, failedSignInLine, gateConfig, issueSession, readSession, timing, verifyLogin, type GateConfig, type Perm } from "@/lib/admin-auth";
 import { safeNextPath } from "@/lib/safe-next";
+import { isSameSiteOrigin } from "@/lib/origin";
 
 /* --------------------------------------------------------------------------
    The admin gate. Before launch: an admin login in front of the whole site.
@@ -107,11 +108,15 @@ const safeNext = (req: NextRequest, raw: FormDataEntryValue | string | null) => 
  * every POST and Sec-Fetch-Site on most; either one saying "another site"
  * refuses it, so a page elsewhere can't sign a visitor in to an account of its
  * choosing. A client that sends neither (curl) isn't a browser to protect.
+ * "This site" is src/lib/origin.ts#siteOrigins — robust to proxies and to
+ * 127.0.0.1 vs localhost, and never a cross-site origin.
  */
 function sameSiteForm(req: NextRequest): boolean {
     const origin = req.headers.get("origin");
     const site = req.headers.get("sec-fetch-site");
-    if (origin !== null && origin !== req.nextUrl.origin) return false;
+    // Any Origin at all must be this site (src/lib/origin.ts: the URL, the Host
+    // the browser sent, Vercel's forwarded host, ADMIN_ALLOWED_ORIGINS).
+    if (origin !== null && !isSameSiteOrigin(origin, req)) return false;
     if (site !== null && site !== "same-origin" && site !== "none") return false;
     return true;
 }
@@ -198,7 +203,7 @@ export async function proxy(req: NextRequest) {
     // Designer mode's endpoints: signed-in, same-origin POSTs only, in either mode,
     // and only for an account with the permission.
     if (pathname === AGENT || pathname === RELEASE) {
-        const sameOrigin = req.headers.get("origin") === req.nextUrl.origin;
+        const sameOrigin = isSameSiteOrigin(req.headers.get("origin"), req);
         if (!who || req.method !== "POST" || !sameOrigin) return noindex(new NextResponse(null, { status: who ? 405 : 401 }));
         const need: Perm = pathname === AGENT ? "design" : "release";
         if (!who.perms.has(need)) return noindex(NextResponse.json({ error: need === "release" ? `${who.username} can't open release PRs. Ask someone with the release permission, or use the download.` : `${who.username} can't use designer mode.` }, { status: 403 }));

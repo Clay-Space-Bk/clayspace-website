@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { check, evaluate, latestDecisions, requestersIn, summary } from "../documents/admin-control/tokens-repo/.github/scripts/release-approval.mjs";
+import { CONTEXT, check, evaluate, latestDecisions, openPulls, postStatus, requestersIn, run as runRound, statusLine, summary, targets } from "../documents/admin-control/tokens-repo/.github/scripts/release-approval.mjs";
 import { planRelease, validateRelease } from "../src/lib/design/release";
 import { PACKAGE_SOURCE, clone, leaves, setToken } from "../src/lib/design/tokens";
 
@@ -144,27 +144,89 @@ describe("evaluate: the two-person rule", () => {
     });
 });
 
+describe("evaluate: every commit, every pusher, no rewritten history", () => {
+    const c = (sha: string, tokens: unknown, author: unknown = BOT, committer: unknown = { login: "web-flow", type: "User" }) => ({ sha, tokens, author, committer }) as never;
+    const run = (reviews: ReturnType<typeof review>[], commits: never[], o: { forcePushed?: boolean; truncated?: boolean; author?: { login: string; type: string }; fork?: boolean } = {}) =>
+        evaluate({
+            pr: { ...pr(o.author), head: { sha: HEAD, repo: { full_name: o.fork ? "someone/clayspace-tokens" : "Clay-Space-Bk/clayspace-tokens" } }, base: { repo: { full_name: "Clay-Space-Bk/clayspace-tokens" } } },
+            reviews, headTokens: REL, commits, forcePushed: o.forcePushed, truncated: o.truncated,
+        });
+
+    test("a requester recorded only in a middle commit still can't approve", () => {
+        const mid = releaseTokens("middle-gh");
+        const r = run([review("middle-gh", "APPROVED")], [c("a1", REL), c("a2", mid), c(HEAD, REL)]);
+        assert.equal(r.ok, false);
+        assert.ok(r.requesters.includes("middle-gh"));
+        assert.equal(run([review("chris-gh", "APPROVED")], [c("a1", REL), c("a2", mid), c(HEAD, REL)]).ok, true);
+    });
+    test("someone who pushed a commit (e.g. the dist/ build) can't be the approval that counts", () => {
+        const commits = [c("a1", REL), c(HEAD, REL, user("builder-gh"), user("builder-gh"))];
+        const r = run([review("builder-gh", "APPROVED")], commits);
+        assert.equal(r.ok, false);
+        assert.match(r.ignored.join(), /builder-gh \(pushed to this PR\)/);
+        assert.deepEqual(r.pushers, ["builder-gh"]);
+        assert.equal(run([review("builder-gh", "APPROVED"), review("chris-gh", "APPROVED")], commits).ok, true);
+    });
+    test("a committer other than the author counts as a pusher too; web-flow and bots don't", () => {
+        assert.equal(run([review("rebaser-gh", "APPROVED")], [c(HEAD, REL, BOT, user("rebaser-gh"))]).ok, false);
+        assert.deepEqual(run([], [c(HEAD, REL, BOT, { login: "web-flow", type: "User" })]).pushers, []);
+        assert.deepEqual(run([], [c(HEAD, REL, { login: "helper[bot]", type: "Bot" })]).pushers, []);
+    });
+    test("a release commit whose author isn't a GitHub account fails closed", () => {
+        const r = run([review("chris-gh", "APPROVED")], [c(HEAD, REL, null, null)]);
+        assert.equal(r.ok, false);
+        assert.match(r.reasons.join(), /isn't a GitHub account/);
+    });
+    test("a force-pushed branch fails closed, even when approved", () => {
+        const r = run([review("chris-gh", "APPROVED")], [c(HEAD, REL)], { forcePushed: true });
+        assert.equal(r.ok, false);
+        assert.match(r.reasons.join(), /force-pushed/);
+    });
+    test("too many commits to list, or a release from a fork: fails closed", () => {
+        assert.equal(run([review("chris-gh", "APPROVED")], [c(HEAD, REL)], { truncated: true }).ok, false);
+        assert.match(run([review("chris-gh", "APPROVED")], [c(HEAD, REL)], { fork: true }).reasons.join(), /fork/);
+    });
+    test("statusLine fits a commit status and has no markdown", () => {
+        const r = run([], [c(HEAD, REL)]);
+        assert.doesNotMatch(statusLine(r), /`/);
+        assert.match(statusLine(run([review("chris-gh", "APPROVED")], [c(HEAD, REL)])), /Approved by chris-gh/);
+    });
+});
+
 /* ---- the API side, with fetch mocked ------------------------------------- */
 
 const b64 = (v: unknown) => Buffer.from(JSON.stringify(v), "utf8").toString("base64");
+const REPO = "Clay-Space-Bk/clayspace-tokens";
 
-function fakeApi(o: { reviews?: unknown[]; head?: unknown; first?: unknown; author?: unknown; status?: Record<string, number>; manyReviews?: number } = {}) {
+type Api = { reviews?: unknown[]; head?: unknown; first?: unknown; author?: unknown; status?: Record<string, number>; manyReviews?: number; timeline?: unknown[]; commits?: unknown[]; open?: number[] };
+
+function fakeApi(o: Api = {}) {
     const calls: string[] = [];
+    const posts: { url: string; body: Record<string, unknown> }[] = [];
     const fetchImpl = (async (url: string, init: RequestInit) => {
         calls.push(url);
         assert.equal((init.headers as Record<string, string>).authorization, "Bearer gh-test-token");
-        assert.equal(init.method ?? "GET", "GET", "read-only");
         const u = new URL(url);
-        const path = u.pathname.replace("/repos/Clay-Space-Bk/clayspace-tokens", "");
+        const path = u.pathname.replace(`/repos/${REPO}`, "");
+        const method = init.method ?? "GET";
+        if (method !== "GET") {
+            assert.equal(method, "POST");
+            assert.match(path, /^\/statuses\/[0-9a-z]+$/, "the only write is a commit status");
+            posts.push({ url, body: JSON.parse(String(init.body)) });
+            return new Response("{}", { status: o.status?.["/statuses"] ?? 201 });
+        }
         const page = Number(u.searchParams.get("page") ?? 1);
         const status = o.status?.[path];
         const reply = (code: number, data: unknown) => new Response(JSON.stringify(data), { status: status ?? code });
-        if (path === "/pulls/12") return reply(200, { number: 12, user: o.author ?? BOT, head: { sha: HEAD } });
+        if (path === "") return reply(200, { default_branch: "main" });
+        if (path === "/pulls") return reply(200, page === 1 ? (o.open ?? [12]).map((number) => ({ number })) : []);
+        if (path === "/pulls/12") return reply(200, { number: 12, user: o.author ?? BOT, head: { sha: HEAD, repo: { full_name: REPO } }, base: { repo: { full_name: REPO } } });
         if (path === "/pulls/12/reviews") {
             const all = o.manyReviews ? Array.from({ length: o.manyReviews }, (_, i) => review(`r${i}`, "COMMENTED")).concat(o.reviews as never[] ?? []) : (o.reviews ?? []);
             return reply(200, all.slice((page - 1) * 100, page * 100));
         }
-        if (path === "/pulls/12/commits") return reply(200, page === 1 ? [{ sha: FIRST }, { sha: HEAD }] : []);
+        if (path === "/pulls/12/commits") return reply(200, page === 1 ? (o.commits ?? [{ sha: FIRST, author: BOT, committer: BOT }, { sha: HEAD, author: BOT, committer: BOT }]) : []);
+        if (path === "/issues/12/timeline") return reply(200, page === 1 ? (o.timeline ?? [{ event: "reviewed" }]) : []);
         if (path === "/contents/tokens.json") {
             const ref = u.searchParams.get("ref");
             const v = ref === HEAD ? ("head" in o ? o.head : REL) : ("first" in o ? o.first : REL);
@@ -172,22 +234,35 @@ function fakeApi(o: { reviews?: unknown[]; head?: unknown; first?: unknown; auth
         }
         return reply(404, { message: "Not Found" });
     }) as unknown as typeof fetch;
-    return { calls, fetchImpl };
+    return { calls, posts, fetchImpl };
 }
 
-const ARGS = { token: "gh-test-token", repo: "Clay-Space-Bk/clayspace-tokens", number: 12 };
+const ARGS = { token: "gh-test-token", repo: REPO, number: 12 };
 
 describe("check (GitHub mocked)", () => {
-    test("reads the PR, its reviews and commits, and tokens.json at the head and the first commit — only GETs", async () => {
+    test("reads the PR, reviews, commits, timeline and tokens.json at every commit — only GETs", async () => {
         const api = fakeApi({ reviews: [review("chris-gh", "APPROVED")] });
         const r = await check({ ...ARGS, fetchImpl: api.fetchImpl });
         assert.equal(r.ok, true);
+        assert.equal(r.sha, HEAD);
         assert.ok(api.calls.some((c) => c.includes(`ref=${HEAD}`)) && api.calls.some((c) => c.includes(`ref=${FIRST}`)));
-        assert.ok(api.calls.every((c) => c.startsWith("https://api.github.com/repos/Clay-Space-Bk/clayspace-tokens/")));
+        assert.ok(api.calls.some((c) => c.includes("/issues/12/timeline")));
+        assert.ok(api.calls.every((c) => c.startsWith(`https://api.github.com/repos/${REPO}/`)));
+        assert.equal(api.posts.length, 0);
     });
     test("the requester's own approval: fails", async () => {
         const r = await check({ ...ARGS, fetchImpl: fakeApi({ reviews: [review("ops-gh", "APPROVED")] }).fetchImpl });
         assert.equal(r.ok, false);
+    });
+    test("a force-push in the timeline: fails", async () => {
+        const r = await check({ ...ARGS, fetchImpl: fakeApi({ reviews: [review("chris-gh", "APPROVED")], timeline: [{ event: "head_ref_force_pushed" }] }).fetchImpl });
+        assert.equal(r.ok, false);
+        assert.match(r.reasons.join(), /force-pushed/);
+    });
+    test("a requester in the first commit that a later commit rewrote: still a requester", async () => {
+        const r = await check({ ...ARGS, fetchImpl: fakeApi({ reviews: [review("ops-gh", "APPROVED")], head: releaseTokens("someone-else") }).fetchImpl });
+        assert.equal(r.ok, false);
+        assert.deepEqual([...r.requesters].sort(), ["ops-gh", "someone-else"]);
     });
     test("pages through more than 100 reviews", async () => {
         const r = await check({ ...ARGS, fetchImpl: fakeApi({ manyReviews: 150, reviews: [review("chris-gh", "APPROVED")] }).fetchImpl });
@@ -198,34 +273,117 @@ describe("check (GitHub mocked)", () => {
         assert.equal(r.ok, true);
         assert.equal(r.release, false);
     });
-    test("API errors and a broken tokens.json throw (the job fails closed)", async () => {
+    test("API errors and a broken tokens.json throw (fails closed)", async () => {
         await assert.rejects(check({ ...ARGS, fetchImpl: fakeApi({ status: { "/pulls/12/reviews": 500 } }).fetchImpl }), /500/);
+        await assert.rejects(check({ ...ARGS, fetchImpl: fakeApi({ status: { "/issues/12/timeline": 403 } }).fetchImpl }), /403/);
         await assert.rejects(check({ ...ARGS, fetchImpl: fakeApi({ head: "{not json" }).fetchImpl }), /valid JSON/);
         await assert.rejects(check({ ...ARGS, fetchImpl: fakeApi({ status: { "/contents/tokens.json": 403 } }).fetchImpl }), /403/);
     });
 });
 
-describe("the script as the workflow runs it", () => {
-    test("bad environment: exits 1 without calling GitHub", () => {
+describe("which PRs a run evaluates", () => {
+    test("pull_request_target: that PR; workflow_run and schedule: every open PR; others: nothing", () => {
+        assert.deepEqual(targets("pull_request_target", { pull_request: { number: 12 } }), [12]);
+        assert.equal(targets("workflow_run", { workflow_run: { pull_requests: [{ number: 99 }] } }), "open");
+        assert.equal(targets("schedule", {}), "open");
+        assert.deepEqual(targets("workflow_dispatch", { inputs: { pr: "12" } }), [12]);
+        assert.equal(targets("workflow_dispatch", { inputs: { pr: "" } }), "open");
+        for (const e of ["pull_request", "pull_request_review", "push", ""]) assert.equal(targets(e, { pull_request: { number: 12 } }), null, e);
+    });
+    test("openPulls lists open PRs into the default branch", async () => {
+        const api = fakeApi({ open: [12, 13] });
+        assert.deepEqual(await openPulls({ token: ARGS.token, repo: REPO, fetchImpl: api.fetchImpl }), [12, 13]);
+        assert.ok(api.calls.some((c) => c.includes("/pulls?state=open&base=main")));
+    });
+});
+
+describe("the round: evaluate, then post the commit status", () => {
+    const go = (api: ReturnType<typeof fakeApi>, eventName = "pull_request_target", event: unknown = { pull_request: { number: 12 } }) =>
+        runRound({ token: ARGS.token, repo: REPO, eventName, event, runUrl: "https://github.com/x/runs/1", fetchImpl: api.fetchImpl, log: () => {} });
+
+    test("approved by someone else: success on the head commit, context release-approval", async () => {
+        const api = fakeApi({ reviews: [review("chris-gh", "APPROVED")] });
+        assert.equal(await go(api), 0);
+        assert.equal(api.posts.length, 1);
+        assert.match(api.posts[0].url, new RegExp(`/statuses/${HEAD}$`));
+        assert.equal(api.posts[0].body.context, CONTEXT);
+        assert.equal(api.posts[0].body.state, "success");
+    });
+    test("self-approved: failure status, and the job still exits 0 (the status is the gate)", async () => {
+        const api = fakeApi({ reviews: [review("ops-gh", "APPROVED")] });
+        assert.equal(await go(api), 0);
+        assert.equal(api.posts[0].body.state, "failure");
+        assert.ok(String(api.posts[0].body.description).length <= 140);
+    });
+    test("a workflow_run (a review changed) re-evaluates every open PR, ignoring the run's PR list", async () => {
+        const api = fakeApi({ reviews: [review("chris-gh", "APPROVED")] });
+        assert.equal(await go(api, "workflow_run", { workflow_run: { pull_requests: [{ number: 777 }] } }), 0);
+        assert.ok(!api.calls.some((c) => c.includes("/pulls/777")));
+        assert.equal(api.posts.length, 1);
+    });
+    test("an API error: no success is posted, the job fails", async () => {
+        const api = fakeApi({ status: { "/issues/12/timeline": 500 } });
+        assert.equal(await go(api), 1);
+        assert.ok(api.posts.every((p) => p.body.state !== "success"));
+    });
+    test("a refused status write fails the job", async () => {
+        const api = fakeApi({ reviews: [review("chris-gh", "APPROVED")], status: { "/statuses": 403 } });
+        assert.equal(await go(api), 1);
+    });
+    test("an event it doesn't handle (a PR's own pull_request run): exits 1, posts nothing", async () => {
+        const api = fakeApi();
+        assert.equal(await go(api, "pull_request"), 1);
+        assert.equal(api.posts.length, 0);
+    });
+    test("postStatus truncates to GitHub's 140 characters", async () => {
+        const api = fakeApi();
+        await postStatus({ token: ARGS.token, repo: REPO, fetchImpl: api.fetchImpl }, { sha: HEAD, state: "failure", description: "x".repeat(300) });
+        assert.equal(String(api.posts[0].body.description).length, 140);
+    });
+});
+
+describe("the script and workflows as GitHub runs them", () => {
+    const runScript = (env: Record<string, string>) => {
         const dir = mkdtempSync(join(tmpdir(), "release-approval-"));
         const eventPath = join(dir, "event.json");
         writeFileSync(eventPath, JSON.stringify({ pull_request: { number: 12 } }));
-        let code = 0;
         try {
-            execFileSync(process.execPath, [SCRIPT], { env: { PATH: process.env.PATH, GITHUB_EVENT_PATH: eventPath, GITHUB_REPOSITORY: "Clay-Space-Bk/clayspace-tokens" } as unknown as NodeJS.ProcessEnv, stdio: "pipe" });
+            execFileSync(process.execPath, [SCRIPT], { env: { PATH: process.env.PATH, GITHUB_EVENT_PATH: eventPath, GITHUB_REPOSITORY: REPO, ...env } as unknown as NodeJS.ProcessEnv, stdio: "pipe" });
+            return 0;
         } catch (e) {
-            code = (e as { status: number }).status;
+            return (e as { status: number }).status;
         }
-        assert.equal(code, 1);
+    };
+    test("no token: exits 1 without calling GitHub", () => {
+        assert.equal(runScript({ GITHUB_EVENT_NAME: "pull_request_target", GITHUB_REF: "refs/heads/main" }), 1);
     });
-    test("the workflow never checks out or runs the PR's code, and its token is read-only", () => {
-        const yml = readFileSync("documents/admin-control/tokens-repo/.github/workflows/release-approval.yml", "utf8");
-        assert.match(yml, /pull_request_target:/);
-        assert.match(yml, /pull_request_review:/);
-        assert.match(yml, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
-        assert.match(yml, /contents: read\n\s+pull-requests: read/);
-        assert.doesNotMatch(yml, /write/);
-        assert.doesNotMatch(yml, /head\.sha|head\.ref|npm (ci|install)/);
-        assert.match(yml, /^\s+name: release-approval$/m, "the job name is the required check's name");
+    test("any ref but the default branch: exits 1 without calling GitHub", () => {
+        assert.equal(runScript({ GITHUB_TOKEN: "x", GITHUB_EVENT_NAME: "workflow_dispatch", GITHUB_REF: "refs/heads/release/v9.9.9" }), 1);
+    });
+
+    const evaluator = readFileSync("documents/admin-control/tokens-repo/.github/workflows/release-approval.yml", "utf8");
+    const listener = readFileSync("documents/admin-control/tokens-repo/.github/workflows/release-approval-review.yml", "utf8");
+    test("the evaluator runs only default-branch triggers, never pull_request or pull_request_review itself", () => {
+        assert.match(evaluator, /^\s+pull_request_target:/m);
+        assert.match(evaluator, /^\s+workflow_run:\n\s+workflows: \[release-approval-review\]/m);
+        assert.match(evaluator, /^\s+schedule:/m);
+        assert.doesNotMatch(evaluator, /^\s+pull_request:/m);
+        assert.doesNotMatch(evaluator, /^\s+pull_request_review:/m);
+    });
+    test("the evaluator never checks out or runs the PR's code; the App key lives in the default-branch-only environment", () => {
+        assert.match(evaluator, /ref: \$\{\{ github\.sha \}\}/);
+        assert.doesNotMatch(evaluator, /head\.sha|head\.ref|pull_request\.head|npm (ci|install)/);
+        assert.match(evaluator, /environment: release-approval/);
+        assert.match(evaluator, /if: github\.ref == 'refs\/heads\/main'/);
+        assert.match(evaluator, /secrets\.RELEASE_APPROVAL_APP_KEY/);
+        assert.match(evaluator, /permission-statuses: write/);
+        assert.match(evaluator, /^permissions:\n\s+contents: read\n\n/m, "the workflow token is read-only");
+        assert.doesNotMatch(evaluator, /^\s+name: release-approval$/m, "no job may be named like the required status");
+    });
+    test("the listener has no permissions, no secrets and runs nothing from the repo", () => {
+        assert.match(listener, /^\s+pull_request_review:/m);
+        assert.match(listener, /^permissions: \{\}$/m);
+        assert.doesNotMatch(listener, /secrets\.|checkout|node |npm /);
+        assert.match(listener, /^name: release-approval-review$/m, "the evaluator's workflow_run filter names it");
     });
 });

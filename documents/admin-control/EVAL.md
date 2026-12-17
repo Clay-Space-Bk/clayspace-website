@@ -59,14 +59,41 @@ are not yet defined.
 | Dec 17 | `eval/run-e2e.sh` (37 checks, Studio ONE `website-review-fixes` + website `admin-control-docs`) | **37 / 37 pass** | Harness checks rows S1, W1–W4, D1–D5, U1–U4 end to end; it does not change the score by itself |
 | Dec 17 | `eval/run-e2e.sh` on website `admin-80` (N3, N4, N5, X1, X2, X3 merged), Studio ONE `website-review-fixes` and `website-80` | **37 / 37 pass** on each | Harness now applies Studio ONE's `website_v1_2` migration when present and checks the N5 readback (meta + `/content-snapshot.json`) in E2E-25/26; `eval/check_combined.py` asserts sections + slots + SEO + visibleFrom + nav on one fixture build. Score unchanged until review |
 | Dec 17 | `eval/run-e2e.sh` on website `admin-80`, extended to 60 checks | **60 / 60** with Studio ONE `website-80` (52 s warm, 72 s cold); **37 / 37** with `website-review-fixes` (v1.2 checks skipped) | New E2E-38 … 60 drive Studio ONE's own store / publish / preview / settings / assist / live functions and check the built site: sections (X1), scheduling incl. DST (X2), SEO in `<head>` (X3), writing help with the model mocked (X4), two-person publish (X5), slot `maxLength` (N4), dry-run preview + `CONTENT_ALLOW_PREVIEW` (N2/U4), fail-loud + emergency fallback over a local HTTP server and live readback match / builtin / behind (N5/D5). No product defect found. Still manual: real Blob, real deploy and preview hooks, GitHub PRs, browser UI, branch protection. Score unchanged until review |
+| Dec 17 | Independent review 3 | **73.5** | See "Review 3" below |
+| Dec 17 | `eval/run-e2e.sh` on website `admin-80` after the review 3 fixes (E2E-24 scans every snapshot; E2E-61 nav order reaches the site; E2E-62 no piggybacking) | **62 / 62** with Studio ONE PR #17 head `240166f` (`s1-80`, 60 s); **38 / 38** with `website-review-fixes` (`s1-fix`, 28 s) | Negative control: the same Studio ONE with its two-person rule reverted to "sole editor" scores 61 / 62 — only E2E-62 fails ("piggyback publish was accepted"). Score unchanged until review |
 
-Review 2 defects not yet fixed (ranked): no branch protection (high); requester
-can approve own release (medium); silent fallback when snapshot is bad
-(medium); no rendered preview (medium); open redirect via `next=/\host` after
-sign-in (low); website sign-in has no rate limit, failure logging or Origin
-check (low); Studio ONE lockout can be triggered by anyone on the LAN (low,
-by design); restored-but-identical items show "changed" (low); `CLAUDE.md`
-"82 links across 41 pages" is stale (low).
+### Review 3 (Dec 17) — 73.5
+
+The reviewer's per-row sheet was not passed to the authors with the defect
+list, so it is not reproduced here; the total and the defects are. **To do:
+paste the reviewer's row table here.** The authors' reading, unconfirmed by
+the reviewer, is that most of the 26.5 withheld points sit in the *live* rows
+and items that need Chris's accounts: branch protection (S3), a real Blob publish and deploy hook
+(D5, U2), a rendered preview on Vercel (U4), and the tokens-repo install that
+makes "requester can't approve own release" (D4) enforceable on GitHub.
+
+| Defect (review 3) | Severity | Status |
+|---|---|---|
+| tokens-repo two-person check can be swapped by the PR itself (a `pull_request_review` run uses the PR's workflow copy; `release/*` could be force-pushed to rewrite the first commit's `requestedByGithub`) | medium | **Fixed on `admin-80`**, install pending (Chris): App-sourced commit status from a default-branch-only workflow, `main`-only environment for the App key, requester from every commit, pushers excluded, force-push fails closed, `release/*` ruleset. `tokens-repo/README.md`; `tests/release-approval.test.ts` |
+| Studio ONE preview readable by anyone with the Blob URL | medium | **Fixed in Studio ONE `240166f`** (private preview store); website reads it with `CONTENT_SNAPSHOT_TOKEN` (`tests/content/private-token.test.ts`) |
+| Two-person publish: an approver could edit after an editor's save and publish alone ("piggyback") | medium | **Fixed in Studio ONE `240166f`** (latest edit must be someone else's); harness E2E-62 passes on `240166f`, fails on the old rule |
+| Sign-in / release Origin check uses `req.nextUrl.origin` (proxy, 127.0.0.1 vs localhost) | low | **Fixed** — `src/lib/origin.ts`, `tests/origin.test.ts` |
+| Vercel project reports `framework: null` — does the proxy run? | question | **Not a defect** — `vercel.json` pins `nextjs` (overrides the project setting); production build shows the Next builder and "Proxy (Middleware)"; `/admin/` answers with the sign-in page. docs/DEPLOYING.md, `tests/vercel-config.test.ts` |
+| Harness: E2E-24 scanned only the first snapshot; no check that a changed nav order reaches the site; no piggyback check | low | **Fixed** — E2E-24 scans every snapshot file; E2E-61, E2E-62 appended |
+| Stale docs (this list, SPEC contract version and fail-loud, WBS "still open", PRD status, "82 links across 41 pages") | low | **Fixed** |
+
+Earlier defects, current status: no branch protection (high) — **open**,
+Chris is turning it on; requester can approve own release (medium) —
+**fixed in code** (N3), enforced once the tokens-repo files and rulesets are
+installed; silent fallback (medium) — **fixed** (N5, fail loud); no rendered
+preview (medium) — **built** (N2), live preview deploy not yet set up; open
+redirect via `next=/\host` (low) — **fixed** (`src/lib/safe-next.ts`); website
+sign-in Origin check and failure logging (low) — **fixed** (rate limit: a
+~1 s delay per failed named sign-in; no lockout, no storage on Vercel);
+Studio ONE lockout triggerable on the LAN (low) — **by design**;
+restored-but-identical items show "changed" (low) — open; "82 links across 41
+pages" (low) — **fixed** (re-counted Dec 17: 49 internal hrefs across 118
+HTML files, all resolve except the proxy-only `/admin-logout/`).
 
 ## 4. How to run it
 
@@ -82,7 +109,7 @@ Three layers, cheapest first.
    the website from the snapshot and compares it with a no-snapshot build.
    With Studio ONE `website-80` or later it also exercises sections, slots,
    SEO, scheduling, writing help (model mocked), preview, fail-loud builds,
-   live readback and two-person publish (60 checks; 37 on older checkouts).
+   live readback and two-person publish (62 checks; 38 on older checkouts).
    Prints `PASS/FAIL E2E-nn …` per check and `EVAL passed/total`.
    Check list and row mapping: [eval/checks.md](eval/checks.md).
    Usage: [eval/README.md](eval/README.md).
