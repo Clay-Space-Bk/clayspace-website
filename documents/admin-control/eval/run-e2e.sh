@@ -1,0 +1,321 @@
+#!/usr/bin/env bash
+# End-to-end evaluation of the Clay Space admin/content system:
+# Studio ONE (drafts, roles, versions, publish) -> snapshot -> website build.
+#
+#   S1_DIR=/path/to/clayspace-studio-one \
+#   EVAL_DB_URL=postgresql://user:pass@localhost:5432/eval_harness_test \
+#   documents/admin-control/eval/run-e2e.sh
+#
+# Env:
+#   S1_DIR       Studio ONE checkout with node_modules installed (required)
+#   WEB_DIR      website checkout (default: this repo's root)
+#   EVAL_DB_URL  Postgres URL whose database name ends in _test (required).
+#                The database is DROPPED and recreated.
+#   OUT_DIR      where logs, the snapshot and both exports go (default ./eval-out)
+#   KEEP_DB=1    keep the database afterwards (default: drop it)
+#
+# Prints `PASS E2E-nn …` / `FAIL E2E-nn …: detail` per check, then
+# `EVAL <passed>/<total>`. Exit 0 only if every check passed.
+# What each check proves: checks.md. How to run and what is not covered: README.md.
+set -euo pipefail
+
+START=$(date +%s)
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEFAULT_WEB="$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null || (cd "$HERE/../../.." && pwd))"
+WEB_DIR="$(cd "${WEB_DIR:-$DEFAULT_WEB}" && pwd)"
+: "${S1_DIR:?Set S1_DIR to a Studio ONE checkout}"
+S1_DIR="$(cd "$S1_DIR" && pwd)"
+: "${EVAL_DB_URL:?Set EVAL_DB_URL (database name must end in _test)}"
+OUT_DIR="${OUT_DIR:-./eval-out}"
+mkdir -p "$OUT_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
+LOG="$OUT_DIR/eval.log"
+: >"$LOG"
+
+ALL_IDS=$(seq -f 'E2E-%02g' 1 37)
+
+say() { echo "$*" | tee -a "$LOG"; }
+pass() { say "PASS $1 $2"; }
+fail() { say "FAIL $1 $2: $3"; }
+note() { echo "   · $*" | tee -a "$LOG" >&2; }
+
+summary() {
+	local passed=0 total=0 id
+	for id in $ALL_IDS; do
+		total=$((total + 1))
+		if grep -q "^PASS $id " "$LOG"; then
+			passed=$((passed + 1))
+		elif ! grep -q "^FAIL $id " "$LOG"; then
+			say "FAIL $id did not run: the harness stopped before reaching it"
+		fi
+	done
+	say "EVAL $passed/$total  ($(($(date +%s) - START))s)"
+	[ "$passed" -eq "$total" ]
+}
+
+# ── E2E-01  refuse anything but a _test database ─────────────────────────────
+DB_NAME="$(python3 -c 'import sys,urllib.parse as u; print(u.urlparse(sys.argv[1]).path.lstrip("/"))' "$EVAL_DB_URL")"
+if [[ ! "$DB_NAME" =~ _test$ ]]; then
+	fail E2E-01 "EVAL_DB_URL names a *_test database" "database '$DB_NAME' does not end in _test; refusing to touch it"
+	exit 2
+fi
+pass E2E-01 "EVAL_DB_URL names a *_test database ($DB_NAME)"
+ADMIN_URL="$(python3 -c 'import sys,urllib.parse as u; p=u.urlparse(sys.argv[1]); print(u.urlunparse(p._replace(path="/postgres")))' "$EVAL_DB_URL")"
+PSQL=(psql -X -q -v ON_ERROR_STOP=1)
+
+cleanup() {
+	if [ "${KEEP_DB:-}" != "1" ]; then
+		"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)" >/dev/null 2>&1 || true
+	fi
+}
+on_exit() {
+	grep -q '^EVAL ' "$LOG" || summary || true
+	cleanup
+}
+trap 'on_exit' EXIT
+
+[ -x "$S1_DIR/node_modules/.bin/tsx" ] || { echo "S1_DIR has no node_modules (run npm ci there)" >&2; exit 2; }
+if [ ! -d "$WEB_DIR/node_modules" ]; then
+	note "WEB_DIR has no node_modules: npm ci"
+	(cd "$WEB_DIR" && npm ci --no-audit --no-fund >"$OUT_DIR/web-npm-ci.log" 2>&1)
+fi
+
+export STUDIOONE_DATABASE_URL="$EVAL_DB_URL"
+SNAP_DIR="$OUT_DIR/snapshot"
+MEDIA_DIR="$OUT_DIR/media"
+rm -rf "$SNAP_DIR" "$MEDIA_DIR" "$OUT_DIR/out-builtin" "$OUT_DIR/out-snapshot"
+mkdir -p "$SNAP_DIR" "$MEDIA_DIR"
+
+# People. Display names never contain '@' (a DB check enforces it).
+APPROVER=janine.e2e@example.test
+EDITOR=olive.e2e@example.test
+DESIGNER=raphael.e2e@example.test
+INACTIVE=gabrielle.e2e@example.test
+
+# The edits, and the strings the snapshot build must then contain.
+export E2E_CLASS_ID=exploring-ceramic-techniques
+export E2E_CLASS_TITLE="Exploring Ceramic Techniques, E2E edition"
+export E2E_EVENT_SLUG=e2e-glaze-night
+export E2E_EVENT_TITLE="E2E Glaze Night"
+export E2E_EVENT_WHEN="Every Friday, 7pm"
+export E2E_EVENT_BODY="Bring one bisqued piece and glaze it with the studio palette. E2E body marker 4471."
+export E2E_EVENT_ALT="Glazed bowls cooling on a ware cart after the E2E glaze night"
+export E2E_TEAM_ID=janine-sopp
+export E2E_TEAM_BIO="Janine opened the studio on Calyer Street. E2E bio marker 7731."
+export E2E_TEAM_ALT="Portrait of Janine at the wheel, E2E photo"
+export E2E_HERO="E2E hero line for the home page"
+export E2E_LEDE="E2E classes lede marker 5520."
+
+# ── E2E-02  fresh database + migrations ──────────────────────────────────────
+{
+	"${PSQL[@]}" "$ADMIN_URL" -c "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)"
+	"${PSQL[@]}" "$ADMIN_URL" -c "CREATE DATABASE \"$DB_NAME\""
+	# Stand-in for Studio ONE's HR `staff` table, only when the database has none.
+	"${PSQL[@]}" "$EVAL_DB_URL" -c "DO \$\$ BEGIN IF to_regclass('public.staff') IS NULL THEN
+		CREATE TABLE staff (id bigserial PRIMARY KEY, name text NOT NULL, role text); END IF; END \$\$"
+	for f in docs/staff-auth/staff_auth_v1.up.sql docs/website-module/website_v1.up.sql docs/website-module/website_v1_1.up.sql; do
+		"${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/$f"
+	done
+} >"$OUT_DIR/migrate.log" 2>&1 && MIGRATED=1 || MIGRATED=0
+if [ "$MIGRATED" = 1 ]; then
+	TABLES=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='website'")
+	HASKEY=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='website' AND column_name='key'")
+	if [ "$TABLES" -eq 10 ] && [ "$HASKEY" -eq 4 ]; then
+		pass E2E-02 "fresh database; staff_auth v1, website v1 and v1.1 migrations applied ($TABLES website tables, key on 4)"
+	else
+		fail E2E-02 "fresh database; migrations applied" "website tables $TABLES, key columns $HASKEY"
+	fi
+else
+	fail E2E-02 "fresh database; migrations applied" "see $OUT_DIR/migrate.log: $(tail -n 3 "$OUT_DIR/migrate.log" | tr '\n' ' ')"
+	summary || exit 1
+fi
+
+# ── E2E-03  staff + website roles ────────────────────────────────────────────
+"${PSQL[@]}" "$EVAL_DB_URL" >"$OUT_DIR/seed-staff.log" 2>&1 <<SQL
+INSERT INTO staff (name, role, email, active) VALUES
+  ('Janine E2E',    'Director', '$APPROVER', true),
+  ('Olive E2E',     'Programs', '$EDITOR',   true),
+  ('Raphael E2E',   'Design',   '$DESIGNER', true),
+  ('Gabrielle E2E', 'Programs', '$INACTIVE', false);
+INSERT INTO website.staff_roles (staff_email, role, display_name, granted_by) VALUES
+  ('$APPROVER', 'approver', 'Janine',    'eval'),
+  ('$EDITOR',   'editor',   'Olive',     'eval'),
+  ('$DESIGNER', 'designer', 'Raphael',   'eval'),
+  ('$INACTIVE', 'editor',   'Gabrielle', 'eval');
+SQL
+ROLES=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT string_agg(r.role || ':' || s.active, ',' ORDER BY r.role, s.active DESC) FROM website.staff_roles r JOIN staff s ON lower(s.email)=r.staff_email" || echo "query failed")
+# A display name containing '@' must be refused by the database (it becomes publishedBy).
+if "${PSQL[@]}" "$EVAL_DB_URL" -c "INSERT INTO website.staff_roles (staff_email, role, display_name, granted_by) VALUES ('x@example.test','editor','x@example.test','eval')" >/dev/null 2>&1; then
+	AT="display name with @ was accepted"
+else
+	AT=""
+fi
+if [ "$ROLES" = "approver:true,designer:true,editor:true,editor:false" ] && [ -z "$AT" ]; then
+	pass E2E-03 "staff seeded: approver, editor, designer, inactive editor ($ROLES); display name with @ refused"
+else
+	fail E2E-03 "staff seeded with roles; display name with @ refused" "roles '$ROLES' $AT"
+fi
+
+# ── Website side: fallback snapshot and navData ids ──────────────────────────
+FALLBACK="$OUT_DIR/fallback.json"
+NAV_IDS="$OUT_DIR/navdata-ids.json"
+(cd "$WEB_DIR" && npm run -s content:fallback >"$FALLBACK")
+(cd "$WEB_DIR" && node --import tsx -e "import('./src/components/clayspace/navData.ts').then((m) => console.log(JSON.stringify(m.nav.map((n) => [n.id, (n.children || []).map((c) => m.navSlug(c.label))]))))" >"$NAV_IDS")
+export E2E_NAV_IDS="$NAV_IDS"
+
+import_as() { (cd "$S1_DIR" && npm run -s website:import -- "$FALLBACK" --actor "$1"); }
+versions() { "${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT (SELECT count(*) FROM website.versions) || '/' || (SELECT count(*) FROM website.audit_log)"; }
+
+# ── E2E-04  import refused for inactive staff ────────────────────────────────
+if import_as "$INACTIVE" >"$OUT_DIR/import-inactive.log" 2>&1; then
+	fail E2E-04 "website:import refused for an inactive staff member who holds the editor role" "exit 0"
+else
+	N=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT count(*) FROM website.classes")
+	if [ "$N" = 0 ] && grep -q "not active" "$OUT_DIR/import-inactive.log"; then
+		pass E2E-04 "website:import refused for an inactive staff member who holds the editor role (nothing written)"
+	else
+		fail E2E-04 "website:import refused for an inactive staff member" "classes=$N; $(tr '\n' ' ' <"$OUT_DIR/import-inactive.log")"
+	fi
+fi
+
+# ── E2E-05  import the website's built-in content ────────────────────────────
+if import_as "$EDITOR" >"$OUT_DIR/import.log" 2>&1; then
+	WANT=$(python3 -c '
+import json,sys; d=json.load(open(sys.argv[1]))
+print(len(d["classes"]), len(d["team"]), len(d["nav"]) + sum(len(n.get("children", [])) for n in d["nav"]))' "$FALLBACK")
+	GOT=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT (SELECT count(*) FROM website.classes) || ' ' || (SELECT count(*) FROM website.team_members) || ' ' || (SELECT count(*) FROM website.nav_items)")
+	ACT=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "SELECT string_agg(DISTINCT actor_name || '/' || action, ',') FROM website.audit_log")
+	if [ "$WANT" = "$GOT" ] && [ "$ACT" = "Olive/create" ]; then
+		pass E2E-05 "website:import of content:fallback: classes/team/nav $GOT, every row versioned and audited as Olive"
+	else
+		fail E2E-05 "website:import of content:fallback" "want $WANT got $GOT; audit '$ACT'"
+	fi
+else
+	fail E2E-05 "website:import of content:fallback" "$(tail -n 5 "$OUT_DIR/import.log" | tr '\n' ' ')"
+fi
+
+# ── E2E-06  nav keys equal navData ids ───────────────────────────────────────
+DBNAV=$("${PSQL[@]}" -tA "$EVAL_DB_URL" -c "
+SELECT coalesce(json_agg(json_build_array(p.key, (
+  SELECT coalesce(json_agg(c.key ORDER BY c.sort_order), '[]') FROM website.nav_items c WHERE c.parent_id = p.id AND c.deleted_at IS NULL
+)) ORDER BY p.sort_order), '[]') FROM website.nav_items p WHERE p.parent_id IS NULL AND p.deleted_at IS NULL")
+if python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]) == json.load(open(sys.argv[2])) else 1)' "$DBNAV" "$NAV_IDS"; then
+	pass E2E-06 "imported nav tree: keys and order equal navData.ts ids (branches and children)"
+else
+	fail E2E-06 "imported nav keys equal navData ids" "db $DBNAV vs navData $(cat "$NAV_IDS")"
+fi
+
+# ── E2E-07  re-import is idempotent ──────────────────────────────────────────
+BEFORE=$(versions)
+if import_as "$EDITOR" >"$OUT_DIR/import-again.log" 2>&1; then
+	AFTER=$(versions)
+	if [ "$BEFORE" = "$AFTER" ] && ! grep -Eq "created [1-9]|updated [1-9]" "$OUT_DIR/import-again.log"; then
+		pass E2E-07 "re-running the import changes nothing (versions/audit $AFTER)"
+	else
+		fail E2E-07 "re-running the import changes nothing" "versions/audit $BEFORE -> $AFTER; $(grep -E 'created|updated' "$OUT_DIR/import-again.log" | tr -s ' ' | tr '\n' ';')"
+	fi
+else
+	fail E2E-07 "re-running the import changes nothing" "$(tail -n 3 "$OUT_DIR/import-again.log" | tr '\n' ' ')"
+fi
+
+# ── E2E-08 … E2E-22  edits, role checks, restore, publish (seed.mts) ─────────
+(
+	cd "$S1_DIR"
+	S1_DIR="$S1_DIR" E2E_SNAPSHOT_DIR="$SNAP_DIR" E2E_MEDIA_DIR="$MEDIA_DIR" \
+		E2E_APPROVER="$APPROVER" E2E_EDITOR="$EDITOR" E2E_DESIGNER="$DESIGNER" E2E_INACTIVE="$INACTIVE" \
+		TSX_TSCONFIG_PATH="$S1_DIR/tsconfig.json" WEBSITE_BLOB_TOKEN='' WEBSITE_DEPLOY_HOOK_URL='' \
+		node_modules/.bin/tsx "$HERE/seed.mts"
+) 2>"$OUT_DIR/seed.stderr" | tee -a "$LOG" || true
+[ -s "$OUT_DIR/seed.stderr" ] && note "seed.mts stderr: $OUT_DIR/seed.stderr ($(head -c 300 "$OUT_DIR/seed.stderr" | tr '\n' ' '))"
+
+SNAP="$SNAP_DIR/snapshot.json"
+if [ ! -f "$SNAP" ]; then
+	note "no snapshot was published; the website half cannot run"
+	summary || exit 1
+	exit 1
+fi
+SNAP_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["snapshotId"])' "$SNAP")
+
+# ── E2E-23  the website's own contract check ─────────────────────────────────
+if (cd "$WEB_DIR" && npm run -s check:content -- "$SNAP") >"$OUT_DIR/check-content.log" 2>&1; then
+	pass E2E-23 "snapshot $SNAP_ID passes the website's check:content (contract v1.1)"
+else
+	fail E2E-23 "snapshot passes check:content" "$(grep -i fail "$OUT_DIR/check-content.log" | head -n 3 | tr '\n' ' ')"
+fi
+
+# ── E2E-24  no email addresses ───────────────────────────────────────────────
+if grep -q '@' "$SNAP"; then
+	fail E2E-24 "snapshot contains no '@' (no emails)" "$(grep -o '.\{30\}@.\{30\}' "$SNAP" | head -n 2 | tr '\n' ' ')"
+else
+	pass E2E-24 "snapshot contains no '@' (no staff or member emails; publishedBy is a display name)"
+fi
+
+# ── E2E-25 / E2E-26  build twice ─────────────────────────────────────────────
+build() { # $1 = out name, rest = env assignments
+	local name=$1
+	shift
+	(cd "$WEB_DIR" && env -u CONTENT_SNAPSHOT_URL -u CONTENT_SNAPSHOT_FILE "$@" npm run -s build) >"$OUT_DIR/build-$name.log" 2>&1 &&
+		rm -rf "$OUT_DIR/out-$name" && cp -a "$WEB_DIR/out" "$OUT_DIR/out-$name"
+}
+if build builtin && grep -q "\[content\] Using built-in content" "$OUT_DIR/build-builtin.log"; then
+	pass E2E-25 "website builds with no snapshot and says it used built-in content"
+else
+	fail E2E-25 "website builds with no snapshot" "$(grep -E '\[content\]|rror' "$OUT_DIR/build-builtin.log" | head -n 3 | tr '\n' ' ')"
+fi
+if build snapshot CONTENT_SNAPSHOT_FILE="$SNAP" && grep -q "\[content\] Using snapshot $SNAP_ID" "$OUT_DIR/build-snapshot.log"; then
+	pass E2E-26 "website builds from the published snapshot ($SNAP_ID) and says so"
+else
+	fail E2E-26 "website builds from the published snapshot" "$(grep -E '\[content\]|rror' "$OUT_DIR/build-snapshot.log" | head -n 3 | tr '\n' ' ')"
+fi
+A="$OUT_DIR/out-builtin"
+B="$OUT_DIR/out-snapshot"
+
+# ── E2E-27  page-by-page differ ──────────────────────────────────────────────
+if [ -d "$A" ] && [ -d "$B" ] && python3 "$HERE/compare_exports.py" "$A" "$B" --expect "/,/classes,/events,/team,/about" >"$OUT_DIR/compare.log" 2>&1; then
+	pass E2E-27 "$(tail -n 1 "$OUT_DIR/compare.log" | sed 's/^RESULT ok /exports differ only where content was edited: /')"
+else
+	fail E2E-27 "exports differ only on /, /classes, /events, /team, /about" "$(tail -n 2 "$OUT_DIR/compare.log" 2>/dev/null | tr '\n' ' ')"
+fi
+
+# ── E2E-28 … E2E-32  nav icons unchanged ─────────────────────────────────────
+n=28
+for page in index.html classes/index.html events/index.html team/index.html about/index.html; do
+	id=$(printf 'E2E-%02d' $n)
+	if (cd "$WEB_DIR" && npm run -s check:nav-icons -- "$B/$page" "$A/$page") >"$OUT_DIR/nav-icons-$n.log" 2>&1; then
+		pass "$id" "nav icons on /${page%index.html} match the built-in build ($(grep -o 'same [0-9]* icons' "$OUT_DIR/nav-icons-$n.log"))"
+	else
+		fail "$id" "nav icons on /${page%index.html} match the built-in build" "$(tail -n 1 "$OUT_DIR/nav-icons-$n.log")"
+	fi
+	n=$((n + 1))
+done
+
+# ── E2E-33 … E2E-37  the edits reach the pages ───────────────────────────────
+# has <export> <page> <text>: page contains text (HTML entities decoded)
+has() { python3 -c 'import html,sys; sys.exit(0 if sys.argv[2] in html.unescape(open(sys.argv[1],encoding="utf-8").read()) else 1)' "$1/$2" "$3" 2>/dev/null; }
+alt_in() { python3 -c '
+import html,re,sys
+s=open(sys.argv[1],encoding="utf-8").read()
+sys.exit(0 if any(html.unescape(a)==sys.argv[2] for a in re.findall(r"<img\b[^>]*\balt=\"([^\"]*)\"", s)) else 1)' "$1/$2" "$3" 2>/dev/null; }
+
+check_text() { # id desc then triples of: page text [alt]
+	local id=$1 desc=$2 miss=""
+	shift 2
+	while [ $# -gt 0 ]; do
+		local page=$1 text=$2 kind=$3
+		shift 3
+		if [ "$kind" = alt ]; then alt_in "$B" "$page" "$text" || miss+="$page lacks <img alt=\"$text\">; "
+		else has "$B" "$page" "$text" || miss+="$page lacks \"$text\"; "; fi
+		has "$A" "$page" "$text" && miss+="built-in $page already has \"$text\"; "
+	done
+	if [ -z "$miss" ]; then pass "$id" "$desc"; else fail "$id" "$desc" "$miss"; fi
+}
+check_text E2E-33 "image alt text reaches visitors as <img alt> (/events event image, /team photo)" \
+	events/index.html "$E2E_EVENT_ALT" alt team/index.html "$E2E_TEAM_ALT" alt
+check_text E2E-34 "team bio renders on /team and on /about (Admin Team)" \
+	team/index.html "$E2E_TEAM_BIO" text about/index.html "$E2E_TEAM_BIO" text
+check_text E2E-35 "event body renders on /events" events/index.html "$E2E_EVENT_BODY" text
+check_text E2E-36 "event whenLabel renders on /events in place of the date" events/index.html "$E2E_EVENT_WHEN" text
+check_text E2E-37 "class title, home hero and /classes lede render from the snapshot" \
+	classes/index.html "$E2E_CLASS_TITLE" text index.html "$E2E_HERO" text classes/index.html "$E2E_LEDE" text
+
+summary
