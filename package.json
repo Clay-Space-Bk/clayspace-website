@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "npx --yes serve@latest out -l 3008",
     "typecheck": "tsc --noEmit",
-    "test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\"",
     "lint": "eslint .",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "check:content": "node scripts/content/check-fixtures.mjs",
