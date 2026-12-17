@@ -1,0 +1,84 @@
+# WBS — Admin control over the Clay Space website
+
+All estimates are in **hours**. Points are the rubric in [EVAL](EVAL.md).
+Live tracker: the Google Sheet *Clay Space admin — path to 72* (status, owners,
+reviewed points). This file is the plan; the sheet is the day-to-day status.
+
+Score: **20** (Dec 16) → **64** reviewed (Dec 17) → **72** (Step 1) → **80** (Step 2).
+
+## 0. Done — phases 1 and 2 (reviewed Dec 17, 64 / 100)
+
+| ID | Item | Pts | Reviewed | Where |
+|---|---|---|---|---|
+| S1 | Gate `/admin/*` only after launch (`SITE_PUBLIC=1`) | 3 | 3 | website `named-admin-logins` |
+| W1 | Build-time content loader with fallback | 3 | 3 | website |
+| W2 | Classes, events, team from snapshot | 2 | 2 | website |
+| W3 | Nav and page text from snapshot | 1 | 1 | website |
+| W4 | Design release opens a PR | 2 | 2 | website |
+| D1 | Content tables, draft / published | 5 | 5 | Studio ONE #9 |
+| D2 | Versions and restore | 3 | 3 | #9 |
+| D3 | Audit log incl. role grants | 3 | 3 | #9, #12 |
+| D4 | Named logins and roles (staff auth, owners, 4 website accounts) | 9 | 8 | #10, #12, website |
+| D5 | Publish: validate, Blob, hook, rollback | 4 | 3.5 | #9, #12 |
+| U1 | Edit forms that reach the site | 6 | 5 | #11, website |
+| U2 | Image upload, visible alt that reaches visitors | 4 | 3.5 | #11, #12, website |
+| U3 | Nav reorder | 1 | 1 | #11, #12 |
+| U4 | Preview before publish | 3 | 1 | #11 |
+| S3 | Branch protection | 3 | 0 | Chris |
+| | **Total** | **52** | **44** | |
+
+## 1. Chris's setup (blocks live use and part of Step 1)
+
+| ID | Task | Hours | Depends on |
+|---|---|---|---|
+| C1 | Push website bundle `named-admin-logins` (+ this docs branch); open PR into `main` | 0.25 | — |
+| C2 | Review and merge Studio ONE stack #9 → #10, #11 → `s1-integrated` → #12 | 2 | — |
+| C3 | Branch protection rulesets on website, Studio ONE, tokens (**S3, +3 pts**) | 0.5 | — |
+| C4 | Run migrations + `studio-one-setup-cmangun.sql`; `STUDIO_OWNER_EMAILS`; `staff:set-password` | 0.5 | C2 |
+| C5 | `npm run website:import` from `npm run content:fallback` output | 0.25 | C4 |
+| C6 | Vercel Blob store + deploy hook (P1); put tokens in Studio ONE `.env.local` | 0.5 | — |
+| C7 | GitHub fine-grained token for release PRs (P2) | 0.25 | — |
+| C8 | Four website accounts: `admin:hash-password` ×4, `ADMIN_USERS`, `ADMIN_SESSION_SECRET`; remove `ADMIN_PASSWORD` | 0.5 | C1 |
+| | **Subtotal** | **4.75** | |
+
+## 2. Step 1 — to 72 (+8)
+
+| ID | Task | Pts | Hours | Owner | Depends on | Done when |
+|---|---|---|---|---|---|---|
+| N1 | Branch protection (= C3) | 3 | 0.5 | Chris | — | `protected:true` / rulesets on all three `main` |
+| N2 | Rendered preview: preview snapshot to Blob path, preview deploy hook, URL in Publish screen | 2 | 10 | Agents | C6 | Staff open a Vercel preview showing their drafts on real pages; live site untouched |
+| N3 | Two-person design release: `github=` per account, per-account permissions, CODEOWNERS, approver ≠ requester check | 1 | 5 | Agents + Chris (CODEOWNERS) | C3, C7 | A release PR requested by X can't be approved by X |
+| N4 | ~25 editable text slots across main pages; class body readable without hover | 1 | 6 | Agents | — | Each slot round-trips Studio ONE → site; keyboard/touch shows class body |
+| N5 | Fail loud: build fails on bad/unreachable snapshot when URL set; `content-snapshot` meta; Studio ONE shows live snapshot id | 0.5 | 3 | Agents | — | Broken snapshot → red Vercel build; Studio ONE shows which snapshot is live |
+| N6 | Live Blob upload + one real publish | 0.5 | 2 | Chris + agent | C2, C6 | Image served from Blob; site rebuilt from Blob snapshot |
+| | **Subtotal** | **8** | **26.5** | | | |
+
+## 3. Step 2 — to 80 (+8, new rubric rows)
+
+| ID | Task | Pts | Hours | Depends on | Done when |
+|---|---|---|---|---|---|
+| X1 | Page sections: contract v1.2 `sections`; Studio ONE editor; site honours order/visibility | 3 | 16 | Step 1 | Hiding/reordering a section on 3 pages works end to end; no-snapshot export unchanged |
+| X2 | Scheduled publishing: `publishAt`, early publish hidden-until, daily Vercel cron rebuild | 2 | 6 | N5 | An item scheduled for tomorrow appears after the next daily build, not before |
+| X3 | SEO panel: per-page title/description/image with length checks | 1 | 5 | X1 | Values appear in page `<head>`; limits enforced |
+| X4 | Writing help: draft-only suggestions, audited `assist` | 1 | 6 | — | Suggestion saved as draft; can't publish; audit row present |
+| X5 | Optional two-person content publish | 1 | 3 | staff accounts exist | With the setting on, a sole editor can't publish own change |
+| | **Subtotal** | **8** | **36** | | |
+
+## 4. Verification after each step
+
+| ID | Task | Hours |
+|---|---|---|
+| V1 | Run `eval/run-e2e.sh`; update the sheet | 0.5 |
+| V2 | Independent reviewer re-scores against [EVAL](EVAL.md) | 3 |
+
+## Totals
+
+| Block | Hours |
+|---|---|
+| Chris setup (C1–C8) | 4.75 |
+| Step 1 agent work (N2–N6) | 26 |
+| Step 2 agent work (X1–X5) | 36 |
+| Verification (×2) | 7 |
+| **All** | **≈ 74** |
+
+Critical path to 72: C3 (0.5 h) + C6 → N2 (10 h) → V2. N3–N5 run in parallel.

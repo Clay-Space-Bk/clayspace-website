@@ -22,6 +22,7 @@ source of truth and are worth opening before non-trivial work:
 | [docs/API.md](docs/API.md) | The design agent endpoint, Sawyer API + MCP, outbound integrations |
 | [docs/WBS.md](docs/WBS.md) | Work breakdown — what is left, in dependency order |
 | [STYLE-GUIDE.md](STYLE-GUIDE.md) | Brand tokens; renders live at `/style-guide` |
+| [documents/](documents/README.md) | Project PRD / SPEC / WBS / EVAL, e.g. admin control over the site, with its end-to-end eval harness |
 
 ---
 
