@@ -1,12 +1,10 @@
 import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
 import { sawyerUrl } from '@/lib/integrations';
-import { classOfferings, getSnapshot, programCopyFrom } from '@/lib/content';
+import { classOfferings, getSnapshot, pageMetadata, programCopyFrom } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Semester Classes",
-    description: "Fall 2026 semester ceramics classes for adults in Greenpoint: wheel throwing and handbuilding from beginner to advanced, plus TryNights and private lessons.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/classes");
 
 // Classes come from the published snapshot (or the built-in list in
 // src/lib/content/builtin/classes.ts): adult · class and adult · tryday.

@@ -1,10 +1,9 @@
 import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
+import { getSnapshot, pageMetadata, programCopyFrom } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Membership",
-    description: "24/7 studio access in Greenpoint, from a shared work-table to a private studio. Four levels, $210–$650 a month.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/membership");
 
 const data: ProgramData = {
     kicker: "Membership · 24/7 access",
@@ -100,4 +99,4 @@ const data: ProgramData = {
     ],
 };
 
-export default function page() { return <ProgramMain data={data} />; }
+export default async function page() { return <ProgramMain data={programCopyFrom(await getSnapshot(), "/membership", data)} />; }

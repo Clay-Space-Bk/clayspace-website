@@ -1,13 +1,11 @@
 import ClaySpaceHome from "@/components/pages/ClaySpaceHome";
-import { Metadata } from "next";
 import { HERO_TITLE } from "@/components/hero-banner/StartupAgencyHero";
-import { copy } from "@/lib/content";
+import { copy, copyProps, pageCopy, pageMetadata } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Clay Space — Ceramic Center in Greenpoint, Brooklyn",
-  description: "A ceramic center in Greenpoint offering memberships, classes and community events for clay artists at every level. 275 Calyer Street, Brooklyn.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/");
 
 export default async function Home() {
-  return <ClaySpaceHome heroTitle={await copy("/", "hero.title", HERO_TITLE)} />;
+  return <ClaySpaceHome heroTitle={await copy("/", "hero.title", HERO_TITLE)} {...copyProps(await pageCopy("/"))} />;
 }

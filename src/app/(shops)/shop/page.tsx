@@ -1,15 +1,14 @@
 import ShopMain from '@/components/pages/ShopMain';
-import { Metadata } from 'next';
+import { copyProps, pageCopy, pageMetadata } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Shop",
-    description: "Clay, tools and finished ceramics from the Clay Space studio at 275 Calyer Street in Greenpoint, Brooklyn.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/shop");
 
-const page = () => {
+const page = async () => {
 
     return (
-        <ShopMain />
+        <ShopMain {...copyProps(await pageCopy("/shop"))} />
     );
 };
 

@@ -1,7 +1,9 @@
 import { ArrowThirteen } from '@/svg';
 import Link from 'next/link';
+import { Lines, slotText, type PageCopy } from '@/lib/content/slot-text';
 
-const StartupAgencyChoose = () => {
+const StartupAgencyChoose = ({ copy }: { copy?: PageCopy }) => {
+    const t = slotText(copy);
     return (
         <div className="st-choose-area p-relative tp-bounce-trigger st-choose-ptb pb-100">
             <div className="container container-1320">
@@ -36,12 +38,8 @@ const StartupAgencyChoose = () => {
                     </div>
                     <div className="col-lg-5">
                         <div className="st-choose-text-wrap mb-30">
-                            <p>Clay Space provides members and students with a fully <br />
-                                equipped ceramic center filled with natural light and <br />
-                                amazing people — 100% sunlight, no basement vibes. <br />
-                                A 12-wheel throwing classroom, a handbuilding room, a <br />
-                                Northstar extruder and slab roller, and a dedicated 24/7 <br />
-                                members work area behind a private entrance.</p>
+                            {/* Slot "/" amenities.body; "\n" is a line break. */}
+                            <p><Lines text={t("amenities.body", "Clay Space provides members and students with a fully\nequipped ceramic center filled with natural light and\namazing people — 100% sunlight, no basement vibes.\nA 12-wheel throwing classroom, a handbuilding room, a\nNorthstar extruder and slab roller, and a dedicated 24/7\nmembers work area behind a private entrance.")} /></p>
                         </div>
                     </div>
                 </div>

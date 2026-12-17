@@ -72,6 +72,15 @@ export interface ContentNavItem {
 export interface ContentPageCopy {
     path: string;
     blocks: Record<string, string>;
+    /** v1.2. Overrides the page's <title>, description and social image (seo.ts). */
+    seo?: ContentSeo;
+}
+
+/** v1.2. Per-page search and social metadata. Limits are the contract's. */
+export interface ContentSeo {
+    title?: string; // ≤ 70
+    description?: string; // ≤ 160
+    image?: ContentImage;
 }
 
 export interface ContentSnapshot {

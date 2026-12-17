@@ -1,11 +1,9 @@
 import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
-import { eventOffering, getSnapshot, programCopyFrom, upcomingEvents } from '@/lib/content';
+import { eventOffering, getSnapshot, pageMetadata, programCopyFrom, upcomingEvents } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Events",
-    description: "Markets, open studios and community events at 275 Calyer: the Great Brooklyn Throw Down, Greenpoint Open Studios and the Members' Holiday Market.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/events");
 
 // Dated events come from the published snapshot and render as "Upcoming" —
 // only when there are some that have not ended by build time. The recurring

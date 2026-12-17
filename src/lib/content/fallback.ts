@@ -15,8 +15,8 @@
               in the page as copy; dated snapshot events render above them in
               "Upcoming". (v1.1's whenLabel lets Studio ONE publish a
               recurring event, but it still needs a next-occurrence startsAt.)
-     pages  — the built-in copy lives at each copy() call site, next to the
-              markup it fills.
+     pages  — the built-in copy is catalogued in slots.ts (COPY_SLOTS, and
+              SEO_PAGES for titles/descriptions) and inline where it renders.
 
    nav is navData.ts in contract shape (builtin/nav.ts), possible since v1.1
    allows #fragment paths; it resolves back to navData exactly. team carries

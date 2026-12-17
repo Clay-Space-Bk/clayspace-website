@@ -1,12 +1,10 @@
 import TeamMain from '@/components/clayspace/TeamMain';
-import { Metadata } from 'next';
-import { getSnapshot, teamGroups } from '@/lib/content';
+import { copyProps, getSnapshot, pageCopy, pageMetadata, teamGroups } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Meet the Team",
-    description: "Meet the Clay Space team: the admin team, instructors, specialty instructors, studio techs and support staff behind our ceramic center in Greenpoint.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/team");
 
 export default async function page() {
-    return <TeamMain groups={teamGroups(await getSnapshot())} />;
+    return <TeamMain groups={teamGroups(await getSnapshot())} {...copyProps(await pageCopy("/team"))} />;
 }

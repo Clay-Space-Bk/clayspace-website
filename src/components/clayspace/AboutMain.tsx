@@ -6,6 +6,7 @@ import SearchArea from "@/components/search-area/SearchArea";
 import Link from "next/link";
 import type { TeamRow } from "@/lib/content";
 import { TeamBio, TeamPhoto } from "./TeamExtras";
+import { slotText, type PageCopy } from "@/lib/content/slot-text";
 
 const wrap: React.CSSProperties = { maxWidth: 940, margin: 0, padding: 0 };
 const kicker: React.CSSProperties = { color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", fontSize: "var(--cs-size-3xs)" };
@@ -46,7 +47,9 @@ const faqs = [
     "Can I bring a guest or my dog?", "How can I join the team?",
 ];
 
-const AboutMain = ({ team }: { team: TeamRow[] }) => {
+// `copy`: published page copy for /about (slots.ts); absent when none.
+const AboutMain = ({ team, copy }: { team: TeamRow[]; copy?: PageCopy }) => {
+    const t = slotText(copy);
     return (
         <>
             <CartOffcanvas />
@@ -60,7 +63,7 @@ const AboutMain = ({ team }: { team: TeamRow[] }) => {
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 70px clamp(24px, 14vw, 140px)" }}>
                         <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-xl)", margin: 0, lineHeight: 1.02, letterSpacing: "-.02em" }}>
-                            About Clay Space
+                            {t("hero.title", "About Clay Space")}
                         </h1>
                     </div>
                 </section>
@@ -68,8 +71,8 @@ const AboutMain = ({ team }: { team: TeamRow[] }) => {
                 {/* Our Story */}
                 <section id="story" style={sec()}>
                     <div style={wrap}>
-                        <h2 style={h2}>Our seeds take root</h2>
-                        <p style={p}>Originally named Clay Space 1205 in GMDC&rsquo;s Manhattan Avenue building, Clay Space planted its first communal clay studio in 2006. More than fifteen years later, a new location opened with a teaching component — keeping the same shared community values inside a reimagined industrial space.</p>
+                        <h2 style={h2}>{t("story.heading", "Our seeds take root")}</h2>
+                        <p style={p}>{t("story.body", "Originally named Clay Space 1205 in GMDC’s Manhattan Avenue building, Clay Space planted its first communal clay studio in 2006. More than fifteen years later, a new location opened with a teaching component — keeping the same shared community values inside a reimagined industrial space.")}</p>
                         <p style={p}>Today we&rsquo;re home in the former Leviton Manufacturing Company, now the Greenpoint Industrial Center, alongside a vibrant community of makers at 275 Calyer Street. With classes for adults and kids, Clay Space is a flourishing, supportive community of ceramic makers.</p>
                         <p style={{ ...p, fontStyle: "italic", color: "var(--cs-oxblood)" }}><b>Our mission</b> is to cultivate a sharing culture that uplifts and nurtures clay artists and makers at every level of growth — envisioning a world where clay-making is valued, elevated, and accessible to everyone.</p>
                     </div>
