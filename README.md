@@ -145,14 +145,19 @@ has been versioned, written up and approved. No exceptions for "small" changes.
 3. **Approval in clayspace-tokens.** **Open release PR** in the release panel
    does this step's paperwork: it creates `release/vX.Y.Z` from the tokens
    repo's default branch, commits `tokens.json` and the `package.json`
-   version, and opens a PR carrying the notes and the change list. It refuses
+   version, and opens a PR carrying the notes, the change list and **who
+   requested it** — the signed-in account, taken from the session, also
+   stored as `meta.release.requestedBy`. It refuses
    a version not above the repo's, and a token that has moved in the repo
    since the site's install. It never merges, approves or tags. Without
    `GITHUB_TOKEN` on the host, download the file and open the PR by hand,
    pasting the notes. Before merging, run `npm run build` on the branch and
    commit `dist/` (the PR's checklist says so).
    A second person — the studio owner or their named reviewer, never the
-   person who made the change — approves it after checking the preview. Only
+   person who made the change — approves it after checking the preview.
+   "Requested by" says who asked; it is not an approval, and the requester
+   never approves their own PR. A PR that says it came from the shared admin
+   login names no one: find out who before approving. Only
    then merge, set `meta.release.status` to `"approved"`, and tag `vX.Y.Z`.
 4. **Approval here.** Run `npm run tokens:sync -- vX.Y.Z` on a branch and open
    a PR to this repo quoting the same notes. It needs the same approval before
@@ -162,6 +167,41 @@ Never push token changes straight to `main` in either repo, and never approve
 your own release. GitHub does not enforce this yet — branch protection is off
 on this repo and unavailable on the tokens repo's current plan — so until it is
 switched on, this policy is the control.
+
+---
+
+## Admin accounts
+
+`/admin-login/` takes **named accounts** from `ADMIN_USERS` in Vercel, so every
+sign-in and every release PR is tied to a person. Today there are four, all
+equal — each can sign in, use designer mode and open release PRs:
+`dev-engineer`, `operations-manager`, `product-owner`, `super-admin`.
+(Requested as "operations-manger" and "super0admin"; read as typos. A username
+is whatever its `ADMIN_USERS` entry says, so renaming one is a new entry and a
+redeploy.)
+
+- **Add someone:** `npm run admin:hash-password -- <username>` asks for the
+  password twice (at least 14 characters, never echoed, never an argument) and
+  prints `username:scrypt$…`. Add that line to `ADMIN_USERS` in Vercel and
+  redeploy. Only the hash leaves the machine.
+- **Remove someone:** delete their line and redeploy. Their session stops
+  working on the next request. A new hash for someone (a password change)
+  signs them out the same way.
+- **Sign everyone out:** change `ADMIN_SESSION_SECRET`.
+- **Fails closed:** with `ADMIN_USERS` set but malformed, or without a
+  32-character `ADMIN_SESSION_SECRET`, nobody can sign in and the logs carry
+  one `[admin-gate]` line saying which setting is wrong (never its value).
+- **No lockout.** Vercel gives the proxy no storage to count attempts, so a
+  failed sign-in just answers no sooner than about a second, the same for
+  unknown usernames. Long random passwords are the real control; if guessing
+  ever shows up in the logs, put Vercel's firewall rate limit on
+  `POST /admin-login/`.
+- **Before `ADMIN_USERS` is set**, the old shared login (`ADMIN_PASSWORD`,
+  `ADMIN_USERNAME`) works exactly as it did, and release PRs say they came
+  from the shared login. Once named accounts work, remove `ADMIN_PASSWORD`.
+
+These are the website's own sign-in settings, not Studio ONE credentials:
+nothing here reaches Studio ONE's database.
 
 ---
 

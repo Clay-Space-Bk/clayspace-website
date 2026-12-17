@@ -57,8 +57,8 @@ https://clayspace-website.vercel.app. Tick items off as they land.
 
 ## 3 · Cutover (Dev, on launch day)
 
-- [ ] Open the site: set **`SITE_PUBLIC=1`** in Vercel (Production) and redeploy. Do **not** delete `src/proxy.ts`, the `output` conditional in `next.config.ts`, `/admin-login` or `ADMIN_PASSWORD`.
-  With `SITE_PUBLIC=1` every page is public and indexable except `/admin/*` — the chooser, designer mode, its agent (`POST /admin/design/agent/`) and its release PR endpoint (`POST /admin/design/release/`) — which still need the admin sign-in and send `noindex`. `/admin-login/` and `/admin-logout/` keep working. Unset `ADMIN_PASSWORD` still locks `/admin/*` (fails closed). Check after the deploy: `/` loads signed out; `/admin/` redirects to `/admin-login/`.
+- [ ] Open the site: set **`SITE_PUBLIC=1`** in Vercel (Production) and redeploy. Do **not** delete `src/proxy.ts`, the `output` conditional in `next.config.ts`, `/admin-login` or the admin sign-in settings (`ADMIN_USERS` + `ADMIN_SESSION_SECRET`, or `ADMIN_PASSWORD` until those are set).
+  With `SITE_PUBLIC=1` every page is public and indexable except `/admin/*` — the chooser, designer mode, its agent (`POST /admin/design/agent/`) and its release PR endpoint (`POST /admin/design/release/`) — which still need the admin sign-in and send `noindex`. `/admin-login/` and `/admin-logout/` keep working. Missing or malformed sign-in settings still lock `/admin/*` (fails closed). Check after the deploy: `/` loads signed out; `/admin/` redirects to `/admin-login/`.
   **Static-export caveat:** the gate is the proxy, and a static export (`npm run build` without `VERCEL`) has no proxy — it serves `/admin/` and `/admin/design/` to anyone. Production must stay on Vercel's server build (`VERCEL=1`, as now). If a static export is ever deployed (GitHub Pages, GCP bucket, any CDN), delete `out/admin/` before uploading, or move designer mode to Studio ONE first. The endpoints don't exist in an export at all.
 - [ ] Turn the 67 legacy signpost pages into real 301 redirects in `vercel.json` (Vercel can; the static export couldn't). Map the seven Squarespace URLs that would otherwise 404.
 - [ ] Add `www.clayspacebk.com` to the Vercel project; apex 301 → `www`.
@@ -78,7 +78,12 @@ https://clayspace-website.vercel.app. Tick items off as they land.
 
 ## 5 · Housekeeping (anytime)
 
-- [ ] Change the admin password to something stronger (it's short and guessable).
+- [ ] **Named admin accounts** (replaces the shared password; the code is in, nothing changes until these are set). Chris:
+  1. On your machine, in this repo: `npm run admin:hash-password -- dev-engineer`, then the same for `operations-manager`, `product-owner` and `super-admin`. Each asks for that person's password twice (14+ characters; a password manager's random one is best) and prints one `username:scrypt$…` line. (You typed "operations-manger" and "super0admin"; these use the spelling above. For other names, hash those names instead — the username is whatever the entry says.)
+  2. Vercel → clayspace-website → Settings → Environment Variables (Production, and Preview if previews are gated the same): add **`ADMIN_USERS`** with the four lines, one per line (or comma-separated), and **`ADMIN_SESSION_SECRET`** with the output of `openssl rand -base64 48`. Mark both Sensitive.
+  3. Redeploy. Sign in as each of the four at `/admin-login/`; the old `admin` password should now be refused. Designer mode shows "Signed in as …".
+  4. Then delete **`ADMIN_PASSWORD`** and `ADMIN_USERNAME` from Vercel and redeploy. (While `ADMIN_USERS` is set they're ignored; removing them means a later mistake with `ADMIN_USERS` locks everyone out instead of quietly reopening the shared login.)
+  5. Give each person their password out of band. Removing someone later = delete their line, redeploy. No lockout after failed attempts (no storage on Vercel) — see README, "Admin accounts".
 - [ ] Release PRs from designer mode: create a fine-grained GitHub token scoped to `Clay-Space-Bk/clayspace-tokens` only (Contents + Pull requests: read/write) and set it as `GITHUB_TOKEN` in Vercel. Unset, the "Open release PR" button answers 503 and the download is the way.
 - [ ] Delete the unused GitHub secrets `CLAY` and `CLAY2` on Clay-Space-Bk/clayspace-website.
 - [ ] Narrow the Vercel GitHub app from "all repositories" to just `clayspace-website`.

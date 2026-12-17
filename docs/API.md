@@ -15,7 +15,7 @@ Designer mode's prompt bar. Answered by `src/proxy.ts`, implemented in
 
 | | |
 | --- | --- |
-| **Who** | A signed-in admin only (gate cookie), same origin only |
+| **Who** | A signed-in admin only (gate cookie), same origin only. The proxy passes the username from the cookie; the agent logs it with the provider and key source per request — never prompts or keys |
 | **Where** | Vercel and `next dev`. Not in a static export |
 | **Agents** | `claude` (default): Claude Opus 5.5 through the Anthropic SDK, structured JSON output, server-side fallback on a refusal. `codex`: OpenAI's Responses API with a strict JSON schema, model `OPENAI_MODEL` (default `gpt-5.3-codex`) |
 | **Keys** | The key typed into the prompt bar's **+** panel, sent as the `x-agent-key` header for that request only; otherwise `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` in the host's environment. Never `NEXT_PUBLIC_` |
@@ -57,7 +57,7 @@ implemented in `src/lib/design/release.ts`.
 
 | | |
 | --- | --- |
-| **Who** | A signed-in admin only, same origin only, POST only |
+| **Who** | A signed-in admin only, same origin only, POST only. The requester is the cookie's account — never anything in the body |
 | **Where** | Vercel and `next dev`. Not in a static export |
 | **Settings** | `GITHUB_TOKEN` (required; fine-grained, clayspace-tokens only, Contents + Pull requests read/write) and `TOKENS_REPO` (default `Clay-Space-Bk/clayspace-tokens`). Never `NEXT_PUBLIC_`; the token is never logged or returned |
 
@@ -78,8 +78,10 @@ version or a changed token has moved there since the site's install; create
 `release/vX.Y.Z`; commit `tokens.json` — the repo's file with only the
 designer's changes applied, `meta.version` set and `meta.release`
 `awaiting approval` — and the `package.json` version; open a PR whose body
-carries the notes, the change list and the approval checklist. Nothing is
-merged, approved or tagged.
+carries "Requested by: `<username>`", the notes, the change list and the
+approval checklist. The username is also in the commit message and
+`meta.release.requestedBy`; with the shared login it is marked as such.
+Nothing is merged, approved or tagged.
 
 Response `201`:
 
@@ -92,6 +94,13 @@ Errors are `{ "error": "…" }`: 400 (validation), 401 (not signed in), 405
 exists — with `url` if its PR is open), 413 (too large), 502 (GitHub refused
 or failed), 503 (`GITHUB_TOKEN` unset — `"fallback": "download"`; the panel
 keeps the download).
+
+## Who is signed in — `GET /admin/session/`
+
+Answered by `src/proxy.ts` from the verified session cookie, for designer
+mode's "Signed in as" line. `200 { "username": "dev-engineer", "named": true }`
+(`named: false` for the shared login), 401 signed out, 405 for anything but
+GET. Display only: no endpoint takes a username from the browser.
 
 ## Sawyer — API client and MCP server
 

@@ -39,9 +39,20 @@ source of truth and are worth opening before non-trivial work:
 ## Traps that have already cost time
 
 - **The site is behind an admin gate on Vercel.** `src/proxy.ts` sends every
-  request to `/admin-login/` until the admin signs in (signed cookie, 30 days;
-  `/admin-logout/` signs out). Credentials are Vercel env vars: `ADMIN_PASSWORD`
-  (required — unset locks everything) and `ADMIN_USERNAME` (default `admin`).
+  request to `/admin-login/` until an admin signs in (signed cookie, 30 days;
+  `/admin-logout/` signs out). Credentials are Vercel env vars, read by
+  `src/lib/admin-auth.ts`. **Named accounts:** `ADMIN_USERS` (`username:hash`
+  per person, from `npm run admin:hash-password -- <username>`) plus
+  `ADMIN_SESSION_SECRET` (≥ 32 chars); the cookie is
+  `v2.<username>.<exp>.<hmac>`, re-checked against the list on every request,
+  so removing an entry signs that person out. With `ADMIN_USERS` set the shared
+  password and old v1 cookies are refused; set but malformed, or without the
+  secret, **nobody** signs in (fails closed). Unset, the old shared login works
+  unchanged: `ADMIN_PASSWORD` (unset locks everything) and `ADMIN_USERNAME`
+  (default `admin`). Failed named sign-ins wait ~1 s; there is no lockout
+  (no storage on Vercel). The username reaches designer mode through
+  `GET /admin/session/` (display only) and the endpoints from the proxy —
+  **never take it from a request body**.
   The proxy only runs where Next serves the app, so `next.config.ts` drops
   `output: "export"` on Vercel and in `next dev`. **Static exports are not
   gated** — not even `/admin/`. Launch is **`SITE_PUBLIC=1`**, not deleting
@@ -57,7 +68,8 @@ source of truth and are worth opening before non-trivial work:
   as `--cs-*` overrides; the **version button** (installed package version)
   opens the release panel: **Open release PR** (`POST /admin/design/release/`,
   `src/lib/design/release.ts`, needs `GITHUB_TOKEN`) branches, commits and
-  opens a PR in clayspace-tokens; the download is the manual fallback. Its nav also renders README, SITEMAP, FEATURES and API
+  opens a PR in clayspace-tokens recording who requested it
+  (`meta.release.requestedBy`, "Requested by" in the PR); the download is the manual fallback. Its nav also renders README, SITEMAP, FEATURES and API
   markdown at build time (`src/app/admin/design/page.tsx`). `src/lib/design/tokens.ts#toVars` mirrors the
   package's `build.mjs` — keep them in step.
 
