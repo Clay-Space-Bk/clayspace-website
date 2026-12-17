@@ -7,6 +7,13 @@
      1 / true / yes      launched: the site is public; only /admin/* (designer
                          mode, its agent and its release endpoint) needs it.
    /admin-login/ and /admin-logout/ are handled before this is asked.
+
+   One file is public in BOTH modes: /content-snapshot.json, read with GET or
+   HEAD. It is {snapshotId, publishedAt, kind} — which published snapshot the
+   build used — and holds no secrets. Studio ONE's live readback fetches it
+   before launch, when everything else is behind the gate. The match is exact
+   on the normalised path, so `/content-snapshot.json/../admin/` and encoded
+   variants are not it and stay gated.
    -------------------------------------------------------------------------- */
 
 export type Access = "public" | "session";
@@ -38,8 +45,19 @@ export function isAdminPath(pathname: string): boolean {
     return p === "/admin" || p.startsWith("/admin/") || /^\/admin\.[^/]*$/.test(p);
 }
 
+/** Files public in both modes. Exact normalised paths; GET and HEAD only. */
+export const ALWAYS_PUBLIC_FILES: readonly string[] = ["/content-snapshot.json"];
+
+/** Whether this request reads a file that is public even before launch. */
+export function isAlwaysPublic(pathname: string, method = "GET"): boolean {
+    const m = method.toUpperCase();
+    if (m !== "GET" && m !== "HEAD") return false;
+    return ALWAYS_PUBLIC_FILES.includes(normalisePath(pathname));
+}
+
 /** Whether a request to `pathname` needs a signed-in admin. */
-export function access(pathname: string, sitePublic: boolean): Access {
+export function access(pathname: string, sitePublic: boolean, method = "GET"): Access {
+    if (isAlwaysPublic(pathname, method)) return "public";
     if (!sitePublic) return "session";
     return isAdminPath(pathname) ? "session" : "public";
 }

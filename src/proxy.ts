@@ -209,7 +209,8 @@ export async function proxy(req: NextRequest) {
     if (who && isDesignPath(pathname) && !who.perms.has("design")) return forbidden(`${who.username} can't use designer mode. Ask for the design permission.`);
 
     // Launched (SITE_PUBLIC=1): everything outside /admin/* is the public site.
-    if (access(pathname, isSitePublic()) === "public") return NextResponse.next();
+    // In either mode, GET/HEAD /content-snapshot.json is public (src/lib/gate.ts).
+    if (access(pathname, isSitePublic(), req.method) === "public") return NextResponse.next();
 
     if (!signedIn) {
         // An unknown /admin/* POST gets a status, not a sign-in page.

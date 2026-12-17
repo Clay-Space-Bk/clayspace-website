@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
-import { access, isAdminPath, isSitePublic } from "../src/lib/gate";
+import { access, isAdminPath, isAlwaysPublic, isSitePublic } from "../src/lib/gate";
 import { proxy } from "../src/proxy";
 import { hashPassword, timing } from "../src/lib/admin-auth";
 import { PACKAGE_SOURCE, clone, leaves, setToken, type TokenSource } from "../src/lib/design/tokens";
@@ -29,6 +29,36 @@ describe("access", () => {
     });
     test("/admin-login and look-alikes are not admin paths", () => {
         for (const p of ["/admin-login/", "/admin-logout/", "/administrator/", "/adminx"]) assert.equal(isAdminPath(p), false, p);
+    });
+});
+
+describe("/content-snapshot.json is public in both modes (Studio ONE readback)", () => {
+    const TRICKS = [
+        "/content-snapshot.json/../admin/", "/content-snapshot.json/%2e%2e/admin/", "/content-snapshot.json%2f..%2fadmin%2f",
+        "/content-snapshot.json%252f..%252fadmin", "/content-snapshot.json/", "/content-snapshot.json/x", "/content-snapshot.json.bak",
+        "/content-snapshot.jsonx", "/x/content-snapshot.json", "/admin/content-snapshot.json", "/content-snapshot.json?/../admin/",
+        "/content-snapshot.json;/admin/", "/content-snapshot.json%00", "/content-snapshot.json\\..\\admin",
+    ];
+    test("exactly the file, GET and HEAD, in both modes", () => {
+        for (const mode of [false, true]) {
+            for (const p of ["/content-snapshot.json", "//content-snapshot.json", "/%63ontent-snapshot.json"]) {
+                assert.equal(access(p, mode, "GET"), "public", `${p} ${mode}`);
+                assert.equal(access(p, mode, "HEAD"), "public", `${p} HEAD ${mode}`);
+            }
+        }
+    });
+    test("other methods are not the exception", () => {
+        for (const m of ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"]) {
+            assert.equal(isAlwaysPublic("/content-snapshot.json", m), false, m);
+            assert.equal(access("/content-snapshot.json", false, m), "session", m);
+        }
+    });
+    test("path tricks stay gated pre-launch, and admin-looking ones stay gated after launch", () => {
+        for (const p of TRICKS) {
+            assert.equal(isAlwaysPublic(p), false, p);
+            assert.equal(access(p, false), "session", p);
+        }
+        for (const p of ["/admin/content-snapshot.json", "/%61dmin/content-snapshot.json"]) assert.equal(access(p, true), "session", p);
     });
 });
 
@@ -67,6 +97,21 @@ describe("proxy", () => {
 
     test("pre-launch: signed out, every page goes to the login", async () => {
         for (const p of ["/", "/classes/", "/admin/", "/admin/design/"]) assert.ok(toLogin(await proxy(req(p))), p);
+    });
+
+    test("pre-launch: GET/HEAD /content-snapshot.json passes signed out; POST and tricks do not", async () => {
+        for (const mode of [undefined, "1"]) {
+            env({ SITE_PUBLIC: mode });
+            assert.ok(passes(await proxy(req("/content-snapshot.json"))), `GET ${mode}`);
+            assert.ok(passes(await proxy(req("/content-snapshot.json", { method: "HEAD" }))), `HEAD ${mode}`);
+        }
+        env({ SITE_PUBLIC: undefined });
+        assert.ok(!passes(await proxy(req("/content-snapshot.json", { method: "POST", body: "{}" }))), "POST");
+        // URL parsing resolves dot segments before the proxy sees them: these are /admin/.
+        for (const p of ["/content-snapshot.json/../admin/", "/content-snapshot.json/%2e%2e/admin/"]) assert.ok(toLogin(await proxy(req(p))), p);
+        for (const p of ["/content-snapshot.json%2f..%2fadmin%2f", "/content-snapshot.json/", "/x/content-snapshot.json"]) assert.ok(toLogin(await proxy(req(p))), p);
+        env({ SITE_PUBLIC: "1" });
+        for (const p of ["/content-snapshot.json/../admin/", "/content-snapshot.json/%2e%2e/admin/design/"]) assert.ok(toLogin(await proxy(req(p))), `public mode ${p}`);
     });
 
     test("pre-launch: signed in, pages pass with noindex", async () => {
