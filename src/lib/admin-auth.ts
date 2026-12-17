@@ -8,18 +8,25 @@ import { createHash, createHmac, randomBytes, scrypt as scryptCb, timingSafeEqua
 
      ADMIN_USERS set    named accounts. One `username:hash` entry per person,
                         separated by commas or newlines; the hash comes from
-                        `npm run admin:hash-password -- <username>`. Sessions
+                        `npm run admin:hash-password -- <username>`. An entry
+                        may add `;github=<login>;perms=design+release` (see
+                        parseUsers); without perms= it gets designer mode
+                        only, except super-admin, which gets all. Sessions
                         are `v2.<username>.<exp>.<hmac>`, keyed on
                         ADMIN_SESSION_SECRET (required, ≥ 32 characters), and
                         name the person. The shared ADMIN_PASSWORD is refused.
      ADMIN_USERS unset  the shared login, exactly as before: ADMIN_USERNAME
                         (default "admin") + ADMIN_PASSWORD, and a session that
                         is an HMAC of `admin.<exp>` keyed on the password.
+                        It may use designer mode but never open a release
+                        PR: it names no person, so nobody could check that
+                        the approver is someone else (SHARED_PERMS).
 
    Anything wrong with ADMIN_USERS or ADMIN_SESSION_SECRET locks the gate —
    nobody signs in — and logs one [admin-gate] line saying what, never a value.
 
-   Removing someone from ADMIN_USERS ends their session on their next request;
+   Permissions are read from ADMIN_USERS on every request, so changing them
+   takes effect at once. Removing someone from ADMIN_USERS ends their session on their next request;
    changing their hash (a new password) does too. Changing
    ADMIN_SESSION_SECRET signs everyone out.
    -------------------------------------------------------------------------- */
@@ -78,32 +85,92 @@ export async function verifyPassword(password: string, h: PasswordHash): Promise
 /* ---- the user list ------------------------------------------------------- */
 
 /**
- * One named account. Everyone listed is equal today — all can sign in, use
- * designer mode and open release PRs. Per-user permissions, when they come,
- * belong on this object.
+ * What an account may do. Checked server side by the proxy, never in the browser.
+ *   design   designer mode: /admin/design/ and its agent
+ *   release  open a release PR in clayspace-tokens (POST /admin/design/release/)
  */
-export type AdminUser = { username: string; password: PasswordHash; /** sha256 of the encoded hash: binds sessions to this password */ fingerprint: string };
+export const PERMS = ["design", "release"] as const;
+export type Perm = (typeof PERMS)[number];
+
+/**
+ * Permissions for an entry with no `perms=`: designer mode only. The one
+ * exception is `super-admin`, which keeps everything so a deployment whose
+ * ADMIN_USERS predates permissions still has one account that can release.
+ * An explicit `perms=` always wins, for super-admin too.
+ */
+export const DEFAULT_PERMS: readonly Perm[] = ["design"];
+export const SUPER_ADMIN = "super-admin";
+
+/** A GitHub login: 1–39 letters, digits or single hyphens, not starting or ending with one. */
+export const GITHUB_LOGIN_RE = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+
+/** One named account. `perms` and `github` come from its ADMIN_USERS entry, never from a request. */
+export type AdminUser = {
+    username: string;
+    password: PasswordHash;
+    /** sha256 of the encoded hash: binds sessions to this password */
+    fingerprint: string;
+    perms: ReadonlySet<Perm>;
+    /** Their GitHub login, lowercased. Required to open a release PR: the tokens repo's check reads it. */
+    github?: string;
+};
 
 export type UserList = { ok: true; users: Map<string, AdminUser>; dummy: PasswordHash } | { ok: false; error: string };
 
 /**
- * Parse ADMIN_USERS. Entries are `username:hash`, separated by commas or
- * newlines; blank entries are ignored. Any bad entry fails the whole list —
- * the error says which entry and why, never its contents.
+ * Parse ADMIN_USERS. Entries are separated by commas or newlines; blank
+ * entries are ignored. Each entry is
+ *
+ *     username:scrypt$…                                    (designer mode only)
+ *     username:scrypt$…;github=<login>;perms=design+release
+ *
+ * Attributes follow the hash after `;` — a character a hash never contains —
+ * as `key=value`, each key at most once: `github` (a GitHub login) and
+ * `perms` (`+`-separated, from PERMS; `+` because `,` separates entries).
+ * Any bad entry fails the whole list — the error says which entry and why,
+ * never its contents.
  */
 export function parseUsers(raw: string): UserList {
     const entries = raw.split(/[,\r\n]+/).map((e) => e.trim()).filter(Boolean);
     if (!entries.length) return { ok: false, error: "ADMIN_USERS has no entries" };
     const users = new Map<string, AdminUser>();
+    const githubs = new Map<string, string>();
     for (const [i, entry] of entries.entries()) {
         const at = entry.indexOf(":");
         const username = at > 0 ? entry.slice(0, at).trim() : "";
-        const encoded = at > 0 ? entry.slice(at + 1).trim() : "";
-        if (!USERNAME_RE.test(username)) return { ok: false, error: `ADMIN_USERS entry ${i + 1}: the username must be 2–40 lowercase letters, digits or hyphens, followed by ':'` };
+        const [encodedRaw, ...attrs] = at > 0 ? entry.slice(at + 1).split(";") : [""];
+        const encoded = encodedRaw.trim();
+        const where = `ADMIN_USERS entry ${i + 1}`;
+        if (!USERNAME_RE.test(username)) return { ok: false, error: `${where}: the username must be 2–40 lowercase letters, digits or hyphens, followed by ':'` };
         const password = parseHash(encoded);
-        if (!password) return { ok: false, error: `ADMIN_USERS entry ${i + 1} (${username}): the hash isn't a scrypt$N$r$p$salt$hash value from npm run admin:hash-password` };
+        if (!password) return { ok: false, error: `${where} (${username}): the hash isn't a scrypt$N$r$p$salt$hash value from npm run admin:hash-password` };
         if (users.has(username)) return { ok: false, error: `ADMIN_USERS lists ${username} twice` };
-        users.set(username, { username, password, fingerprint: createHash("sha256").update(encoded).digest("base64url") });
+
+        let perms: Set<Perm> | null = null;
+        let github: string | undefined;
+        const seen = new Set<string>();
+        for (const attr of attrs) {
+            const eq = attr.indexOf("=");
+            const key = eq > 0 ? attr.slice(0, eq).trim() : "";
+            const value = eq > 0 ? attr.slice(eq + 1).trim() : "";
+            if (key !== "github" && key !== "perms") return { ok: false, error: `${where} (${username}): after the hash, only ;github=<login> and ;perms=<list> are allowed` };
+            if (seen.has(key)) return { ok: false, error: `${where} (${username}): ${key}= appears twice` };
+            seen.add(key);
+            if (key === "github") {
+                if (!GITHUB_LOGIN_RE.test(value)) return { ok: false, error: `${where} (${username}): github= must be a GitHub login (letters, digits, single hyphens; at most 39)` };
+                github = value.toLowerCase();
+                const other = githubs.get(github);
+                if (other) return { ok: false, error: `${where} (${username}): GitHub login already belongs to ${other}; each GitHub account maps to one admin account` };
+                githubs.set(github, username);
+            } else {
+                const list = value.split("+").map((p) => p.trim());
+                if (!value || list.some((p) => !(PERMS as readonly string[]).includes(p))) return { ok: false, error: `${where} (${username}): perms= must be one or more of ${PERMS.join(", ")}, joined with '+'` };
+                if (new Set(list).size !== list.length) return { ok: false, error: `${where} (${username}): perms= lists a permission twice` };
+                perms = new Set(list as Perm[]);
+            }
+        }
+        perms ??= new Set(username === SUPER_ADMIN ? PERMS : DEFAULT_PERMS);
+        users.set(username, { username, password, fingerprint: createHash("sha256").update(encoded).digest("base64url"), perms, ...(github ? { github } : {}) });
     }
     // An unknown username is checked against this, so it costs the same as a
     // known one with a wrong password. Same cost as the first listed account;
@@ -112,6 +179,9 @@ export function parseUsers(raw: string): UserList {
     const dummy = { N: first.N, r: first.r, p: first.p, salt: randomBytes(first.salt.length), hash: randomBytes(first.hash.length) };
     return { ok: true, users, dummy };
 }
+
+/** The shared login's permissions: designer mode, no release PRs. */
+export const SHARED_PERMS: ReadonlySet<Perm> = new Set<Perm>(["design"]);
 
 /* ---- configuration ------------------------------------------------------- */
 
@@ -200,4 +270,24 @@ export function readSession(config: Extract<GateConfig, { mode: "users" }>, valu
     // Unlisted users still pay for an HMAC, so the answer's timing doesn't say who is listed.
     const expected = sign(config.secret, `v2.${username}.${expRaw}.${user?.fingerprint ?? ""}`);
     return sameString(mac, expected) && user ? user : null;
+}
+
+/* ---- failed sign-ins ------------------------------------------------------ */
+
+/** Failed named sign-ins seen by this instance: in total and per listed account. Lost on a cold start. */
+const failures = { total: 0, byUser: new Map<string, number>() };
+
+/**
+ * The [admin-gate] log line for a failed named sign-in, counting it. Names
+ * the account only if it is listed — so a password typed into the username
+ * box never reaches the logs — and never includes the password.
+ */
+export function failedSignInLine(config: Extract<GateConfig, { mode: "users" }>, username: string): string {
+    const name = username.trim().toLowerCase();
+    const listed = USERNAME_RE.test(name) && config.users.has(name);
+    failures.total += 1;
+    if (!listed) return `[admin-gate] failed sign-in: unknown username (failure ${failures.total} on this instance)`;
+    const n = (failures.byUser.get(name) ?? 0) + 1;
+    failures.byUser.set(name, n);
+    return `[admin-gate] failed sign-in for ${name}: wrong password (${n} for ${name}, failure ${failures.total} on this instance)`;
 }

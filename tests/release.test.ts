@@ -178,7 +178,7 @@ describe("openReleasePr", () => {
     });
 });
 
-const DEV = { username: "dev-engineer", named: true };
+const DEV = { username: "dev-engineer", named: true, github: "dev-gh", perms: ["design", "release"] };
 
 describe("designRelease", () => {
     const post = (b: string, headers: Record<string, string> = {}) =>
@@ -215,30 +215,37 @@ describe("designRelease", () => {
 
 describe("requested by", () => {
     const post = (b: string) => new Request("https://clayspace.test/admin/design/release/", { method: "POST", body: b, headers: { "content-type": "application/json" } });
-    const OPS = { username: "operations-manager", named: true };
+    const OPS = { username: "operations-manager", named: true, github: "ops-gh", perms: ["design", "release"] };
 
-    test("planRelease stamps meta.release.requestedBy", () => {
+    test("planRelease stamps meta.release.requestedBy and requestedByGithub", () => {
         const r = planRelease(input(), clone(PACKAGE_SOURCE), "0.4.0", OPS);
         assert.ok(r.ok);
         assert.equal(r.value.tokens.meta.release!.requestedBy, "operations-manager");
+        assert.equal(r.value.tokens.meta.release!.requestedByGithub, "ops-gh");
+        const noGh = planRelease(input(), clone(PACKAGE_SOURCE), "0.4.0", { username: "x-y", named: true });
+        assert.ok(noGh.ok && !("requestedByGithub" in noGh.value.tokens.meta.release!));
     });
 
     test("PR body names a named requester; the shared login says it isn't a person", () => {
-        assert.match(prBody("0.4.1", "0.4.0", NOTES, [], OPS), /^Requested by: `operations-manager`$/m);
+        assert.match(prBody("0.4.1", "0.4.0", NOTES, [], OPS), /^Requested by: `operations-manager` \(GitHub `ops-gh`\)$/m);
+        assert.match(prBody("0.4.1", "0.4.0", NOTES, [], OPS), /someone other than the person who made the change \(`ops-gh`\)/);
+        assert.doesNotMatch(prBody("0.4.1", "0.4.0", NOTES, [], OPS), /@ops-gh/, "no @mention: it would notify");
         assert.match(prBody("0.4.1", "0.4.0", NOTES, [], { username: "admin", named: false }), /Requested by: `admin` \(the shared admin login, not a named person\)/);
         assert.doesNotMatch(prBody("0.4.1", "0.4.0", NOTES, []), /Requested by/);
     });
 
     test("PR body, commit and tokens.json carry the requester passed in; body-supplied names are ignored", async () => {
         const gh = fakeGitHub();
-        const spoof = { ...body(), requestedBy: "mallory", username: "mallory", user: "mallory" };
+        const spoof = { ...body(), requestedBy: "mallory", requestedByGithub: "mallory", github: "mallory", username: "mallory", user: "mallory" };
         const res = await designRelease(post(JSON.stringify(spoof)), { GITHUB_TOKEN: "t" }, gh.fetchImpl, OPS);
         assert.equal(res.status, 201);
         const pr = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/pulls"))!;
-        assert.match(String(pr.body!.body), /Requested by: `operations-manager`/);
+        assert.match(String(pr.body!.body), /Requested by: `operations-manager` \(GitHub `ops-gh`\)/);
         const tok = gh.calls.find((c) => c.method === "PUT" && c.url.endsWith("/contents/tokens.json"))!;
-        assert.match(String(tok.body!.message), /Requested by: operations-manager/);
-        assert.equal((JSON.parse(unb64(String(tok.body!.content))) as TokenSource).meta.release!.requestedBy, "operations-manager");
+        assert.match(String(tok.body!.message), /Requested by: operations-manager \(GitHub ops-gh\)/);
+        const rel = (JSON.parse(unb64(String(tok.body!.content))) as TokenSource).meta.release!;
+        assert.equal(rel.requestedBy, "operations-manager");
+        assert.equal(rel.requestedByGithub, "ops-gh");
         assert.ok(!gh.calls.some((c) => JSON.stringify(c.body ?? {}).includes("mallory")), "the body's name goes nowhere");
     });
 
@@ -248,4 +255,24 @@ describe("requested by", () => {
         assert.equal(res.status, 401);
         assert.equal(called, false);
     });
+});
+
+describe("two-person rule at the endpoint", () => {
+    const post = () => new Request("https://clayspace.test/admin/design/release/", { method: "POST", body: JSON.stringify(body()), headers: { "content-type": "application/json" } });
+    const never = (() => { throw new Error("GitHub must not be called"); }) as unknown as typeof fetch;
+
+    for (const [why, who, pattern] of [
+        ["the shared login", { username: "admin", named: false, perms: ["design", "release"] }, /shared admin login/],
+        ["no release permission", { username: "dev-engineer", named: true, github: "dev-gh", perms: ["design"] }, /release permission/],
+        ["no permissions passed", { username: "dev-engineer", named: true, github: "dev-gh" }, /release permission/],
+        ["no GitHub login", { username: "dev-engineer", named: true, perms: ["design", "release"] }, /GitHub login/],
+    ] as const) {
+        test(`${why}: 403 before GitHub is called, even without GITHUB_TOKEN`, async () => {
+            for (const envv of [{ GITHUB_TOKEN: "t" }, {}]) {
+                const res = await designRelease(post(), envv, never, who);
+                assert.equal(res.status, 403, why);
+                assert.match((await res.json()).error, pattern);
+            }
+        });
+    }
 });

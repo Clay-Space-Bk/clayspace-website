@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { designAgent } from "@/lib/design/agent";
 import { designRelease } from "@/lib/design/release";
-import { access, isAdminPath, isSitePublic } from "@/lib/gate";
-import { gateConfig, issueSession, readSession, timing, verifyLogin, type GateConfig } from "@/lib/admin-auth";
+import { access, isAdminPath, isSitePublic, normalisePath } from "@/lib/gate";
+import { SHARED_PERMS, failedSignInLine, gateConfig, issueSession, readSession, timing, verifyLogin, type GateConfig, type Perm } from "@/lib/admin-auth";
+import { safeNextPath } from "@/lib/safe-next";
 
 /* --------------------------------------------------------------------------
    The admin gate. Before launch: an admin login in front of the whole site.
@@ -15,9 +16,10 @@ import { gateConfig, issueSession, readSession, timing, verifyLogin, type GateCo
 
    Who can sign in comes from the environment, never the repo
    (src/lib/admin-auth.ts has the details):
-     ADMIN_USERS           named accounts, `username:hash` per person. When
-                           set, each session names its person and the shared
-                           password is refused.
+     ADMIN_USERS           named accounts, `username:hash` per person, with
+                           optional `;github=<login>;perms=design+release`.
+                           When set, each session names its person and the
+                           shared password is refused.
      ADMIN_SESSION_SECRET  required with ADMIN_USERS; ≥ 32 characters.
      ADMIN_PASSWORD        the shared login, used only while ADMIN_USERS is
                            unset. Unset too = everything stays locked.
@@ -33,6 +35,11 @@ import { gateConfig, issueSession, readSession, timing, verifyLogin, type GateCo
    (POST /admin/design/release/, src/lib/design/release.ts), which opens a PR
    in clayspace-tokens recording who asked for it. The name always comes from
    the verified session cookie, never from the request body.
+
+   Permissions (src/lib/admin-auth.ts, PERMS) are checked here, per request:
+   /admin/design/* and its agent need `design`; the release endpoint needs
+   `release` (and release.ts also needs the account's GitHub login). The
+   shared login has `design` only. A missing permission is a 403.
    -------------------------------------------------------------------------- */
 
 const LOGIN = "/admin-login/";
@@ -42,6 +49,13 @@ const AGENT = "/admin/design/agent/";
 const RELEASE = "/admin/design/release/";
 const SESSION = "/admin/session/";
 const COOKIE = "cs_admin";
+const DESIGN = "/admin/design";
+
+/** /admin/design and everything under it, however the path is spelt. */
+const isDesignPath = (pathname: string) => {
+    const p = normalisePath(pathname);
+    return p === DESIGN || p.startsWith(`${DESIGN}/`) || p.startsWith(`${DESIGN}.`);
+};
 const SESSION_DAYS = 30;
 
 const enc = new TextEncoder();
@@ -67,23 +81,42 @@ async function validSession(value: string | undefined, secret: string): Promise<
     return same(sig, await hmac(secret, `admin.${exp}`), secret);
 }
 
+type Who = { username: string; named: boolean; perms: ReadonlySet<Perm>; github?: string };
+
 /**
  * Who the request's session cookie belongs to, or null. Named accounts read a
- * v2 cookie; the shared login keeps its v1 cookie and is its ADMIN_USERNAME.
+ * v2 cookie, and their permissions come from ADMIN_USERS as it is now; the
+ * shared login keeps its v1 cookie, is its ADMIN_USERNAME, and has SHARED_PERMS.
  */
-async function sessionUser(config: GateConfig, value: string | undefined): Promise<string | null> {
-    if (config.mode === "users") return readSession(config, value)?.username ?? null;
-    if (config.mode === "shared") return (await validSession(value, `clayspace-admin:${config.password}`)) ? config.username : null;
+async function sessionUser(config: GateConfig, value: string | undefined): Promise<Who | null> {
+    if (config.mode === "users") {
+        const u = readSession(config, value);
+        return u ? { username: u.username, named: true, perms: u.perms, github: u.github } : null;
+    }
+    if (config.mode === "shared") return (await validSession(value, `clayspace-admin:${config.password}`)) ? { username: config.username, named: false, perms: SHARED_PERMS } : null;
     return null;
 }
 
 const sleepUntil = (t: number) => new Promise((r) => setTimeout(r, Math.max(0, t - Date.now())));
 
-/** Only same-site paths; never `//host` or a full URL. */
-function safeNext(raw: FormDataEntryValue | string | null): string {
-    const v = typeof raw === "string" ? raw : "";
-    return v.startsWith("/") && !v.startsWith("//") && !v.startsWith(LOGIN) ? v : "/";
+/** Only same-site paths, resolved as a browser would (src/lib/safe-next.ts); never back to the login. */
+const safeNext = (req: NextRequest, raw: FormDataEntryValue | string | null) => safeNextPath(raw, req.nextUrl.origin, [LOGIN]);
+
+/**
+ * A sign-in POST must come from this site's own form. Browsers send Origin on
+ * every POST and Sec-Fetch-Site on most; either one saying "another site"
+ * refuses it, so a page elsewhere can't sign a visitor in to an account of its
+ * choosing. A client that sends neither (curl) isn't a browser to protect.
+ */
+function sameSiteForm(req: NextRequest): boolean {
+    const origin = req.headers.get("origin");
+    const site = req.headers.get("sec-fetch-site");
+    if (origin !== null && origin !== req.nextUrl.origin) return false;
+    if (site !== null && site !== "same-origin" && site !== "none") return false;
+    return true;
 }
+
+const forbidden = (message: string) => noindex(new NextResponse(message, { status: 403, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }));
 
 function toLogin(req: NextRequest, params: Record<string, string>) {
     const url = new URL(LOGIN, req.url);
@@ -114,9 +147,10 @@ export async function proxy(req: NextRequest) {
     }
 
     if (pathname === LOGIN && req.method === "POST") {
+        if (!sameSiteForm(req)) return forbidden("Sign in from this site's own sign-in page.");
         const started = Date.now();
         const form = await req.formData();
-        const next = safeNext(form.get("next"));
+        const next = safeNext(req, form.get("next"));
         if (gate.mode === "locked") return noindex(toLogin(req, { error: "setup" }));
         const user = String(form.get("username") ?? "").trim().toLowerCase();
         const pass = String(form.get("password") ?? "");
@@ -133,7 +167,10 @@ export async function proxy(req: NextRequest) {
         if (!value) {
             // No storage on Vercel, so no lockout: a failed named sign-in answers
             // no sooner than timing.failDelayMs after it arrived.
-            if (gate.mode === "users") await sleepUntil(started + timing.failDelayMs);
+            if (gate.mode === "users") {
+                console.warn(failedSignInLine(gate, user));
+                await sleepUntil(started + timing.failDelayMs);
+            }
             return noindex(toLogin(req, { error: "1", next }));
         }
         const res = NextResponse.redirect(toHome(req, next), 303);
@@ -147,23 +184,29 @@ export async function proxy(req: NextRequest) {
     const signedIn = who !== null;
 
     if (pathname === LOGIN) {
-        if (signedIn) return noindex(NextResponse.redirect(toHome(req, safeNext(req.nextUrl.searchParams.get("next"))), 303));
+        if (signedIn) return noindex(NextResponse.redirect(toHome(req, safeNext(req, req.nextUrl.searchParams.get("next"))), 303));
         return noindex(NextResponse.next());
     }
 
     // Who is signed in, for designer mode's header. Never cached.
     if (pathname === SESSION) {
-        if (!signedIn) return noindex(new NextResponse(null, { status: 401 }));
+        if (!who) return noindex(new NextResponse(null, { status: 401 }));
         if (req.method !== "GET") return noindex(new NextResponse(null, { status: 405 }));
-        return noindex(NextResponse.json({ username: who, named: gate.mode === "users" }, { headers: { "cache-control": "no-store" } }));
+        return noindex(NextResponse.json({ username: who.username, named: who.named, perms: [...who.perms], github: who.github ?? null }, { headers: { "cache-control": "no-store" } }));
     }
 
-    // Designer mode's endpoints: signed-in, same-origin POSTs only, in either mode.
+    // Designer mode's endpoints: signed-in, same-origin POSTs only, in either mode,
+    // and only for an account with the permission.
     if (pathname === AGENT || pathname === RELEASE) {
         const sameOrigin = req.headers.get("origin") === req.nextUrl.origin;
-        if (!signedIn || req.method !== "POST" || !sameOrigin) return noindex(new NextResponse(null, { status: signedIn ? 405 : 401 }));
-        return noindex(await (pathname === AGENT ? designAgent(req, who) : designRelease(req, process.env, undefined, { username: who, named: gate.mode === "users" })));
+        if (!who || req.method !== "POST" || !sameOrigin) return noindex(new NextResponse(null, { status: who ? 405 : 401 }));
+        const need: Perm = pathname === AGENT ? "design" : "release";
+        if (!who.perms.has(need)) return noindex(NextResponse.json({ error: need === "release" ? `${who.username} can't open release PRs. Ask someone with the release permission, or use the download.` : `${who.username} can't use designer mode.` }, { status: 403 }));
+        return noindex(await (pathname === AGENT ? designAgent(req, who.username) : designRelease(req, process.env, undefined, { username: who.username, named: who.named, github: who.github, perms: [...who.perms] })));
     }
+
+    // Designer mode itself needs `design`.
+    if (who && isDesignPath(pathname) && !who.perms.has("design")) return forbidden(`${who.username} can't use designer mode. Ask for the design permission.`);
 
     // Launched (SITE_PUBLIC=1): everything outside /admin/* is the public site.
     if (access(pathname, isSitePublic()) === "public") return NextResponse.next();

@@ -65,7 +65,16 @@ source of truth and are worth opening before non-trivial work:
   `POST /admin/design/agent/` (`src/lib/design/agent.ts`). The prompt bar's
   **+** toggles Claude or Codex and takes a per-tab API key (memory only,
   sent as `x-agent-key`); blank falls back to `ANTHROPIC_API_KEY` /
-  `OPENAI_API_KEY` (+ `OPENAI_MODEL`) on Vercel. Edits are a browser-only preview applied
+  `OPENAI_API_KEY` (+ `OPENAI_MODEL`) on Vercel. **Permissions:** `ADMIN_USERS`
+  entries are `username:scrypt$…[;github=<login>][;perms=design+release]`
+  (`src/lib/admin-auth.ts`); no `perms=` = `design` only, except
+  `super-admin` = all; the shared login = `design` only. The proxy enforces
+  them per request: `/admin/design/*` + agent need `design`, release needs
+  `release`, and `release.ts` also needs `github=` (it becomes
+  `meta.release.requestedByGithub`, which clayspace-tokens' `release-approval`
+  check refuses as an approver — `documents/admin-control/tokens-repo/`).
+  `next=` goes through `src/lib/safe-next.ts`; login POSTs check
+  Origin/Sec-Fetch-Site. Edits are a browser-only preview applied
   as `--cs-*` overrides; the **version button** (installed package version)
   opens the release panel: **Open release PR** (`POST /admin/design/release/`,
   `src/lib/design/release.ts`, needs `GITHUB_TOKEN`) branches, commits and

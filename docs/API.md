@@ -15,7 +15,7 @@ Designer mode's prompt bar. Answered by `src/proxy.ts`, implemented in
 
 | | |
 | --- | --- |
-| **Who** | A signed-in admin only (gate cookie), same origin only. The proxy passes the username from the cookie; the agent logs it with the provider and key source per request — never prompts or keys |
+| **Who** | A signed-in admin with the `design` permission (gate cookie), same origin only; 403 without it. The proxy passes the username from the cookie; the agent logs it with the provider and key source per request — never prompts or keys |
 | **Where** | Vercel and `next dev`. Not in a static export |
 | **Agents** | `claude` (default): Claude Opus 5.5 through the Anthropic SDK, structured JSON output, server-side fallback on a refusal. `codex`: OpenAI's Responses API with a strict JSON schema, model `OPENAI_MODEL` (default `gpt-5.3-codex`) |
 | **Keys** | The key typed into the prompt bar's **+** panel, sent as the `x-agent-key` header for that request only; otherwise `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` in the host's environment. Never `NEXT_PUBLIC_` |
@@ -57,7 +57,7 @@ implemented in `src/lib/design/release.ts`.
 
 | | |
 | --- | --- |
-| **Who** | A signed-in admin only, same origin only, POST only. The requester is the cookie's account — never anything in the body |
+| **Who** | A signed-in **named** account with the `release` permission and a `github=` login in `ADMIN_USERS`; same origin only, POST only. The requester is the cookie's account — never anything in the body. The shared login, a design-only account, or one without `github=` gets 403 before GitHub is called |
 | **Where** | Vercel and `next dev`. Not in a static export |
 | **Settings** | `GITHUB_TOKEN` (required; fine-grained, clayspace-tokens only, Contents + Pull requests read/write) and `TOKENS_REPO` (default `Clay-Space-Bk/clayspace-tokens`). Never `NEXT_PUBLIC_`; the token is never logged or returned |
 
@@ -78,10 +78,13 @@ version or a changed token has moved there since the site's install; create
 `release/vX.Y.Z`; commit `tokens.json` — the repo's file with only the
 designer's changes applied, `meta.version` set and `meta.release`
 `awaiting approval` — and the `package.json` version; open a PR whose body
-carries "Requested by: `<username>`", the notes, the change list and the
-approval checklist. The username is also in the commit message and
-`meta.release.requestedBy`; with the shared login it is marked as such.
-Nothing is merged, approved or tagged.
+carries "Requested by: `<username>` (GitHub `<login>`)", the notes, the change
+list and the approval checklist. Both are also in the commit message and in
+`meta.release.requestedBy` / `meta.release.requestedByGithub`. Nothing is
+merged, approved or tagged. In clayspace-tokens the required `release-approval`
+check fails until someone other than `requestedByGithub` (and other than the
+PR's author or a bot) approves the latest commit —
+`documents/admin-control/tokens-repo/`.
 
 Response `201`:
 
@@ -89,7 +92,8 @@ Response `201`:
 { "url": "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8", "branch": "release/v0.4.1", "version": "0.4.1" }
 ```
 
-Errors are `{ "error": "…" }`: 400 (validation), 401 (not signed in), 405
+Errors are `{ "error": "…" }`: 400 (validation), 401 (not signed in), 403
+(shared login, no `release` permission, or no GitHub login on record), 405
 (wrong method or origin), 409 (version not newer, token moved, or the branch
 exists — with `url` if its PR is open), 413 (too large), 502 (GitHub refused
 or failed), 503 (`GITHUB_TOKEN` unset — `"fallback": "download"`; the panel
@@ -98,9 +102,11 @@ keeps the download).
 ## Who is signed in — `GET /admin/session/`
 
 Answered by `src/proxy.ts` from the verified session cookie, for designer
-mode's "Signed in as" line. `200 { "username": "dev-engineer", "named": true }`
-(`named: false` for the shared login), 401 signed out, 405 for anything but
-GET. Display only: no endpoint takes a username from the browser.
+mode's "Signed in as" line and what it offers.
+`200 { "username": "dev-engineer", "named": true, "perms": ["design"], "github": null }`
+(`named: false` and `perms: ["design"]` for the shared login), 401 signed out,
+405 for anything but GET. Display only: no endpoint takes a username or a
+permission from the browser; the proxy checks `perms` itself on every request.
 
 ## Sawyer — API client and MCP server
 
