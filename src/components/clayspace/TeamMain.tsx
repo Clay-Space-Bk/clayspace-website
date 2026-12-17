@@ -3,77 +3,14 @@ import ShopModernFooter from "@/layouts/footers/ShopModernFooter";
 import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
+import type { TeamGroup } from "@/lib/content";
 
-type Member = [string, string, string]; // name, pronouns, role
-const groups: { title: string; people: Member[] }[] = [
-    {
-        title: "Admin Team", people: [
-            ["Janine Sopp", "she/her", "Founding Director, Owner"],
-            ["Olivia Hock", "she/her", "Admin Assistant, Youth Coordinator, Social Media"],
-            ["Michael Gundlach", "he/him", "Studio Manager"],
-            ["Gabrielle Tang", "she/they", "Director of Education"],
-            ["Liam Kelly", "they/them", "Events Coordinator, Social Media"],
-        ],
-    },
-    {
-        title: "Instructors", people: [
-            ["Amanda Gayle", "she/her", "Youth Instructor"],
-            ["Atlas Thomas", "he/they", "Adult Instructor"],
-            ["Barbara Stone", "she/her", "Adult Instructor"],
-            ["Dalia Tomilchiki", "they/them", "Adult Instructor"],
-            ["Carmen Cespedes", "she/her", "Adult Instructor"],
-            ["Jacob Reinstein", "he/him", "Adult + Youth Instructor"],
-            ["Jessica Thompson-Lee", "she/her", "Adult Instructor"],
-            ["Joanne Lee", "she/her", "Adult Instructor"],
-            ["Johnathan Huang", "he/him", "Adult Instructor"],
-            ["Ian Privett", "he/him", "Adult + Youth Instructor"],
-            ["Nina Berinstein", "she/her", "Adult Instructor"],
-            ["Shauna Fahley", "she/her", "Adult Instructor"],
-            ["Minkyung Choi", "she/her", "Adult Instructor"],
-        ],
-    },
-    {
-        title: "Specialty Instructors · TryNights & Private Lessons", people: [
-            ["Hannah Groff", "she/her", "TryNights, Private Lessons"],
-            ["Kat Lee", "she/her", "TryNights, Private Lessons"],
-            ["Maya Blair", "she/her", "Private Lessons"],
-            ["Nikki Brown", "she/her", "TryNights, Private Lessons"],
-            ["Ryan Chang", "he/him", "TryNights, Private Lessons"],
-            ["Senia Cade", "she/her", "Private Lessons"],
-        ],
-    },
-    {
-        title: "Tech Team", people: [
-            ["Caroline Vieregge", "she/her", "Studio Tech"],
-            ["Ian Privett", "he/him", "Assistant Studio Manager"],
-            ["Haley Kay", "she/her", "Assistant Studio Manager"],
-            ["Holland Meyer", "she/her", "Studio Tech"],
-            ["Monty Mattison", "he/him", "Studio Tech, Maintenance"],
-            ["Siri Burt", "she/her", "Studio Tech"],
-            ["Dalia Tomilchik", "any", "Studio Tech"],
-        ],
-    },
-    {
-        title: "Support Staff · Clay Ops, Monitors & Assistants", people: [
-            ["Elly Cimperman", "she/her", "Kids' Class Assistant"],
-            ["Elsa Zanandrea-Stern", "she/her", "Clay Operations"],
-            ["Emily Brodrick", "she/her", "Kids' Class Assistant"],
-            ["Ivonne Tejada", "she/her", "Studio Monitor"],
-            ["Melina Minaya", "she/her", "Studio Monitor"],
-            ["Nazuk Kochhar", "she/her", "Studio Monitor"],
-            ["Nicky Fuganjananon", "she/her", "Studio Monitor"],
-            ["Odile Henriques", "she/her", "Clay Operations"],
-            ["Peter Carmine", "he/him", "Studio Monitor"],
-            ["Sahiba Johar", "she/her", "Clay Operations"],
-            ["Seyeon K Seon", "she/her", "Clay Operations"],
-            ["Spinks", "she/her", "Studio Monitor"],
-        ],
-    },
-];
+// The groups come from the page: the published snapshot's team, or the
+// built-in list in src/lib/content/builtin/team.ts.
 
 const wrap: React.CSSProperties = { maxWidth: 1080, margin: 0, padding: 0 };
 
-const TeamMain = () => {
+const TeamMain = ({ groups }: { groups: TeamGroup[] }) => {
     return (
         <>
             <CartOffcanvas />

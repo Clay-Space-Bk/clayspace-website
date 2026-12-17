@@ -4,6 +4,7 @@ import ShopModernHeader from "@/layouts/headers/ShopModernHeader";
 import CartOffcanvas from "@/components/offcanvas/CartOffcanvas";
 import SearchArea from "@/components/search-area/SearchArea";
 import Link from "next/link";
+import type { TeamRow } from "@/lib/content";
 
 const wrap: React.CSSProperties = { maxWidth: 940, margin: 0, padding: 0 };
 const kicker: React.CSSProperties = { color: "var(--cs-orange)", fontWeight: "var(--cs-weight-bold)", letterSpacing: ".12em", textTransform: "uppercase", fontSize: "var(--cs-size-3xs)" };
@@ -20,13 +21,8 @@ const values = [
     ["Furthering our mission", "We're committed to a BIPOC initiative and residency supporting artists bound by a historical lack of access and resources."],
 ];
 
-const team = [
-    ["Janine Sopp", "she/her", "Founding Director, Owner"],
-    ["Olivia Hock", "she/her", "Admin Assistant, Youth Coordinator, Social Media"],
-    ["Michael Gundlach", "he/him", "Studio Manager"],
-    ["Gabrielle Tang", "she/they", "Director of Education"],
-    ["Liam Kelly", "they/them", "Events Coordinator, Social Media"],
-];
+// `team` (the admin group) comes from the page: the published snapshot, or
+// the built-in list in src/lib/content/builtin/team.ts.
 
 const amenityPhotos = [
     ["/assets/img/clayspace/studio/studio-glaze-wall.jpg", "Shelves of glazed test tiles along the glaze room wall"],
@@ -49,7 +45,7 @@ const faqs = [
     "Can I bring a guest or my dog?", "How can I join the team?",
 ];
 
-const AboutMain = () => {
+const AboutMain = ({ team }: { team: TeamRow[] }) => {
     return (
         <>
             <CartOffcanvas />
