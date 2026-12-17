@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { access, isAdminPath, isSitePublic } from "../src/lib/gate";
 import { proxy } from "../src/proxy";
+import { hashPassword, timing } from "../src/lib/admin-auth";
+import { PACKAGE_SOURCE, clone, leaves, setToken, type TokenSource } from "../src/lib/design/tokens";
+import { fakeGitHub, unb64 } from "./helpers/github";
 
 const ORIGIN = "https://clayspace.test";
 const PUBLIC_PATHS = ["/", "/classes/", "/membership/apply/", "/style-guide/", "/administrator/", "/admin-login/", "/robots.txt"];
@@ -46,8 +49,8 @@ const req = (path: string, init: { method?: string; cookie?: string; origin?: st
         body: init.body,
     });
 
-async function signIn(): Promise<string> {
-    const res = await proxy(req("/admin-login/", { method: "POST", body: new URLSearchParams({ username: "admin", password: "pw-for-tests", next: "/" }) }));
+async function signIn(username = "admin", password = "pw-for-tests"): Promise<string> {
+    const res = await proxy(req("/admin-login/", { method: "POST", body: new URLSearchParams({ username, password, next: "/" }) }));
     assert.equal(res.status, 303);
     const set = res.headers.get("set-cookie") ?? "";
     const cookie = /cs_admin=[^;]+/.exec(set)?.[0];
@@ -138,3 +141,140 @@ describe("proxy", () => {
         assert.match(body.error, /GITHUB_TOKEN/);
     });
 });
+
+/* ---- named accounts (ADMIN_USERS) ---------------------------------------- */
+
+const NAMED = { "dev-engineer": "dev-engineer-test-pw", "operations-manager": "ops-manager-test-pw", "product-owner": "product-owner-test-pw", "super-admin": "super-admin-test-pw" };
+type Name = keyof typeof NAMED;
+const SESSION_SECRET = "session-secret-for-tests-0123456789";
+let LINES: Record<Name, string>;
+const usersEnv = (names: Name[] = Object.keys(NAMED) as Name[]) => names.map((n) => LINES[n]).join("\n");
+
+const login = (username: string, password: string) =>
+    proxy(req("/admin-login/", { method: "POST", body: new URLSearchParams({ username, password, next: "/" }) }));
+const failed = (res: Response) => res.status === 303 && /error=1/.test(res.headers.get("location") ?? "") && !res.headers.get("set-cookie");
+const whoAmI = async (cookie?: string) => {
+    const res = await proxy(req("/admin/session/", { cookie }));
+    return res.status === 200 ? (await res.json()) as { username: string; named: boolean } : res.status;
+};
+
+describe("proxy with ADMIN_USERS", () => {
+    const delay = timing.failDelayMs;
+    beforeEach(async () => {
+        LINES ??= Object.fromEntries(await Promise.all(Object.entries(NAMED).map(async ([n, pw]) => [n, `${n}:${await hashPassword(pw, { N: 1 << 14, r: 8, p: 1 })}`]))) as Record<Name, string>;
+        timing.failDelayMs = 0;
+        env({ ADMIN_USERS: usersEnv(), ADMIN_SESSION_SECRET: SESSION_SECRET, ADMIN_PASSWORD: "pw-for-tests", ADMIN_USERNAME: undefined, SITE_PUBLIC: undefined, GITHUB_TOKEN: undefined });
+    });
+    afterEach(() => { process.env = { ...saved }; timing.failDelayMs = delay; });
+
+    test("each named account signs in, gets a v2 cookie naming it, and passes the gate", async () => {
+        for (const mode of [undefined, "1"]) {
+            env({ SITE_PUBLIC: mode });
+            for (const [name, pw] of Object.entries(NAMED)) {
+                const cookie = await signIn(name, pw);
+                assert.match(cookie, new RegExp(`^cs_admin=v2\\.${name}\\.\\d+\\.[A-Za-z0-9_-]+$`));
+                assert.ok(passes(await proxy(req("/admin/design/", { cookie }))), name);
+                assert.deepEqual(await whoAmI(cookie), { username: name, named: true });
+            }
+        }
+    });
+
+    test("the shared ADMIN_PASSWORD is refused, under any username", async () => {
+        for (const u of ["admin", "dev-engineer", "super-admin"]) assert.ok(failed(await login(u, "pw-for-tests")), u);
+    });
+
+    test("wrong password, someone else's password, unknown user: refused", async () => {
+        assert.ok(failed(await login("dev-engineer", NAMED["product-owner"])));
+        assert.ok(failed(await login("dev-engineer", "")));
+        assert.ok(failed(await login("nobody", NAMED["dev-engineer"])));
+        assert.ok(failed(await login("operations-manger", NAMED["operations-manager"])), "the typo is not an account");
+    });
+
+    test("a failed sign-in answers no sooner than the fixed delay", async () => {
+        timing.failDelayMs = 300;
+        for (const [u, p] of [["dev-engineer", "wrong-password-123"], ["nobody", "wrong-password-123"]]) {
+            const t0 = Date.now();
+            assert.ok(failed(await login(u, p)));
+            assert.ok(Date.now() - t0 >= 290, `${u}: ${Date.now() - t0}ms`);
+        }
+        const t0 = Date.now();
+        await signIn("dev-engineer", NAMED["dev-engineer"]);
+        assert.ok(Date.now() - t0 < 300, "a good sign-in isn't delayed");
+    });
+
+    test("an old shared-login (v1) cookie stops working once ADMIN_USERS is set", async () => {
+        env({ ADMIN_USERS: undefined });
+        const v1 = await signIn();
+        assert.ok(passes(await proxy(req("/admin/design/", { cookie: v1 }))), "valid before");
+        env({ ADMIN_USERS: usersEnv() });
+        assert.ok(toLogin(await proxy(req("/admin/design/", { cookie: v1 }))));
+        assert.equal(await whoAmI(v1), 401);
+    });
+
+    test("removing someone from ADMIN_USERS ends their session on the next request", async () => {
+        const po = await signIn("product-owner", NAMED["product-owner"]);
+        const dev = await signIn("dev-engineer", NAMED["dev-engineer"]);
+        env({ ADMIN_USERS: usersEnv(["dev-engineer", "operations-manager", "super-admin"]) });
+        assert.ok(toLogin(await proxy(req("/admin/design/", { cookie: po }))));
+        assert.equal((await proxy(req("/admin/design/release/", { method: "POST", cookie: po, origin: ORIGIN, body: "{}" }))).status, 401);
+        assert.ok(passes(await proxy(req("/admin/design/", { cookie: dev }))), "the others stay signed in");
+    });
+
+    test("a forged v2 cookie is refused", async () => {
+        const real = await signIn("dev-engineer", NAMED["dev-engineer"]);
+        const [, , exp, mac] = real.split("=")[1].split(".");
+        for (const v of [`v2.super-admin.${exp}.${mac}`, `v2.dev-engineer.${Number(exp) + 1}.${mac}`, `v2.dev-engineer.${exp}.${mac.slice(1)}`]) {
+            assert.ok(toLogin(await proxy(req("/admin/design/", { cookie: `cs_admin=${v}` }))), v);
+        }
+    });
+
+    test("fails closed: no secret, a short secret or a bad list locks everyone out, shared password included", async () => {
+        for (const vars of [{ ADMIN_SESSION_SECRET: undefined }, { ADMIN_SESSION_SECRET: "too-short" }, { ADMIN_USERS: "dev-engineer:nope" }]) {
+            env({ ADMIN_USERS: usersEnv(), ADMIN_SESSION_SECRET: SESSION_SECRET, ...vars });
+            const named = await login("dev-engineer", NAMED["dev-engineer"]);
+            assert.match(named.headers.get("location") ?? "", /error=setup/, JSON.stringify(vars));
+            assert.equal(named.headers.get("set-cookie"), null);
+            assert.match((await login("admin", "pw-for-tests")).headers.get("location") ?? "", /error=setup/);
+            assert.match((await proxy(req("/"))).headers.get("location") ?? "", /error=setup/);
+        }
+    });
+
+    test("/admin/session/: 401 signed out, 405 for anything but GET", async () => {
+        assert.equal(await whoAmI(), 401);
+        const cookie = await signIn("super-admin", NAMED["super-admin"]);
+        assert.equal((await proxy(req("/admin/session/", { method: "POST", cookie, origin: ORIGIN }))).status, 405);
+    });
+
+    test("release PR records the signed-in user; a name in the body is ignored", async (t) => {
+        env({ GITHUB_TOKEN: "ghp_test" });
+        const gh = fakeGitHub();
+        t.mock.method(globalThis, "fetch", gh.fetchImpl);
+        const cookie = await signIn("operations-manager", NAMED["operations-manager"]);
+        const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody({ requestedBy: "mallory", username: "mallory" })) }));
+        assert.equal(res.status, 201);
+        const pr = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/pulls"))!;
+        assert.match(String(pr.body!.body), /^Requested by: `operations-manager`$/m);
+        const tok = gh.calls.find((c) => c.method === "PUT" && c.url.endsWith("/contents/tokens.json"))!;
+        assert.equal((JSON.parse(unb64(String(tok.body!.content))) as TokenSource).meta.release!.requestedBy, "operations-manager");
+        assert.ok(!JSON.stringify(gh.calls).includes("mallory"));
+    });
+
+    test("legacy mode: the release PR says it came from the shared login", async (t) => {
+        env({ ADMIN_USERS: undefined, GITHUB_TOKEN: "ghp_test" });
+        const gh = fakeGitHub();
+        t.mock.method(globalThis, "fetch", gh.fetchImpl);
+        const cookie = await signIn();
+        assert.deepEqual(await whoAmI(cookie), { username: "admin", named: false });
+        const res = await proxy(req("/admin/design/release/", { method: "POST", cookie, origin: ORIGIN, body: JSON.stringify(releaseBody({ requestedBy: "dev-engineer" })) }));
+        assert.equal(res.status, 201);
+        const pr = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/pulls"))!;
+        assert.match(String(pr.body!.body), /Requested by: `admin` \(the shared admin login, not a named person\)/);
+    });
+});
+
+function releaseBody(extra: Record<string, unknown> = {}) {
+    const tokens = clone(PACKAGE_SOURCE);
+    const [path, tok] = leaves(tokens).find(([, t]) => /^#[0-9a-f]{6}$/i.test(t.value))!;
+    assert.ok(setToken(tokens, path, tok.value.toUpperCase() === "#123456" ? "#654321" : "#123456"));
+    return { notes: "Warmer orange for the spring campaign.", tokens, version: "0.4.1", ...extra };
+}

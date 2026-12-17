@@ -2,6 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { designRelease, openReleasePr, planRelease, prBody, serialise, validateRelease, MAX_BODY_BYTES, type ReleaseInput } from "../src/lib/design/release";
 import { NOTES_MIN, PACKAGE_SOURCE, clone, leaves, setToken, type TokenSource } from "../src/lib/design/tokens";
+import { fakeGitHub, unb64 } from "./helpers/github";
 
 const [PATH, TOKEN] = leaves(PACKAGE_SOURCE).find(([, t]) => /^#[0-9a-f]{6}$/i.test(t.value))!;
 const NEW = TOKEN.value.toUpperCase() === "#123456" ? "#654321" : "#123456";
@@ -111,37 +112,6 @@ describe("serialisation", () => {
 
 /* ---- GitHub, with fetch mocked --------------------------------------------- */
 
-const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
-const unb64 = (s: string) => Buffer.from(s, "base64").toString("utf8");
-type Call = { method: string; url: string; body: Record<string, unknown> | null; auth: string | null };
-
-function fakeGitHub(opts: { repoTokens?: TokenSource; pkgVersion?: string; refExists?: boolean; openPr?: boolean; status?: Record<string, number> } = {}) {
-    const calls: Call[] = [];
-    const tokensRaw = JSON.stringify(opts.repoTokens ?? { ...clone(PACKAGE_SOURCE), meta: { ...PACKAGE_SOURCE.meta, version: "0.1.0" } }, null, 2) + "\n";
-    const pkgRaw = `{\n  "name": "@clayspace/tokens",\n  "version": "${opts.pkgVersion ?? "0.4.0"}",\n  "description": "x \\u2014 y"\n}\n`;
-    const fetchImpl = (async (url: string, init: RequestInit) => {
-        const method = init.method ?? "GET";
-        const headers = init.headers as Record<string, string>;
-        calls.push({ method, url, body: init.body ? JSON.parse(String(init.body)) : null, auth: headers.authorization ?? null });
-        const path = url.replace("https://api.github.com/repos/Clay-Space-Bk/clayspace-tokens", "");
-        const key = `${method} ${path.split("?")[0]}`;
-        const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status: opts.status?.[key] ?? status });
-        switch (key) {
-            case "GET ": return reply(200, { default_branch: "main" });
-            case "GET /git/ref/heads/main": return reply(200, { object: { sha: "basesha" } });
-            case "GET /contents/tokens.json": return reply(200, { content: b64(tokensRaw), sha: "tokblob" });
-            case "GET /contents/package.json": return reply(200, { content: b64(pkgRaw), sha: "pkgblob" });
-            case "POST /git/refs": return reply(opts.refExists ? 422 : 201, {});
-            case "GET /pulls": return reply(200, opts.openPr ? [{ html_url: "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/7" }] : []);
-            case "PUT /contents/tokens.json": return reply(201, {});
-            case "PUT /contents/package.json": return reply(201, {});
-            case "POST /pulls": return reply(201, { html_url: "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8" });
-        }
-        return reply(404, { message: "Not Found" });
-    }) as unknown as typeof fetch;
-    return { calls, fetchImpl };
-}
-
 const OPTS = { token: "ghp_SECRET_TEST_TOKEN", repo: "Clay-Space-Bk/clayspace-tokens" };
 
 describe("openReleasePr", () => {
@@ -238,5 +208,44 @@ describe("designRelease", () => {
         const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t" }, gh.fetchImpl, DEV);
         assert.equal(res.status, 201);
         assert.equal((await res.json()).url, "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8");
+    });
+});
+
+/* ---- who asked: from the session, never the body ---------------------------- */
+
+describe("requested by", () => {
+    const post = (b: string) => new Request("https://clayspace.test/admin/design/release/", { method: "POST", body: b, headers: { "content-type": "application/json" } });
+    const OPS = { username: "operations-manager", named: true };
+
+    test("planRelease stamps meta.release.requestedBy", () => {
+        const r = planRelease(input(), clone(PACKAGE_SOURCE), "0.4.0", OPS);
+        assert.ok(r.ok);
+        assert.equal(r.value.tokens.meta.release!.requestedBy, "operations-manager");
+    });
+
+    test("PR body names a named requester; the shared login says it isn't a person", () => {
+        assert.match(prBody("0.4.1", "0.4.0", NOTES, [], OPS), /^Requested by: `operations-manager`$/m);
+        assert.match(prBody("0.4.1", "0.4.0", NOTES, [], { username: "admin", named: false }), /Requested by: `admin` \(the shared admin login, not a named person\)/);
+        assert.doesNotMatch(prBody("0.4.1", "0.4.0", NOTES, []), /Requested by/);
+    });
+
+    test("PR body, commit and tokens.json carry the requester passed in; body-supplied names are ignored", async () => {
+        const gh = fakeGitHub();
+        const spoof = { ...body(), requestedBy: "mallory", username: "mallory", user: "mallory" };
+        const res = await designRelease(post(JSON.stringify(spoof)), { GITHUB_TOKEN: "t" }, gh.fetchImpl, OPS);
+        assert.equal(res.status, 201);
+        const pr = gh.calls.find((c) => c.method === "POST" && c.url.endsWith("/pulls"))!;
+        assert.match(String(pr.body!.body), /Requested by: `operations-manager`/);
+        const tok = gh.calls.find((c) => c.method === "PUT" && c.url.endsWith("/contents/tokens.json"))!;
+        assert.match(String(tok.body!.message), /Requested by: operations-manager/);
+        assert.equal((JSON.parse(unb64(String(tok.body!.content))) as TokenSource).meta.release!.requestedBy, "operations-manager");
+        assert.ok(!gh.calls.some((c) => JSON.stringify(c.body ?? {}).includes("mallory")), "the body's name goes nowhere");
+    });
+
+    test("no requester: 401 before GitHub is called", async () => {
+        let called = false;
+        const res = await designRelease(post(JSON.stringify(body())), { GITHUB_TOKEN: "t" }, (async () => { called = true; return new Response("{}"); }) as unknown as typeof fetch, null);
+        assert.equal(res.status, 401);
+        assert.equal(called, false);
     });
 });
