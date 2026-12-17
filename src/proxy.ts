@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { designAgent } from "@/lib/design/agent";
+import { designRelease } from "@/lib/design/release";
+import { access, isAdminPath, isSitePublic } from "@/lib/gate";
 
 /* --------------------------------------------------------------------------
-   Pre-launch gate: one admin login in front of the whole site.
+   The admin gate. Before launch: one admin login in front of the whole site.
+   After launch (SITE_PUBLIC=1): the site is public and only /admin/* —
+   designer mode and its endpoints — still needs the login. See src/lib/gate.ts.
 
    Runs only where the app is served by Next (Vercel, and `next dev`). The
    static export ignores proxies, so builds made with `output: "export"` are
@@ -11,18 +15,23 @@ import { designAgent } from "@/lib/design/agent";
    Credentials come from the environment, never the repo:
      ADMIN_PASSWORD   required. Unset = everything stays locked (fails closed).
      ADMIN_USERNAME   optional, default "admin".
+     SITE_PUBLIC      optional. 1 = launched: gate /admin/* only. Unset = gate
+                      everything. Never NEXT_PUBLIC_.
    A session is a signed cookie keyed on the password, so changing
    ADMIN_PASSWORD signs everyone out.
 
    Signing in lands on /admin/, which offers designer mode or the live site.
    Designer mode's agent (POST /admin/design/agent/) is answered here too,
-   for a signed-in admin only — see src/lib/design/agent.ts.
+   for a signed-in admin only — see src/lib/design/agent.ts. So is its
+   release button (POST /admin/design/release/, src/lib/design/release.ts),
+   which opens a PR in clayspace-tokens.
    -------------------------------------------------------------------------- */
 
 const LOGIN = "/admin-login/";
 const LOGOUT = "/admin-logout/";
 const HOME = "/admin/";
 const AGENT = "/admin/design/agent/";
+const RELEASE = "/admin/design/release/";
 const COOKIE = "cs_admin";
 const SESSION_DAYS = 30;
 
@@ -108,13 +117,19 @@ export async function proxy(req: NextRequest) {
         return noindex(NextResponse.next());
     }
 
-    if (pathname === AGENT) {
+    // Designer mode's endpoints: signed-in, same-origin POSTs only, in either mode.
+    if (pathname === AGENT || pathname === RELEASE) {
         const sameOrigin = req.headers.get("origin") === req.nextUrl.origin;
         if (!signedIn || req.method !== "POST" || !sameOrigin) return noindex(new NextResponse(null, { status: signedIn ? 405 : 401 }));
-        return noindex(await designAgent(req));
+        return noindex(await (pathname === AGENT ? designAgent(req) : designRelease(req)));
     }
 
+    // Launched (SITE_PUBLIC=1): everything outside /admin/* is the public site.
+    if (access(pathname, isSitePublic()) === "public") return NextResponse.next();
+
     if (!signedIn) {
+        // An unknown /admin/* POST gets a status, not a sign-in page.
+        if (req.method !== "GET" && req.method !== "HEAD" && isAdminPath(pathname)) return noindex(new NextResponse(null, { status: 401 }));
         return noindex(toLogin(req, password ? { next: pathname + req.nextUrl.search } : { error: "setup" }));
     }
     return noindex(NextResponse.next());
