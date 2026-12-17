@@ -4,7 +4,7 @@ import Link from "next/link";
 import clayspaceLogo from "../../../../public/assets/img/logo/clayspace-logo.webp";
 import { useEffect, useMemo, useRef, useState } from "react";
 import StyleGuideSections from "../StyleGuideSections";
-import { PACKAGE_SOURCE, clone, diff, setToken, toVars, type TokenSource } from "@/lib/design/tokens";
+import { NOTES_MIN, PACKAGE_SOURCE, clone, diff, nextPatch, setToken, toVars, withRelease, type TokenSource } from "@/lib/design/tokens";
 
 /* /admin/design — designer mode.
 
@@ -15,9 +15,11 @@ import { PACKAGE_SOURCE, clone, diff, setToken, toVars, type TokenSource } from 
    page opened in the preview. Nothing changes for visitors.
 
    The nav leads with the installed token version. With edits, that button
-   downloads tokens.json stamped with the next patch version, to release
-   through clayspace-tokens: replace tokens.json there, set the same version
-   in its package.json, tag, then `npm run tokens:sync -- <tag>` here.
+   opens the release panel: notes are required, then either "Open release PR"
+   (POST /admin/design/release/, src/lib/design/release.ts — a PR in
+   clayspace-tokens awaiting a second person's approval) or the download of
+   tokens.json stamped with the next patch, to open that PR by hand. Either
+   way: approve, merge, tag, then `npm run tokens:sync -- <tag>` here.
 
    Sitemap, README, Features and API & MCP are the repo's markdown, rendered
    at build time by the page (src/app/admin/design/page.tsx). */
@@ -26,8 +28,6 @@ export type DocKey = "sitemap" | "readme" | "features" | "api";
 type View = DocKey | "guide" | `/${string}`;
 const DOC_LABELS: [DocKey | "guide", string][] = [["readme", "README"], ["sitemap", "Sitemap"], ["guide", "Style guide"]];
 const DOC_LABELS_AFTER: [DocKey, string][] = [["features", "Features"], ["api", "API & MCP"]];
-
-const nextPatch = (v: string) => v.replace(/(\d+)$/, (n) => String(Number(n) + 1));
 
 const STORE = "cs-designer-tokens";
 const PAGES = [
@@ -55,7 +55,6 @@ const shortName = (path: string) => path.split(".").pop();
    state only — never localStorage — so it is gone on reload and no other
    script on this origin can read it back. Blank means the host's own key. */
 type Agent = "claude" | "codex";
-const NOTES_MIN = 10;
 const AGENTS: [Agent, string, string][] = [
     ["claude", "Claude", "Anthropic API key"],
     ["codex", "Codex", "OpenAI API key"],
@@ -75,6 +74,8 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
     const [plus, setPlus] = useState(false);
     const [release, setRelease] = useState(false);
     const [notes, setNotes] = useState("");
+    // The release PR request: idle, in flight, opened (url), or refused (error; fallback = use the download).
+    const [pr, setPr] = useState<{ busy?: boolean; url?: string; error?: string; fallback?: boolean }>({});
     const frame = useRef<HTMLIFrameElement>(null);
     const log = useRef<HTMLDivElement>(null);
     const loaded = useRef(false);
@@ -189,16 +190,7 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
     function exportJson() {
         const why = notes.trim();
         if (why.length < NOTES_MIN) return;
-        const out = clone(tokens);
-        out.meta.version = nextPatch(version);
-        out.meta.release = {
-            version: out.meta.version,
-            previous: version,
-            date: new Date().toISOString().slice(0, 10),
-            status: "awaiting approval",
-            notes: why,
-            changes: changes.map((c) => `${c.path}: ${c.from} → ${c.to}`),
-        };
+        const out = withRelease(PACKAGE_SOURCE, tokens, nextPatch(version), version, why);
         const blob = new Blob([JSON.stringify(out, null, 2) + "\n"], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -206,6 +198,27 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
         a.click();
         URL.revokeObjectURL(a.href);
         setRelease(false);
+    }
+
+    /* The same release candidate as a PR in clayspace-tokens, opened by the
+       server with its GITHUB_TOKEN. It never merges: a second person approves.
+       Without a token on the host the answer is 503 and the download stays. */
+    async function openPr() {
+        const why = notes.trim();
+        if (why.length < NOTES_MIN || pr.busy) return;
+        setPr({ busy: true });
+        try {
+            const res = await fetch("/admin/design/release/", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ notes: why, tokens, version: nextPatch(version) }),
+            });
+            const data = await res.json().catch(() => ({ error: res.status === 401 ? "Your session ended. Sign in again." : "Release PRs aren't available here. Use the download." }));
+            if (res.ok && data.url) setPr({ url: data.url });
+            else setPr({ url: data.url, error: data.error ?? `The release PR failed (${res.status}).`, fallback: res.status === 503 || res.status === 404 });
+        } catch {
+            setPr({ error: "Couldn't reach the server. Use the download instead.", fallback: true });
+        }
     }
 
     const reset = () => { if (changes.length && confirm(`Discard all ${changes.length} changes and go back to the package's values?`)) commit(clone(PACKAGE_SOURCE)); };
@@ -264,13 +277,30 @@ export default function DesignerMode({ docs, version }: { docs: Record<DocKey, s
                     <label className="cs-dm-panel-label" htmlFor="cs-dm-notes">Change notes — what and why</label>
                     <textarea id="cs-dm-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} maxLength={2000} />
                     <p className="cs-dm-panel-note">
-                        Required. Nothing goes live from here: the download is a release candidate marked
-                        &ldquo;awaiting approval&rdquo;. Open a PR in clayspace-tokens with these notes; a second person approves it
-                        before it is tagged and synced to the site.
+                        Required. Nothing goes live from here: both buttons make a release candidate marked
+                        &ldquo;awaiting approval&rdquo; in a PR in clayspace-tokens (the download is for opening it by hand).
+                        A second person approves it before it is tagged and synced to the site.
                     </p>
-                    <button type="button" className="cs-dm-release-go" onClick={exportJson} disabled={notes.trim().length < NOTES_MIN}>
-                        Download v{nextPatch(version)} for approval
-                    </button>
+                    <div className="cs-dm-release-actions">
+                        <button type="button" className="cs-dm-release-go" onClick={openPr} disabled={notes.trim().length < NOTES_MIN || !!pr.busy}>
+                            {pr.busy ? "Opening PR…" : "Open release PR"}
+                        </button>
+                        <button type="button" className="cs-dm-release-go cs-dm-release-alt" onClick={exportJson} disabled={notes.trim().length < NOTES_MIN}>
+                            Download v{nextPatch(version)}
+                        </button>
+                    </div>
+                    {pr.url && !pr.error && (
+                        <p className="cs-dm-release-done" role="status">
+                            PR opened for approval: <a href={pr.url} target="_blank" rel="noopener noreferrer">{pr.url.replace(/^https:\/\/github\.com\//, "")}</a>
+                        </p>
+                    )}
+                    {pr.error && (
+                        <p className="cs-dm-release-error" role="alert">
+                            {pr.error}
+                            {pr.url && <> <a href={pr.url} target="_blank" rel="noopener noreferrer">Open it</a>.</>}
+                            {pr.fallback && " The download still works."}
+                        </p>
+                    )}
                 </div>
             )}
             <Link href="/admin/" className="cs-dm-logo" aria-label="Back to admin">
@@ -452,6 +482,12 @@ body:has(.cs-dm){background:${EGGSHELL};padding-right:0!important}
 .cs-dm-release textarea:focus{outline:none;border-color:var(--cs-oxblood)}
 .cs-dm-release-go{margin-top:14px;width:100%;padding:12px 16px;border:0;border-radius:0;background:var(--cs-orange);color:#fff;font:inherit;cursor:pointer}
 .cs-dm-release-go:disabled{opacity:.35;cursor:default}
+.cs-dm-release-actions{display:flex;gap:8px}
+.cs-dm-release-actions .cs-dm-release-go{flex:1}
+.cs-dm-release-alt{background:transparent;color:var(--cs-oxblood);box-shadow:inset 0 0 0 1px var(--cs-oxblood-a28)}
+.cs-dm-release-done,.cs-dm-release-error{margin:12px 0 0;font-size:var(--cs-size-xs);line-height:1.45;overflow-wrap:anywhere}
+.cs-dm-release-done a,.cs-dm-release-error a{color:var(--cs-orange);text-decoration:underline}
+.cs-dm-release-error{color:var(--cs-bad)}
 .cs-dm-plus-wrap{position:relative;flex:none;align-self:flex-end}
 .cs-dm-plus{position:relative;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;
   background:transparent;color:var(--cs-oxblood);transition:background .15s}
