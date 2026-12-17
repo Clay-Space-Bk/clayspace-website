@@ -8,6 +8,9 @@
     "start": "npx --yes serve@latest out -l 3008",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "check:content": "node scripts/content/check-fixtures.mjs",
+    "content:fallback": "node --import tsx -e \"import('./src/lib/content/fallback.ts').then((m) => console.log(JSON.stringify(m.fallbackSnapshot, null, 2)))\"",
     "check:tokens": "bash scripts/check-tokens.sh",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
     "tokens:sync": "bash scripts/sync-tokens.sh"

@@ -19,6 +19,15 @@ jobs:
 
       - run: npm ci
 
+      # Content fixtures must match the contract shared with Studio ONE
+      # (docs/contracts/website-content.schema.json): valid-* pass, invalid-* fail.
+      - name: Content contract
+        run: npm run check:content
+
+      # Loader, fallback and nav tests (node --test via tsx).
+      - name: Test
+        run: npm test
+
       # Build first: it generates next-env.d.ts, which declares the module
       # types for static image imports (.png/.webp). Running tsc before the
       # build fails with TS2307 on every image in src/data.
