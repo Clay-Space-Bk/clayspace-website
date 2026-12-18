@@ -174,6 +174,10 @@ if [ ! -d "$WEB_DIR/node_modules" ]; then
 fi
 
 export STUDIOONE_DATABASE_URL="$EVAL_DB_URL"
+# Studio ONE probes booking/ticket links at publish; the seeds use made-up
+# hosts and the eval runs offline, so the probe is off (it still refuses
+# reserved .invalid hosts).
+export WEBSITE_LINK_CHECK=off
 SNAP_DIR="$OUT_DIR/snapshot"
 MEDIA_DIR="$OUT_DIR/media"
 NAV_DIR="$OUT_DIR/snapshot-nav"
