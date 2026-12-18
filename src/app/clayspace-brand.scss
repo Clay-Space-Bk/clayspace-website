@@ -377,6 +377,26 @@ body {
   padding: 180px 0 clamp(28px, 3vw, 44px);
 }
 
+/* Smaller copies of the hero photo (npm run images:responsive) where the
+   screen can't show the 2400px original at 1x: `cover` on a 92vh box needs
+   ~1160 CSS px on a portrait phone and the viewport width up to 1600px.
+   2x screens keep the original. The plain url() line is the fallback for a
+   browser without image-set(). Paths checked by tests/static-images.test.ts. */
+$cs-hero-shade: linear-gradient(to top, var(--cs-shadow-a80) 0%, var(--cs-shadow-a35) 45%, var(--cs-shadow-a10) 75%);
+@mixin cs-hero-photo($w) {
+  background-image: $cs-hero-shade, url("/assets/img/clayspace/studio/studio-two-potters-throwing-#{$w}w.jpg");
+  background-image: $cs-hero-shade,
+    -webkit-image-set(url("/assets/img/clayspace/studio/studio-two-potters-throwing-#{$w}w.jpg") 1x, url("/assets/img/clayspace/studio/studio-two-potters-throwing.jpg") 2x);
+  background-image: $cs-hero-shade,
+    image-set(url("/assets/img/clayspace/studio/studio-two-potters-throwing-#{$w}w.jpg") 1x, url("/assets/img/clayspace/studio/studio-two-potters-throwing.jpg") 2x);
+}
+@media (max-width: 1599px) {
+  .cs-brand .st-hero-area { @include cs-hero-photo(1600); }
+}
+@media (max-width: 767px) {
+  .cs-brand .st-hero-area { @include cs-hero-photo(1200); }
+}
+
 /* the theme's decorative grid lines read as scratches over a photograph */
 .cs-brand .st-hero-area .st-hero-border {
   display: none;

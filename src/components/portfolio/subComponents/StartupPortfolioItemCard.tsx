@@ -1,6 +1,6 @@
 import { PortfolioDT } from '@/data/portfolioData';
 import { ArrowThirteen } from '@/svg';
-import Image from 'next/image';
+import StaticImage from '@/components/clayspace/StaticImage';
 import Link from 'next/link';
 
 interface itemsPropsDt {
@@ -12,7 +12,7 @@ const StartupPortfolioItemCard = ({ item }: itemsPropsDt) => {
         <div className={`st-portfolio-item ${item.itemClass} z-index-1 mb-30`}>
             <div className="st-portfolio-item-thumb">
                 <Link href={item.link}>
-                    <Image src={item.image} alt={item.title} />
+                    <StaticImage slot="gallery" src={item.image} alt={item.title} />
                 </Link>
             </div>
             <div className="st-portfolio-item-content">
