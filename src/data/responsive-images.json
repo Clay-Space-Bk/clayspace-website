@@ -1,0 +1,175 @@
+{
+  "studio-two-potters-throwing": {
+    "src": "/assets/img/clayspace/studio/studio-two-potters-throwing.jpg",
+    "width": 2400,
+    "height": 1603,
+    "variants": [
+      {
+        "width": 1200,
+        "src": "/assets/img/clayspace/studio/studio-two-potters-throwing-1200w.jpg"
+      },
+      {
+        "width": 1600,
+        "src": "/assets/img/clayspace/studio/studio-two-potters-throwing-1600w.jpg"
+      }
+    ]
+  },
+  "studio-wheel-room": {
+    "src": "/assets/img/clayspace/studio/studio-wheel-room.jpg",
+    "width": 2400,
+    "height": 1603,
+    "variants": [
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/studio/studio-wheel-room-640w.jpg"
+      },
+      {
+        "width": 960,
+        "src": "/assets/img/clayspace/studio/studio-wheel-room-960w.jpg"
+      },
+      {
+        "width": 1600,
+        "src": "/assets/img/clayspace/studio/studio-wheel-room-1600w.jpg"
+      }
+    ]
+  },
+  "product-01": {
+    "src": "/assets/img/clayspace/products/product-01.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-01-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-01-640w.jpg"
+      }
+    ]
+  },
+  "product-02": {
+    "src": "/assets/img/clayspace/products/product-02.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 160,
+        "src": "/assets/img/clayspace/products/product-02-160w.jpg"
+      },
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-02-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-02-640w.jpg"
+      }
+    ]
+  },
+  "product-04": {
+    "src": "/assets/img/clayspace/products/product-04.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-04-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-04-640w.jpg"
+      }
+    ]
+  },
+  "product-06": {
+    "src": "/assets/img/clayspace/products/product-06.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-06-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-06-640w.jpg"
+      }
+    ]
+  },
+  "product-07": {
+    "src": "/assets/img/clayspace/products/product-07.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-07-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-07-640w.jpg"
+      }
+    ]
+  },
+  "product-08": {
+    "src": "/assets/img/clayspace/products/product-08.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-08-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-08-640w.jpg"
+      }
+    ]
+  },
+  "product-09": {
+    "src": "/assets/img/clayspace/products/product-09.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-09-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-09-640w.jpg"
+      }
+    ]
+  },
+  "product-10": {
+    "src": "/assets/img/clayspace/products/product-10.jpg",
+    "width": 850,
+    "height": 566,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-10-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-10-640w.jpg"
+      }
+    ]
+  },
+  "product-12": {
+    "src": "/assets/img/clayspace/products/product-12.jpg",
+    "width": 850,
+    "height": 637,
+    "variants": [
+      {
+        "width": 480,
+        "src": "/assets/img/clayspace/products/product-12-480w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/img/clayspace/products/product-12-640w.jpg"
+      }
+    ]
+  }
+}

@@ -22,6 +22,7 @@ source of truth and are worth opening before non-trivial work:
 | [docs/API.md](docs/API.md) | The design agent endpoint, Sawyer API + MCP, outbound integrations |
 | [docs/WBS.md](docs/WBS.md) | Work breakdown — what is left, in dependency order |
 | [STYLE-GUIDE.md](STYLE-GUIDE.md) | Brand tokens; renders live at `/style-guide` |
+| [documents/](documents/README.md) | Project PRD / SPEC / WBS / EVAL, e.g. admin control over the site, with its end-to-end eval harness |
 
 ---
 
@@ -29,7 +30,8 @@ source of truth and are worth opening before non-trivial work:
 
 - **`output: "export"`.** No dynamic segments without `generateStaticParams`,
   no route handlers, no server actions, no `next/headers`. Adding one fails the
-  build — that is the point.
+  build — that is the point. (One exception: `src/app/content-snapshot.json/`
+  is a `force-static` GET handler, prerendered to a file like `robots.ts`.)
 - **`images: { unoptimized: true }`** is required; the export fails without it.
 - **Never commit `.env`.** The website receives no database credentials and no
   auth secret, ever. Studio ONE holds those and stays local.
@@ -39,22 +41,51 @@ source of truth and are worth opening before non-trivial work:
 ## Traps that have already cost time
 
 - **The site is behind an admin gate on Vercel.** `src/proxy.ts` sends every
-  request to `/admin-login/` until the admin signs in (signed cookie, 30 days;
-  `/admin-logout/` signs out). Credentials are Vercel env vars: `ADMIN_PASSWORD`
-  (required — unset locks everything) and `ADMIN_USERNAME` (default `admin`).
+  request to `/admin-login/` until an admin signs in (signed cookie, 30 days;
+  `/admin-logout/` signs out). Credentials are Vercel env vars, read by
+  `src/lib/admin-auth.ts`. **Named accounts:** `ADMIN_USERS` (`username:hash`
+  per person, from `npm run admin:hash-password -- <username>`) plus
+  `ADMIN_SESSION_SECRET` (≥ 32 chars); the cookie is
+  `v2.<username>.<exp>.<hmac>`, re-checked against the list on every request,
+  so removing an entry signs that person out. With `ADMIN_USERS` set the shared
+  password and old v1 cookies are refused; set but malformed, or without the
+  secret, **nobody** signs in (fails closed). Unset, the old shared login works
+  unchanged: `ADMIN_PASSWORD` (unset locks everything) and `ADMIN_USERNAME`
+  (default `admin`). Failed named sign-ins wait ~1 s; there is no lockout
+  (no storage on Vercel). The username reaches designer mode through
+  `GET /admin/session/` (display only) and the endpoints from the proxy —
+  **never take it from a request body**.
   The proxy only runs where Next serves the app, so `next.config.ts` drops
   `output: "export"` on Vercel and in `next dev`. **Static exports are not
-  gated.** Remove the proxy and the conditional at launch.
+  gated** — not even `/admin/`. Launch is **`SITE_PUBLIC=1`**, not deleting
+  the proxy: the site goes public and only `/admin/*` stays gated
+  (`src/lib/gate.ts`). Keep the proxy and the conditional. One file is
+  public in both modes: GET/HEAD of exactly `/content-snapshot.json`
+  (`ALWAYS_PUBLIC_FILES`, no secrets; Studio ONE's live readback). Add
+  nothing to that list that isn't equally harmless.
   Signing in lands on **`/admin/`**: designer mode or the live site.
   **Designer mode** (`/admin/design/`) is the style guide on a working copy
   of the tokens, with a prompt bar. The proxy answers its agent at
   `POST /admin/design/agent/` (`src/lib/design/agent.ts`). The prompt bar's
   **+** toggles Claude or Codex and takes a per-tab API key (memory only,
   sent as `x-agent-key`); blank falls back to `ANTHROPIC_API_KEY` /
-  `OPENAI_API_KEY` (+ `OPENAI_MODEL`) on Vercel. Edits are a browser-only preview applied
+  `OPENAI_API_KEY` (+ `OPENAI_MODEL`) on Vercel. **Permissions:** `ADMIN_USERS`
+  entries are `username:scrypt$…[;github=<login>][;perms=design+release]`
+  (`src/lib/admin-auth.ts`); no `perms=` = `design` only, except
+  `super-admin` = all; the shared login = `design` only. The proxy enforces
+  them per request: `/admin/design/*` + agent need `design`, release needs
+  `release`, and `release.ts` also needs `github=` (it becomes
+  `meta.release.requestedByGithub`, which clayspace-tokens' `release-approval`
+  check refuses as an approver — `documents/admin-control/tokens-repo/`).
+  `next=` goes through `src/lib/safe-next.ts`; login POSTs check
+  Origin/Sec-Fetch-Site, and the design endpoints need an Origin — "this site"
+  is `src/lib/origin.ts` (URL, Host, `X-Forwarded-Host` only with `VERCEL=1`,
+  `ADMIN_ALLOWED_ORIGINS`), never a cross-site origin. Edits are a browser-only preview applied
   as `--cs-*` overrides; the **version button** (installed package version)
-  downloads `tokens.json` stamped with the next patch to release through
-  clayspace-tokens. Its nav also renders README, SITEMAP, FEATURES and API
+  opens the release panel: **Open release PR** (`POST /admin/design/release/`,
+  `src/lib/design/release.ts`, needs `GITHUB_TOKEN`) branches, commits and
+  opens a PR in clayspace-tokens recording who requested it
+  (`meta.release.requestedBy`, "Requested by" in the PR); the download is the manual fallback. Its nav also renders README, SITEMAP, FEATURES and API
   markdown at build time (`src/app/admin/design/page.tsx`). `src/lib/design/tokens.ts#toVars` mirrors the
   package's `build.mjs` — keep them in step.
 
@@ -70,6 +101,12 @@ source of truth and are worth opening before non-trivial work:
   private tokens repo. Never edit it there: release a tag in clayspace-tokens,
   then `npm run tokens:sync -- <tag>`. The admin app should pin the same tag.
 
+- **Tests are `npm test`** — `node --import tsx --test` on
+  `tests/**/*.test.ts`; `tsx` (a devDependency) handles the TypeScript, the
+  `@/` alias, extensionless imports and JSON. They cover the content loader
+  and nav (including Studio ONE's real dry-run snapshot, whose ids are UUIDs),
+  the gate per path in both modes, and the release endpoint with `fetch`
+  mocked; they never call the network.
 - **`next build` and `next dev` share `.next/`.** Stop the dev server before
   building or the directory is corrupted.
 - **The nav rail is the hydration canary.** After any change to the export or
@@ -94,6 +131,21 @@ source of truth and are worth opening before non-trivial work:
 - **`clayspace-light` on `<html>` and the selector in `_light.scss` must
   match.** Rename both or neither.
 
+- **A bad snapshot fails the production build.** With `CONTENT_SNAPSHOT_URL`
+  set, an unreachable, non-200, non-JSON, off-contract or `kind:"preview"`
+  snapshot stops `next build` (`src/lib/content/policy.ts`); a red deploy
+  beats a site that silently reverted. `CONTENT_ALLOW_FALLBACK=1` is the
+  emergency override, `CONTENT_ALLOW_PREVIEW=1` is for the preview deploy
+  only. With no URL nothing changes. Every page carries
+  `<meta name="content-snapshot">`; `/content-snapshot.json` says the same.
+- **Editable text is catalogued.** Page copy Studio ONE can change lives in
+  `COPY_SLOTS` (`src/lib/content/slots.ts`, `npm run content:slots`); SEO
+  pages in `SEO_PAGES`, read via `generateMetadata = () => pageMetadata(path)`.
+  Change page text that is a slot in both places — `npm test` and
+  `npm run check:slots -- out` (CI) fail when they drift. Pass a client
+  component published copy only via `copyProps()` so an unpublished build's
+  flight data is unchanged.
+
 ## Where things live
 
 | Path | What's there |
@@ -116,6 +168,7 @@ source of truth and are worth opening before non-trivial work:
 | `src/layouts/` | Header and footer |
 | `src/provider/AppProvider.tsx` | Cart state |
 | `src/data/` | Content arrays. **Selected by `id`, never by position** |
+| `src/lib/content/` | Build-time loader for Studio ONE's published snapshot (`CONTENT_SNAPSHOT_URL`), validated against `docs/contracts/website-content.schema.json`; built-in classes and team in `builtin/` are the fallback. ARCHITECTURE §6 |
 | `public/assets/scss/` | Base Sass layer, forwarded through `main.scss` |
 | `public/assets/fonts/` | Apfel Grotezk only — SIL OFL, licence alongside |
 
@@ -159,9 +212,11 @@ Verified clean as of the September 2026 handoff:
   heuristic. Data arrays are trimmed to what renders.
 - **No type errors.** `typescript.ignoreBuildErrors` is absent from
   `next.config.ts`, so type failures break the build. Keep it that way.
-- **No dead internal links.** All 82 distinct internal links across the 41
-  exported pages resolve — checked against `out/`, so runtime-built `href`
-  values are covered.
+- **No dead internal links.** Checked against `out/`, so runtime-built `href`
+  values are covered. September 2026: 82 links across 41 pages. December 17,
+  2026 (fresh export): 49 distinct internal `href`s across 118 HTML files (47
+  pages + 71 signposts) all resolve, except `/admin-logout/`, which only the
+  proxy serves. docs/SITEMAP.md §4.
 - **Font licences resolved.** One self-hosted family, everything else Google
   Fonts. No icon font. See [ATTRIBUTION.md](ATTRIBUTION.md).
 

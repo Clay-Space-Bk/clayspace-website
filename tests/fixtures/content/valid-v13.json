@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "fixture-v13-0001",
+  "publishedAt": "2026-12-17T20:00:00Z",
+  "publishedBy": "Fixture Editor",
+  "classes": [
+    {
+      "id": "wheel-throwing-one",
+      "slug": "wheel-throwing-one",
+      "title": "Wheel Throwing One",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Wheel · Beginner",
+      "priceLabel": "$760",
+      "order": 10,
+      "image": {
+        "url": "https://media.example.com/website/classes/wheel-1600.jpg",
+        "alt": "Hands centering clay on a wheel",
+        "width": 1600,
+        "height": 1200,
+        "variants": [
+          {
+            "url": "https://media.example.com/website/classes/wheel-960.jpg",
+            "width": 960
+          },
+          {
+            "url": "https://media.example.com/website/classes/wheel-320.jpg",
+            "width": 320
+          },
+          {
+            "url": "https://media.example.com/website/classes/wheel-640.jpg",
+            "width": 640
+          }
+        ]
+      }
+    },
+    {
+      "id": "handbuilding-one",
+      "slug": "handbuilding-one",
+      "title": "Handbuilding One",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Handbuilding · Beginner",
+      "priceLabel": "$760",
+      "order": 20,
+      "image": {
+        "url": "https://media.example.com/website/classes/handbuilding.jpg",
+        "alt": "Coil pots drying on a shelf",
+        "width": 1200,
+        "height": 1200
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "fixture-v13-market",
+      "slug": "fixture-v13-market",
+      "title": "Fixture Winter Market",
+      "startsAt": "2099-12-05T16:00:00Z",
+      "summary": "Members' work, all afternoon.",
+      "image": {
+        "url": "https://media.example.com/website/events/market.jpg",
+        "alt": "Tables of mugs at the market",
+        "width": 2000,
+        "height": 1333,
+        "variants": [
+          {
+            "url": "https://media.example.com/website/events/market-640.jpg",
+            "width": 640
+          },
+          {
+            "url": "https://media.example.com/website/events/market-1280.jpg",
+            "width": 1280
+          }
+        ]
+      }
+    }
+  ],
+  "team": [
+    {
+      "id": "janine-sopp",
+      "name": "Janine Sopp",
+      "role": "Founding Director, Owner",
+      "order": 10,
+      "group": "Admin Team",
+      "pronouns": "she/her",
+      "photo": {
+        "url": "https://media.example.com/website/team/janine.jpg",
+        "alt": "Portrait of Janine in the studio",
+        "width": 800,
+        "height": 800,
+        "variants": [
+          {
+            "url": "https://media.example.com/website/team/janine-192.jpg",
+            "width": 192
+          },
+          {
+            "url": "https://media.example.com/website/team/janine-320.jpg",
+            "width": 320
+          }
+        ]
+      }
+    }
+  ],
+  "nav": [],
+  "pages": [
+    {
+      "path": "/",
+      "blocks": {
+        "hero.title": "Published first line [slothero-title]\nsecond line",
+        "amenities.body": "Published first line [slotamenities-body]\nsecond line"
+      },
+      "seo": {
+        "title": "SEO Home [slotseo]",
+        "description": "Published description for Home [slotseo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotseo.jpg",
+          "alt": "Social image for Home",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/classes",
+      "blocks": {
+        "hero.title": "Published hero heading [slotclasses-hero-title]",
+        "lede": "Published intro paragraph (none today; adding one shows it) [slotclasses-lede]",
+        "privateLessons.body": "Published Private Lessons intro [slotclasses-privatelessons-body]"
+      },
+      "seo": {
+        "title": "SEO Classes [slotclasses-seo]",
+        "description": "Published description for Classes [slotclasses-seo-d]"
+      }
+    },
+    {
+      "path": "/about",
+      "blocks": {
+        "hero.title": "Published hero heading [slotabout-hero-title]",
+        "story.heading": "Published story heading [slotabout-story-heading]",
+        "story.body": "Published story, first paragraph [slotabout-story-body]"
+      },
+      "seo": {
+        "title": "SEO About [slotabout-seo]",
+        "description": "Published description for About [slotabout-seo-d]"
+      },
+      "sections": [
+        {
+          "key": "equity",
+          "visible": false,
+          "order": 70
+        }
+      ]
+    },
+    {
+      "path": "/cafe",
+      "blocks": {
+        "hero.title": "Published hero heading [slotcafe-hero-title]"
+      },
+      "seo": {
+        "title": "SEO Café [slotcafe-seo]",
+        "description": "Published description for Café [slotcafe-seo-d]"
+      }
+    },
+    {
+      "path": "/membership",
+      "blocks": {
+        "hero.title": "Published hero heading [slotmembership-hero-title]",
+        "lede": "Published intro paragraph [slotmembership-lede]",
+        "beforeYouApply.body": "Published Before you apply [slotmembership-beforeyouapply-body]"
+      },
+      "seo": {
+        "title": "SEO Membership [slotmembership-seo]",
+        "description": "Published description for Membership [slotmembership-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotmembership-seo.jpg",
+          "alt": "Social image for Membership",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/events",
+      "blocks": {
+        "hero.title": "Published hero heading [slotevents-hero-title]",
+        "lede": "Published intro paragraph [slotevents-lede]",
+        "hostWithUs.body": "Published Host with us [slotevents-hostwithus-body]"
+      },
+      "seo": {
+        "title": "SEO Events [slotevents-seo]",
+        "description": "Published description for Events [slotevents-seo-d]"
+      }
+    },
+    {
+      "path": "/workshops",
+      "blocks": {
+        "hero.title": "Published hero heading [slotworkshops-hero-title]",
+        "lede": "Published intro paragraph [slotworkshops-lede]"
+      },
+      "seo": {
+        "title": "SEO Workshops [slotworkshops-seo]",
+        "description": "Published description for Workshops [slotworkshops-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotworkshops-seo.jpg",
+          "alt": "Social image for Workshops",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/clay-camp",
+      "blocks": {
+        "hero.title": "Published hero heading [slotclay-camp-hero-title]",
+        "lede": "Published intro paragraph [slotclay-camp-lede]",
+        "whatToExpect.body": "Published What to expect [slotclay-camp-whattoexpect-body]"
+      },
+      "seo": {
+        "title": "SEO Clay Camp [slotclay-camp-seo]",
+        "description": "Published description for Clay Camp [slotclay-camp-seo-d]"
+      }
+    },
+    {
+      "path": "/after-school-program",
+      "blocks": {
+        "hero.title": "Published hero heading [slotafter-school-program-hero-title]",
+        "lede": "Published intro paragraph [slotafter-school-program-lede]",
+        "semester.body": "Published semester intro [slotafter-school-program-semester-body]"
+      },
+      "seo": {
+        "title": "SEO After School [slotafter-school-program-seo]",
+        "description": "Published description for After School [slotafter-school-program-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotafter-school-program-seo.jpg",
+          "alt": "Social image for After School",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/team",
+      "blocks": {
+        "hero.title": "Published hero heading [slotteam-hero-title]",
+        "lede": "Published intro paragraph [slotteam-lede]"
+      },
+      "seo": {
+        "title": "SEO Team [slotteam-seo]",
+        "description": "Published description for Team [slotteam-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotteam-seo.jpg",
+          "alt": "Social image for Team",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/contact",
+      "blocks": {
+        "hero.title": "Published hero heading [slotcontact-hero-title]",
+        "visit.heading": "Published visit heading [slotcontact-visit-heading]"
+      },
+      "seo": {
+        "title": "SEO Contact [slotcontact-seo]",
+        "description": "Published description for Contact [slotcontact-seo-d]",
+        "image": {
+          "url": "https://example.blob.vercel-storage.com/seo/slotcontact-seo.jpg",
+          "alt": "Social image for Contact",
+          "width": 1200,
+          "height": 630
+        }
+      }
+    },
+    {
+      "path": "/shop",
+      "blocks": {
+        "hero.title": "Published heading [slotshop-hero-title]",
+        "lede": "Published intro line [slotshop-lede]"
+      },
+      "seo": {
+        "title": "SEO Shop [slotshop-seo]",
+        "description": "Published description for Shop [slotshop-seo-d]"
+      }
+    }
+  ],
+  "footer": [
+    {
+      "id": "visit",
+      "label": "VISIT",
+      "href": "/contact",
+      "order": 20,
+      "children": [
+        {
+          "id": "contact",
+          "label": "Find Us",
+          "href": "/contact",
+          "order": 20
+        },
+        {
+          "id": "team",
+          "label": "Our Team",
+          "href": "/about#team",
+          "order": 10
+        },
+        {
+          "id": "equity",
+          "label": "Equity Pledge",
+          "href": "/about#equity",
+          "order": 30
+        }
+      ]
+    },
+    {
+      "id": "learn",
+      "label": "LEARN",
+      "href": "/classes",
+      "order": 10,
+      "children": [
+        {
+          "id": "classes",
+          "label": "Semester Classes",
+          "href": "/classes/",
+          "order": 10
+        },
+        {
+          "id": "sawyer",
+          "label": "Book on Sawyer",
+          "href": "https://www.hisawyer.com/clay-space",
+          "order": 20
+        }
+      ]
+    },
+    {
+      "id": "careers",
+      "label": "Work With Us",
+      "href": "/careers",
+      "order": 30
+    }
+  ]
+}

@@ -1,13 +1,13 @@
-import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
-import { sawyerUrl } from '@/lib/integrations';
+import ProgramMain, { Offering, ProgramData } from '@/components/clayspace/ProgramMain';
+import { classOfferings, getSnapshot, pageMetadata, programCopyFrom } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Clay Play After School Program",
-    description: "Clay Play After School: a fall 2026 handbuilding program for grades K–5, Sept 14 – Dec 17, 3–5pm, nine students per class, with school pick-up.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/after-school-program");
 
-const data: ProgramData = {
+// Clay Play days (kids · class) come from the published snapshot, or the
+// built-in list in src/lib/content/builtin/classes.ts.
+const build = (days: Offering[]): ProgramData => ({
     kicker: "For Kids · Fall 2026 Semester",
     title: "Clay Play After School",
     lede: "Clay Play is an inquiry-based handbuilding exploration that emphasises mindful process and experimentation. Our Artist Educators have built a series of rotating lessons to deepen makers' understanding of ceramics and the artistic process. With an emphasis on process over product, the aim is an artistic cohort of confident makers.",
@@ -16,12 +16,7 @@ const data: ProgramData = {
         {
             heading: "Fall 2026", sub: "Sept 14 – Dec 17 · 3–5pm · 9 students per class",
             body: "Each day is grouped by age and led by the same Artist Educator all semester. The program requires a full semester commitment.",
-            items: [
-                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Mondays", meta: "Grades 1–4 (ages 6–9) · Ian Privett", desc: "No classes Sept 21 and Oct 12." },
-                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Tuesdays", meta: "Grades K–2 (ages 5–7) · Olive Hock", desc: "No pick-up Nov 3 — election day, remote learning." },
-                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Wednesdays", meta: "Grades 2–5 (ages 7–10) · Jacob Reinstein", desc: "No classes Nov 11." },
-                { price: "$650", href: sawyerUrl.storefront(), ctaLabel: "Enroll", title: "Clay Play Thursdays", meta: "Grades 2–5 (ages 6–9) · Amanda Gale", desc: "No classes Nov 26 and Dec 24. Early dismissal, no pick-up Nov 5." },
-            ],
+            items: days,
         },
         {
             heading: "Pick-up and fees", tint: true,
@@ -37,6 +32,10 @@ const data: ProgramData = {
             cta: { label: "Email info@clayspacebk.com", href: "mailto:info@clayspacebk.com" },
         },
     ],
-};
+});
 
-export default function page() { return <ProgramMain data={data} />; }
+export default async function page() {
+    const snapshot = await getSnapshot();
+    const data = build(classOfferings(snapshot, "kids", "class", { ctaLabel: "Enroll" }));
+    return <ProgramMain data={programCopyFrom(snapshot, "/after-school-program", data)} />;
+}

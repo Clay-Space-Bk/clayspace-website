@@ -6,6 +6,7 @@ import SearchArea from "@/components/search-area/SearchArea";
 import React, { useState } from "react";
 import { newsletter, STUDIO_PHONE } from "@/lib/integrations";
 import { submitForm, formFields } from "@/lib/integrations/submitForm";
+import { slotText, type PageCopy } from "@/lib/content/slot-text";
 
 const wrap: React.CSSProperties = { maxWidth: 1080, margin: 0, padding: 0 };
 const input: React.CSSProperties = {
@@ -21,7 +22,9 @@ const routing: [string, string][] = [
     ["Careers", "Studio Tech, Monitor, Instructor, and assistant roles."],
 ];
 
-const ContactMain = () => {
+// `copy`: published page copy for /contact (slots.ts); absent when none.
+const ContactMain = ({ copy }: { copy?: PageCopy }) => {
+    const t = slotText(copy);
     const [sent, setSent] = useState<false | "endpoint" | "email">(false);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -45,7 +48,7 @@ const ContactMain = () => {
                     backgroundImage: "linear-gradient(var(--cs-shadow-a30), var(--cs-shadow-a55)), url(/assets/img/clayspace/about/about-5.jpg)",
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 52px clamp(24px, 14vw, 140px)" }}>
-                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-m)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>Contact us</h1>
+                        <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-m)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>{t("hero.title", "Contact us")}</h1>
                     </div>
                 </section>
 
@@ -54,7 +57,7 @@ const ContactMain = () => {
 
                         {/* left — studio info */}
                         <div>
-                            <h2 style={{ fontSize: "var(--cs-size-3xl)", letterSpacing: "-.02em", margin: "0 0 4px" }}>Visit the studio</h2>
+                            <h2 style={{ fontSize: "var(--cs-size-3xl)", letterSpacing: "-.02em", margin: "0 0 4px" }}>{t("visit.heading", "Visit the studio")}</h2>
                             <p style={{ color: "color-mix(in srgb, var(--cs-oxblood) 86%, transparent)", margin: "0 0 22px", lineHeight: 1.6 }}>
                                 275 Calyer Street, Greenpoint, Brooklyn, NY 11222 — a 7-minute walk from the Greenpoint Ave <b>G</b> stop.
                             </p>

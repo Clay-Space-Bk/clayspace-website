@@ -7,15 +7,18 @@ import type { Metadata } from "next";
 import "swiper/css/bundle";
 import "./globals.scss";
 
-const SITE = "https://www.clayspacebk.com";
-const BLURB =
-  "Clay Space is a community ceramic center in Greenpoint, Brooklyn — pottery classes, workshops, kids camps, memberships, a shop, and a café.";
-
 import JsonLd from "@/components/seo/JsonLd";
 import Analytics from "@/components/seo/Analytics";
 import { organizationSchema } from "@/lib/structured-data";
+import { NavProvider } from "@/components/clayspace/NavContext";
+import { resolveNav } from "@/components/clayspace/navData";
+import { FooterProvider } from "@/components/clayspace/FooterContext";
+import { BUILTIN_FOOTER, resolveFooter } from "@/lib/content/footer";
+import { getSnapshot, hiddenAnchors } from "@/lib/content";
+import { getLiveSnapshot } from "@/lib/content/load";
+import { BLURB, DEFAULT_SOCIAL_IMAGE, OPEN_GRAPH_BASE, SITE, SOCIAL_TITLE } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   // metadataBase resolves every relative og/twitter image to an absolute URL.
   // www is canonical: the apex 301-redirects here.
   metadataBase: new URL(SITE),
@@ -23,44 +26,63 @@ export const metadata: Metadata = {
   description: BLURB,
   alternates: { canonical: "/" },
   openGraph: {
-    type: "website",
-    siteName: "Clay Space",
-    locale: "en_US",
+    ...OPEN_GRAPH_BASE,
     url: SITE,
-    title: "Clay Space — ceramic center in Greenpoint, Brooklyn",
+    title: SOCIAL_TITLE,
     description: BLURB,
-    images: [{
-      url: "/assets/img/clayspace/og-default.jpg",
-      width: 1200,
-      height: 630,
-      alt: "The Clay Space storefront on Calyer Street at dusk",
-    }],
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Clay Space — ceramic center in Greenpoint, Brooklyn",
+    title: SOCIAL_TITLE,
     description: BLURB,
-    images: ["/assets/img/clayspace/og-default.jpg"],
+    images: [DEFAULT_SOCIAL_IMAGE.url],
   },
 };
 
-export default function RootLayout({
+// Which content snapshot this build serves, for Studio ONE to read back
+// (WBS N5): <meta name="content-snapshot" content="<snapshotId | builtin>">
+// and <meta name="content-snapshot-kind" content="published | preview | builtin">.
+// Pages never set `other`, so these survive Next's per-page metadata merge.
+// The same values are at /content-snapshot.json (src/app/content-snapshot.json).
+export async function generateMetadata(): Promise<Metadata> {
+  const live = await getLiveSnapshot();
+  return { ...metadata, other: { "content-snapshot": live.snapshotId, "content-snapshot-kind": live.kind } };
+}
+
+// The nav comes from the published content snapshot when it has one, else
+// navData.ts (see src/lib/content). Resolved once here, at build time.
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const snapshot = await getSnapshot();
+  // Links into sections the snapshot hides are dropped (hiddenAnchors, sections.ts).
+  const hidden = hiddenAnchors(snapshot);
+  const nav = resolveNav(snapshot.nav, undefined, hidden);
+  // Footer groups (contract v1.3), by the nav's rules (src/lib/content/footer.ts).
+  // Provided only when they differ from the built-in footer, so an unpublished
+  // build's tree and flight data stay as they were.
+  const footer = resolveFooter(snapshot.footer, hidden);
+  const withFooter = (node: React.ReactNode) =>
+    footer === BUILTIN_FOOTER ? node : <FooterProvider footer={footer}>{node}</FooterProvider>;
   return (
     <html lang="en" className="no-js clayspace-light" data-scroll-behavior="smooth" suppressHydrationWarning={true}>
       <body suppressHydrationWarning={true} className="tp-magic-cursor">
         <JsonLd data={organizationSchema()} />
         <AppProvider>
-          <Wrapper>
-            <HashScroll />
-            <VideoProvider>
-                {children}
-            </VideoProvider>
-            <GlobalVideoModal />
-          </Wrapper>
+          <NavProvider nav={nav}>
+            {withFooter(
+            <Wrapper>
+              <HashScroll />
+              <VideoProvider>
+                  {children}
+              </VideoProvider>
+              <GlobalVideoModal />
+            </Wrapper>
+            )}
+          </NavProvider>
           <Analytics />
         </AppProvider>
       </body>

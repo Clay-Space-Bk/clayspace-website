@@ -1,44 +1,38 @@
-import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
+import ProgramMain, { Offering } from '@/components/clayspace/ProgramMain';
 import { sawyerUrl } from '@/lib/integrations';
+import { classOfferings, getSnapshot, pageMetadata, programCopyFrom, programSectionsFrom, type ProgramPage } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Semester Classes",
-    description: "Fall 2026 semester ceramics classes for adults in Greenpoint: wheel throwing and handbuilding from beginner to advanced, plus TryNights and private lessons.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/classes");
 
-const data: ProgramData = {
+// Classes come from the published snapshot (or the built-in list in
+// src/lib/content/builtin/classes.ts): adult · class and adult · tryday.
+// Section keys are the catalog in src/lib/content/sections.ts ("/classes").
+const build = (classes: Offering[], tryNights: Offering[]): ProgramPage<"/classes"> => ({
     kicker: "For Adults · Fall 2026 Semester",
     title: "Semester Classes",
     lede: "",
     heroImg: "/assets/img/clayspace/products/product-01.jpg",
     sections: [
         {
-            items: [
-                { price: "$760", href: "#book", ctaLabel: "Book", title: "Exploring Ceramic Techniques", meta: "Foundation · Beginner" },
-                { price: "$760", href: "#book", ctaLabel: "Book", title: "Center & Throw", meta: "Wheel · Beginner–Intermediate" },
-                { price: "$760", href: "#book", ctaLabel: "Book", title: "Wheel Throwing & Handbuilding for All", meta: "Beginner–Intermediate" },
-                { price: "$760", href: "#book", ctaLabel: "Book", title: "Leveling Up Handbuilding", meta: "Intermediate–Advanced" },
-                { price: "$760", href: "#book", ctaLabel: "Book", title: "Coil & Slab", meta: "Handbuilding · Beginner–Intermediate" },
-                { price: "$760", href: "#book", ctaLabel: "Book", title: "Handbuilding Tableware", meta: "Beginner–Intermediate" },
-                { price: "$760", href: "#book", ctaLabel: "Book", title: "Next Level", meta: "Wheel · Intermediate–Advanced" },
-                { price: "$900", href: "#book", ctaLabel: "Book", title: "Independent Study Ceramics", meta: "Intermediate–Advanced · prerequisite" },
-            ],
+            key: "classes",
+            items: classes,
         },
         {
-            id: "book", heading: "Book a class", sub: "Live schedule · registration and payment on Sawyer",
+            key: "book", id: "book", heading: "Book a class", sub: "Live schedule · registration and payment on Sawyer",
             embed: "adultClasses",
         },
         {
-            heading: "Try it first", sub: "No semester commitment", tint: true,
+            key: "try", heading: "Try it first", sub: "No semester commitment", tint: true,
             items: [
-                { price: "$90", href: sawyerUrl.appointment("tryNight"), ctaLabel: "Book", title: "Wheel Throwing TryNight", meta: "2 hours · all levels" },
-                { price: "$90", href: sawyerUrl.appointment("tryNight"), ctaLabel: "Book", title: "Handbuilding TryNight", meta: "2 hours · all levels" },
+                ...tryNights,
+                // Not a class: a pointer to the kids' Clay Date page, so it stays here.
                 { price: "$200", href: "/clay-date", ctaLabel: "Details", title: "ClayDate for Two", meta: "1.5 hours · private" },
             ],
         },
         {
-            heading: "Private Lessons",
+            key: "private", heading: "Private Lessons",
             body: "Two-hour private lessons for 1–5 people — 1-on-1 instruction to support your goals. Great as a family activity, date night, or focused skill-building.",
             items: [
                 { title: "1 person", price: "$190" }, { title: "2 people", price: "$275" },
@@ -47,9 +41,16 @@ const data: ProgramData = {
             cta: { label: "Request a private lesson", href: sawyerUrl.party("privateEvent") },
         },
         {
-            body: "Class fees include clay and glaze. Registered students get 3 hours/week of bench time; firings are 7¢ per cubic inch. Open Mon–Sat 10am–9:30pm, Sun 10am–9pm.",
+            key: "notes", body: "Class fees include clay and glaze. Registered students get 3 hours/week of bench time; firings are 7¢ per cubic inch. Open Mon–Sat 10am–9:30pm, Sun 10am–9pm.",
         },
     ],
-};
+});
 
-export default function page() { return <ProgramMain data={data} />; }
+export default async function page() {
+    const snapshot = await getSnapshot();
+    const data = build(
+        classOfferings(snapshot, "adult", "class", { ctaLabel: "Book", defaultHref: "#book" }),
+        classOfferings(snapshot, "adult", "tryday", { ctaLabel: "Book" }),
+    );
+    return <ProgramMain data={programSectionsFrom(snapshot, "/classes", programCopyFrom(snapshot, "/classes", data))} />;
+}

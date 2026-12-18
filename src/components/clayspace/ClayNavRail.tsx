@@ -3,7 +3,8 @@ import useGlobalContext from "@/hooks/useContext";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { nav, navIcon as ic } from "./navData";
+import { navIcon as ic } from "./navData";
+import { useNav } from "./NavContext";
 
 /* Mobile navigation (under 900px). A taupe strip of icons stays pinned to the
    right edge of every page. It slides out to the full rail, with each icon's
@@ -30,6 +31,7 @@ const Icon = ({ src }: { src: string }) => (
 
 const ClayNavRail: React.FC<Props> = ({ open, onOpen, onClose, onAuth }) => {
     const { toggleSearch, toggleCartOffcanvas, cartCount } = useGlobalContext();
+    const nav = useNav();
     const [hovered, setHovered] = useState(false);
     const [section, setSection] = useState<string | null>(null);
     const expanded = open || hovered;
@@ -92,7 +94,7 @@ const ClayNavRail: React.FC<Props> = ({ open, onOpen, onClose, onAuth }) => {
 
                     {nav.map((item) => (
                         <li key={item.label}>
-                            {item.children ? (
+                            {item.children?.length ? (
                                 <>
                                     <button
                                         onClick={() => setSection(section === item.label ? null : item.label)}

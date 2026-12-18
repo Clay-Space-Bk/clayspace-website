@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 /* /admin-login — the pre-launch gate's sign-in page. Same panel as /login:
    cream panel on the classes ground, square fields, oxblood submit that
    turns orange. The form posts to src/proxy.ts, which checks the admin
-   credentials and sets the session cookie. */
+   credentials — a named account from ADMIN_USERS, or the shared login before
+   those are set — and sets the session cookie. */
 
 const INK = "var(--cs-oxblood)";
 const MUTED = "color-mix(in srgb, var(--cs-oxblood) 62%, transparent)";
@@ -18,7 +19,7 @@ const field: React.CSSProperties = {
 
 const MESSAGES: Record<string, string> = {
     "1": "That username and password don’t match. Try again.",
-    setup: "The admin password isn’t configured on this deployment yet. Set ADMIN_PASSWORD in the host’s environment variables.",
+    setup: "Admin sign-in isn’t configured on this deployment, or its settings are invalid. Check ADMIN_USERS and ADMIN_SESSION_SECRET (or, before named accounts, ADMIN_PASSWORD) in the host’s environment variables.",
 };
 
 export default function AdminGate() {
@@ -51,7 +52,7 @@ export default function AdminGate() {
                     <input type="hidden" name="next" value={next} />
                     <div style={{ marginBottom: 18 }}>
                         <label style={label} htmlFor="cs-admin-user">Username</label>
-                        <input id="cs-admin-user" name="username" style={field} type="text" autoComplete="username" defaultValue="admin" required />
+                        <input id="cs-admin-user" name="username" style={field} type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
                     </div>
                     <div style={{ marginBottom: 22 }}>
                         <label style={label} htmlFor="cs-admin-pass">Password</label>

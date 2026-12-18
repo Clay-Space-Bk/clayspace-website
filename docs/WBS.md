@@ -206,7 +206,8 @@ Acuity, Gusto, Mailchimp and Typeform are stubbed and deliberately not wired.
 - ✅ 8.6 **558 unreachable modules deleted** — `src/` 719 files → 162, from an
   import graph rooted at the route entry points
 - ✅ 8.7 The three dangling CTAs are repointed. All 82 internal links across the
-  41 exported pages resolve
+  41 exported pages resolved (as of September 2026; re-checked December 17,
+  2026: 49 distinct internal hrefs across 118 HTML files resolve — SITEMAP §4)
 - 🔲 8.8 **No product detail route** — six named products all link to `/shop`.
   `/shop/[slug]` needs `generateStaticParams` under `output: "export"`
 - ✅ 8.9 **Dead data pruned** — `animationConfig` keyed 41 routes for 3 that

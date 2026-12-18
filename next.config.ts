@@ -19,7 +19,9 @@ const nextConfig: NextConfig = {
   // to run: on Vercel (VERCEL=1) and in `next dev`, Next serves it so the
   // pre-launch admin gate works. Every page is still prerendered either way,
   // and the export build keeps failing if anything incompatible is added
-  // (route handlers, server actions, dynamic segments). Exports are NOT gated.
+  // (route handlers, server actions, dynamic segments). Exports are NOT gated:
+  // after launch (SITE_PUBLIC=1) the proxy still guards /admin/*, so production
+  // must stay on this server build — an export would serve /admin/ to anyone.
   output: process.env.VERCEL || process.env.NODE_ENV === "development" ? undefined : "export",
   trailingSlash: true,
   images: { unoptimized: true },

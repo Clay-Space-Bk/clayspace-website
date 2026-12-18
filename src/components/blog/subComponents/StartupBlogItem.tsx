@@ -1,6 +1,6 @@
 import { blogDT } from '@/types/blog-d-t';
 import blogData from '@/data/blogData';
-import Image from 'next/image';
+import StaticImage from '@/components/clayspace/StaticImage';
 import Link from 'next/link';
 
 const StartupBlogItem = () => {
@@ -17,7 +17,7 @@ const StartupBlogItem = () => {
                     <div className="st-blog-item mb-30">
                         <div className="st-blog-item-thumb">
                             <Link href={blog.link}>
-                                <Image src={blog.image} alt={blog.title} />
+                                <StaticImage slot="news" src={blog.image} alt={blog.title} />
                             </Link>
                         </div>
                         <div className="st-blog-item-content">

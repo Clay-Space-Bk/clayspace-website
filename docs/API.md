@@ -2,7 +2,10 @@
 
 Every interface the website exposes or calls. The site is a static export, so
 it has **no API of its own in production** except what `src/proxy.ts` answers
-while the pre-launch gate is in place.
+for a signed-in admin — the design agent and the release PR — and one static
+file, `/content-snapshot.json`. Both stay gated
+after launch (`SITE_PUBLIC=1` opens everything else), and neither exists in a
+static export.
 
 ---
 
@@ -13,7 +16,7 @@ Designer mode's prompt bar. Answered by `src/proxy.ts`, implemented in
 
 | | |
 | --- | --- |
-| **Who** | A signed-in admin only (gate cookie), same origin only |
+| **Who** | A signed-in admin with the `design` permission (gate cookie), same origin only; 403 without it. The proxy passes the username from the cookie; the agent logs it with the provider and key source per request — never prompts or keys |
 | **Where** | Vercel and `next dev`. Not in a static export |
 | **Agents** | `claude` (default): Claude Opus 5.5 through the Anthropic SDK, structured JSON output, server-side fallback on a refusal. `codex`: OpenAI's Responses API with a strict JSON schema, model `OPENAI_MODEL` (default `gpt-5.3-codex`) |
 | **Keys** | The key typed into the prompt bar's **+** panel, sent as the `x-agent-key` header for that request only; otherwise `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` in the host's environment. Never `NEXT_PUBLIC_` |
@@ -47,6 +50,101 @@ Errors come back as `{ "error": "…" }` with 400 (bad request), 401 (not
 signed in), 429 (rate limited), 502 (the model failed or rejected the key) or
 503 (no key typed and none on the host). A Codex 4xx carries OpenAI's own
 message — "model not found" means `OPENAI_MODEL` needs the current name.
+
+## Release PR — `POST /admin/design/release/`
+
+The release panel's **Open release PR**. Answered by `src/proxy.ts`,
+implemented in `src/lib/design/release.ts`.
+
+| | |
+| --- | --- |
+| **Who** | A signed-in **named** account with the `release` permission and a `github=` login in `ADMIN_USERS`; same origin only, POST only. The requester is the cookie's account — never anything in the body. The shared login, a design-only account, or one without `github=` gets 403 before GitHub is called |
+| **Where** | Vercel and `next dev`. Not in a static export |
+| **Settings** | `GITHUB_TOKEN` (required; fine-grained, clayspace-tokens only, Contents + Pull requests read/write) and `TOKENS_REPO` (default `Clay-Space-Bk/clayspace-tokens`). Never `NEXT_PUBLIC_`; the token is never logged or returned |
+
+Request — the working token set, the designer's notes and the next version:
+
+```json
+{ "notes": "Warmer orange for the spring campaign.", "version": "0.4.1", "tokens": { "…": "the working tokens.json" } }
+```
+
+Checked on the server before GitHub is called: body ≤ 256 KB; notes 10–2000
+characters after trimming (the client's `NOTES_MIN`); `version` plain
+`X.Y.Z`; the token set has exactly the installed package's token paths, string
+values, at least one change, and every changed value passes `safeValue`.
+
+Then, on `TOKENS_REPO`: read the default branch's `tokens.json` and
+`package.json`; refuse (409) if `version` isn't above the repo's highest
+version or a changed token has moved there since the site's install; create
+`release/vX.Y.Z`; commit `tokens.json` — the repo's file with only the
+designer's changes applied, `meta.version` set and `meta.release`
+`awaiting approval` — and the `package.json` version; open a PR whose body
+carries "Requested by: `<username>` (GitHub `<login>`)", the notes, the change
+list and the approval checklist. Both are also in the commit message and in
+`meta.release.requestedBy` / `meta.release.requestedByGithub`. Nothing is
+merged, approved or tagged. In clayspace-tokens the required `release-approval`
+check fails until someone other than `requestedByGithub` (and other than the
+PR's author or a bot) approves the latest commit —
+`documents/admin-control/tokens-repo/`.
+
+Response `201`:
+
+```json
+{ "url": "https://github.com/Clay-Space-Bk/clayspace-tokens/pull/8", "branch": "release/v0.4.1", "version": "0.4.1" }
+```
+
+Errors are `{ "error": "…" }`: 400 (validation), 401 (not signed in), 403
+(shared login, no `release` permission, or no GitHub login on record), 405
+(wrong method or origin), 409 (version not newer, token moved, or the branch
+exists — with `url` if its PR is open), 413 (too large), 502 (GitHub refused
+or failed), 503 (`GITHUB_TOKEN` unset — `"fallback": "download"`; the panel
+keeps the download).
+
+## Who is signed in — `GET /admin/session/`
+
+Answered by `src/proxy.ts` from the verified session cookie, for designer
+mode's "Signed in as" line and what it offers.
+`200 { "username": "dev-engineer", "named": true, "perms": ["design"], "github": null }`
+(`named: false` and `perms: ["design"]` for the shared login), 401 signed out,
+405 for anything but GET. Display only: no endpoint takes a username or a
+permission from the browser; the proxy checks `perms` itself on every request.
+
+## Which content is live — `GET /content-snapshot.json`
+
+A static file the build writes (`src/app/content-snapshot.json/route.ts`,
+`force-static`, prerendered to `out/content-snapshot.json`). Studio ONE's live
+readback fetches it to show which published snapshot the site is serving.
+
+```json
+{ "snapshotId": "2027-spring-01", "publishedAt": "2027-01-04T17:02:11.000Z", "kind": "published" }
+```
+
+| Field | |
+|---|---|
+| `snapshotId` | the snapshot's id, or `"builtin"` when the build used the built-in content |
+| `publishedAt` | the snapshot's `publishedAt`; `null` for built-in |
+| `kind` | `"published"`, `"preview"` (the preview deploy only, `CONTENT_ALLOW_PREVIEW=1`) or `"builtin"` |
+
+The **build's** outbound request for the snapshot is a plain GET of
+`CONTENT_SNAPSHOT_URL?build=<ms>`. On the preview deploy the URL is Studio
+ONE's private Blob store and the request carries
+`Authorization: Bearer $CONTENT_SNAPSHOT_TOKEN` — to that origin only (a
+redirect to another host goes without it), https only, never logged.
+ARCHITECTURE §6, "The preview deploy".
+
+Built-in content — no `CONTENT_SNAPSHOT_URL`, or `CONTENT_ALLOW_FALLBACK=1`
+after a failure — is exactly
+`{"snapshotId":"builtin","publishedAt":null,"kind":"builtin"}`. Studio ONE
+treats `kind: "builtin"` (and its own `snapshotId: "builtin-fallback"`) as
+"the site is not serving a snapshot". The same id and kind are on every page
+as `<meta name="content-snapshot">` and `<meta name="content-snapshot-kind">`.
+
+**Not gated.** It holds no secrets, so GET and HEAD of exactly
+`/content-snapshot.json` pass the admin gate in both modes — before launch
+too, when every other path needs the session (`ALWAYS_PUBLIC_FILES` in
+`src/lib/gate.ts`). The match is on the exact normalised path:
+`/content-snapshot.json/../admin/`, encoded variants and other methods are
+not the exception (`tests/gate.test.ts`).
 
 ## Sawyer — API client and MCP server
 

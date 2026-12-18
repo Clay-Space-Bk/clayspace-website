@@ -1,0 +1,90 @@
+# Two-person rule for design releases — the evaluator. See
+# .github/scripts/release-approval.mjs and the website repo's
+# documents/admin-control/tokens-repo/README.md.
+#
+# The ruleset requires the COMMIT STATUS `release-approval` with this repo's
+# release-approval GitHub App as its only accepted source. Only this workflow
+# holds that App's key, and only on the default branch:
+#
+#   - every trigger below runs the DEFAULT BRANCH's copy of this file
+#     (pull_request_target, workflow_run, schedule), or the copy on the ref
+#     someone dispatches it on (workflow_dispatch) — which the environment
+#     refuses unless that ref is the default branch;
+#   - the App key is a secret of the `release-approval` environment, whose
+#     deployment-branch rule admits the default branch only. A PR's own
+#     workflows (pull_request, pull_request_review, push to release/*) run on
+#     other refs and can't read it;
+#   - the script is checked out from the commit this run belongs to — the
+#     default branch — never from the PR, and nothing from the PR is run.
+#
+# A job called `release-approval` in a PR's own workflow, or a status posted
+# with a workflow's GITHUB_TOKEN (source: GitHub Actions), doesn't satisfy the
+# ruleset: the source must be the App.
+name: release-approval-evaluator
+
+on:
+  # Opened or pushed to: evaluate that PR, from the base branch's copy.
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  # A review was submitted, edited or dismissed: the PR-side listener
+  # (release-approval-review.yml) finished. Its run is a PR's and is trusted
+  # for nothing — this re-evaluates every open PR from the API.
+  workflow_run:
+    workflows: [release-approval-review]
+    types: [completed]
+  # Backstop: if the listener is missing or edited away, the result catches
+  # up within 15 minutes (and a stale success can't outlive a dismissed review
+  # for longer than that; "dismiss stale approvals" covers new commits).
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  # By hand, from the default branch only (the environment refuses others).
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number (blank = every open PR)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-approval-evaluator
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    # Never name this job release-approval: the required check is the App's
+    # commit status, not a job.
+    name: evaluate
+    # Only the default branch (main). Change both if the default branch isn't main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release-approval
+    steps:
+      - name: Check out the check script from the default branch (never the PR's)
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Token for the release-approval App (statuses write, PRs and contents read)
+        id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.RELEASE_APPROVAL_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APPROVAL_APP_KEY }}
+          permission-statuses: write
+          permission-pull-requests: read
+          permission-contents: read
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Approved by someone other than the requester and the pushers
+        run: node .github/scripts/release-approval.mjs
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+          DEFAULT_BRANCH: main

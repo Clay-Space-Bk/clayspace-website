@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "fixture-preview-0001",
+  "publishedAt": "2026-12-17T15:00:00Z",
+  "publishedBy": "Fixture Editor",
+  "classes": [
+    {
+      "id": "center-and-throw",
+      "slug": "center-and-throw",
+      "title": "Center & Throw (Spring 2027)",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Wheel · Beginner",
+      "priceLabel": "$780",
+      "order": 10
+    },
+    {
+      "id": "coil-and-slab",
+      "slug": "coil-and-slab",
+      "title": "Coil & Slab",
+      "audience": "adult",
+      "category": "class",
+      "summary": "Handbuilding · Beginner–Intermediate",
+      "durationLabel": "12 weeks",
+      "priceLabel": "$780",
+      "bookingUrl": "https://www.hisawyer.com/clay-space/schedules",
+      "image": {
+        "url": "https://images.example.com/coil (1).jpg",
+        "alt": "Coil pots drying on a ware board",
+        "width": 1200,
+        "height": 1200
+      },
+      "order": 20
+    },
+    {
+      "id": "wheel-throwing-trynight",
+      "slug": "wheel-throwing-trynight",
+      "title": "Wheel Throwing TryNight",
+      "audience": "adult",
+      "category": "tryday",
+      "summary": "2 hours · all levels",
+      "priceLabel": "$95",
+      "bookingUrl": "https://www.hisawyer.com/clay-space/schedules/appointments/1",
+      "order": 10
+    },
+    {
+      "id": "fixture-workshop",
+      "slug": "fixture-workshop",
+      "title": "Fixture Glaze Lab",
+      "audience": "adult",
+      "category": "workshop",
+      "summary": "with A Visiting Artist · Feb 6",
+      "priceLabel": "$120",
+      "bookingUrl": "https://www.hisawyer.com/clay-space/schedules",
+      "order": 10
+    },
+    {
+      "id": "camp-city-dwellers",
+      "slug": "camp-city-dwellers",
+      "title": "Session I — City Dwellers",
+      "audience": "kids",
+      "category": "camp",
+      "summary": "July 12–15",
+      "body": "Campers build their world in clay.",
+      "priceLabel": "$550",
+      "order": 10
+    },
+    {
+      "id": "clay-play-mondays",
+      "slug": "clay-play-mondays",
+      "title": "Clay Play Mondays",
+      "audience": "kids",
+      "category": "class",
+      "summary": "Grades 1–4 (ages 6–9)",
+      "priceLabel": "$675",
+      "bookingUrl": "https://www.hisawyer.com/clay-space/schedules",
+      "order": 10
+    }
+  ],
+  "events": [
+    {
+      "id": "fixture-open-studio",
+      "slug": "fixture-open-studio",
+      "title": "Fixture Winter Open Studio",
+      "startsAt": "2030-02-14T23:00:00Z",
+      "endsAt": "2030-02-15T02:00:00Z",
+      "location": "275 Calyer Street",
+      "summary": "Members open their studios for an evening.",
+      "ticketUrl": "https://tickets.example.com/open-studio"
+    },
+    {
+      "id": "fixture-past-market",
+      "slug": "fixture-past-market",
+      "title": "Fixture Past Market",
+      "startsAt": "2020-12-05T15:00:00Z",
+      "summary": "Already over, so it is not listed."
+    }
+  ],
+  "team": [
+    {
+      "id": "janine-sopp",
+      "name": "Janine Sopp",
+      "role": "Founder & Director",
+      "order": 10
+    },
+    {
+      "id": "michael-gundlach",
+      "name": "Michael Gundlach",
+      "role": "Studio Manager",
+      "order": 20
+    },
+    {
+      "id": "fixture-new-hire",
+      "name": "Fixture Newhire",
+      "role": "Studio Tech",
+      "order": 30
+    }
+  ],
+  "nav": [
+    {
+      "id": "classes",
+      "label": "Adult Classes",
+      "href": "/classes",
+      "order": 10,
+      "children": [
+        {
+          "id": "semester-classes",
+          "label": "Semester Classes",
+          "href": "/classes",
+          "order": 10
+        },
+        {
+          "id": "workshops",
+          "label": "Workshops",
+          "href": "/workshops",
+          "order": 20
+        }
+      ]
+    },
+    {
+      "id": "kid-camps",
+      "label": "Kids",
+      "href": "/camps",
+      "order": 20,
+      "children": [
+        {
+          "id": "all-kids-classes",
+          "label": "All Kids Classes",
+          "href": "/camps",
+          "order": 10
+        },
+        {
+          "id": "clay-camp",
+          "label": "Clay Camp",
+          "href": "/clay-camp",
+          "order": 20
+        }
+      ]
+    },
+    {
+      "id": "gift-cards",
+      "label": "Gift Cards",
+      "href": "/gift-cards",
+      "order": 30
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "blocks": {
+        "hero.title": "Fixture hero line one\nFixture hero line two."
+      }
+    },
+    {
+      "path": "/classes/",
+      "blocks": {
+        "lede": "Fixture lede for the classes page.",
+        "unknown.key": "ignored"
+      }
+    },
+    {
+      "path": "/events",
+      "blocks": {
+        "hero.title": "   "
+      }
+    }
+  ],
+  "kind": "preview"
+}

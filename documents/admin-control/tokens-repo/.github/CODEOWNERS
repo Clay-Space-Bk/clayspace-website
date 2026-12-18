@@ -1,0 +1,13 @@
+# clayspace-tokens — who must review what. With the ruleset's "Require review
+# from Code Owners" on, a PR can't merge without an approval from a listed
+# owner; the release-approval check additionally refuses the requester's own.
+#
+# Replace the placeholders before committing (see README.md in the website
+# repo, documents/admin-control/tokens-repo/). A team needs at least two
+# people who can approve, or a release by its only member can never merge.
+
+# Design releases: tokens.json, package.json, dist/ — and everything else.
+*                   @Clay-Space-Bk/design-approvers
+
+# The check itself and anything else that runs in Actions: the repo owner.
+/.github/           @REPLACE-WITH-OWNER-LOGIN

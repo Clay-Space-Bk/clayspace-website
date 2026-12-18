@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "fixture-empty-0001",
+  "publishedAt": "2026-12-17T16:00:00Z",
+  "publishedBy": "Fixture Editor",
+  "classes": [],
+  "events": [],
+  "team": [],
+  "nav": [],
+  "pages": [
+    { "path": "/", "blocks": { "hero.title": "Only copy was published." } }
+  ]
+}

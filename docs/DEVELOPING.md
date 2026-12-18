@@ -125,6 +125,44 @@ Three layers, in cascade order — see
   `public/assets/scss/utils/_typography.scss`. There is no second place to
   register it.
 
+## Responsive images
+
+`images: { unoptimized: true }` means `next/image` never writes a `srcset`, and
+it overwrites any you pass it. The site's own photos get one another way:
+
+1. List the source and the widths it needs in `SOURCES` in
+   `scripts/images/responsive.mjs` (widths a slot needs at 1x and 2x; a width
+   at or above the original's is skipped). Never `ceramic-icons/`.
+2. `npm run images:responsive` writes `<stem>-<w>w.jpg` next to the original
+   (sharp, from Next's own install) and `src/data/responsive-images.json`.
+   **Commit both**: the build never resizes, CI needs no sharp, and what ships
+   is what was reviewed. It is idempotent; `npm run check:images` exits 1 when
+   a copy or the manifest is missing or stale, and `npm test`
+   (`tests/static-images.test.ts`) checks every copy's size and name.
+3. Render with `<StaticImage slot="…" src={…} alt="…" />`
+   (`src/components/clayspace/StaticImage.tsx`) instead of `next/image`: the
+   same `<img>` (lazy unless `priority`) plus `srcset` and the slot's `sizes`
+   from `STATIC_SIZES` in `src/lib/staticImages.ts`. Add a slot there if the
+   layout is new — measure the rendered width at 390, 768, 1440 and 1920px; a
+   `sizes` too large only costs bytes, too small blurs. Static imports are
+   matched to the manifest by file stem and size, so stems must be unique.
+4. A CSS background can't take `srcset`: pick a copy by `@media` with
+   `image-set()` (1x copy, 2x original), as the hero does in
+   `clayspace-brand.scss`. The test checks every copy the stylesheet names.
+5. Measure and compare before and after (both need Playwright's Chromium;
+   `PLAYWRIGHT_BROWSERS_PATH` pointing at it):
+
+   ```bash
+   python3 scripts/images/measure-page-weight.py out /          # image bytes at 390 and 1440px
+   python3 scripts/images/compare-shots.py out-before out shots # section screenshots, mean pixel diff
+   ```
+
+   Both abort every request that isn't to their own local server.
+
+The copies sit under `/assets/`, so a `PAGES_BASE_PATH` build needs the same
+post-build prefix pass as every other hardcoded `/assets/` path — `srcset`
+attributes included.
+
 ## Check your work
 
 ```bash

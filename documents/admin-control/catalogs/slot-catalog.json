@@ -1,0 +1,501 @@
+{
+  "catalogVersion": 1,
+  "contract": "docs/contracts/website-content.schema.json v1.3",
+  "copy": [
+    {
+      "path": "/",
+      "key": "hero.title",
+      "label": "Home — hero heading",
+      "maxLength": 160,
+      "fallback": "Clay Space is a ceramic center\noffering memberships, classes\n& community events for all ages\nin Greenpoint, Brooklyn.",
+      "multiline": true
+    },
+    {
+      "path": "/",
+      "key": "amenities.body",
+      "label": "Home — amenities paragraph",
+      "maxLength": 500,
+      "fallback": "Clay Space provides members and students with a fully\nequipped ceramic center filled with natural light and\namazing people — 100% sunlight, no basement vibes.\nA 12-wheel throwing classroom, a handbuilding room, a\nNorthstar extruder and slab roller, and a dedicated 24/7\nmembers work area behind a private entrance.",
+      "multiline": true,
+      "section": "amenities"
+    },
+    {
+      "path": "/classes",
+      "key": "hero.title",
+      "label": "Classes — hero heading",
+      "maxLength": 80,
+      "fallback": "Semester Classes"
+    },
+    {
+      "path": "/classes",
+      "key": "lede",
+      "label": "Classes — intro paragraph (none today; adding one shows it)",
+      "maxLength": 700,
+      "fallback": ""
+    },
+    {
+      "path": "/classes",
+      "key": "privateLessons.body",
+      "label": "Classes — Private Lessons intro",
+      "maxLength": 900,
+      "fallback": "Two-hour private lessons for 1–5 people — 1-on-1 instruction to support your goals. Great as a family activity, date night, or focused skill-building.",
+      "section": "private"
+    },
+    {
+      "path": "/workshops",
+      "key": "hero.title",
+      "label": "Workshops — hero heading",
+      "maxLength": 80,
+      "fallback": "Workshops"
+    },
+    {
+      "path": "/workshops",
+      "key": "lede",
+      "label": "Workshops — intro paragraph",
+      "maxLength": 700,
+      "fallback": "Focused, single-topic workshops led by visiting artists and studio experts — from mold-making and slip casting to glaze chemistry and surface decoration."
+    },
+    {
+      "path": "/clay-camp",
+      "key": "hero.title",
+      "label": "Clay Camp — hero heading",
+      "maxLength": 80,
+      "fallback": "Clay Camp"
+    },
+    {
+      "path": "/clay-camp",
+      "key": "lede",
+      "label": "Clay Camp — intro paragraph",
+      "maxLength": 700,
+      "fallback": "One-week ceramic camps that turn imagination into lasting art. Your child will make functional pieces they can keep for years — each week has its own theme, indoor and outdoor activities, small groups by age, and a park visit on the last day, weather permitting."
+    },
+    {
+      "path": "/clay-camp",
+      "key": "whatToExpect.body",
+      "label": "Clay Camp — What to expect",
+      "maxLength": 900,
+      "fallback": "Children decorate their work with underglazes and everything is finished in clear glaze. While they wait for pieces to be fired, they'll bring home drawings and other artwork. Finished ceramics can be collected two weeks after camp ends."
+    },
+    {
+      "path": "/after-school-program",
+      "key": "hero.title",
+      "label": "After School — hero heading",
+      "maxLength": 80,
+      "fallback": "Clay Play After School"
+    },
+    {
+      "path": "/after-school-program",
+      "key": "lede",
+      "label": "After School — intro paragraph",
+      "maxLength": 700,
+      "fallback": "Clay Play is an inquiry-based handbuilding exploration that emphasises mindful process and experimentation. Our Artist Educators have built a series of rotating lessons to deepen makers' understanding of ceramics and the artistic process. With an emphasis on process over product, the aim is an artistic cohort of confident makers."
+    },
+    {
+      "path": "/after-school-program",
+      "key": "semester.body",
+      "label": "After School — semester intro",
+      "maxLength": 900,
+      "fallback": "Each day is grouped by age and led by the same Artist Educator all semester. The program requires a full semester commitment."
+    },
+    {
+      "path": "/events",
+      "key": "hero.title",
+      "label": "Events — hero heading",
+      "maxLength": 80,
+      "fallback": "Events"
+    },
+    {
+      "path": "/events",
+      "key": "lede",
+      "label": "Events — intro paragraph",
+      "maxLength": 700,
+      "fallback": "Markets, open studios, and community happenings at 275 Calyer — from the Great Brooklyn Throw Down to our Annual Members' Holiday Market. Join our mailing list to hear about them first."
+    },
+    {
+      "path": "/events",
+      "key": "hostWithUs.body",
+      "label": "Events — Host with us",
+      "maxLength": 900,
+      "fallback": "Clay Space hosts private parties and group events for adults and kids — from bestie nights to birthday parties. For anything else, reach out and we'll help you plan it.",
+      "section": "host"
+    },
+    {
+      "path": "/membership",
+      "key": "hero.title",
+      "label": "Membership — hero heading",
+      "maxLength": 80,
+      "fallback": "Membership"
+    },
+    {
+      "path": "/membership",
+      "key": "lede",
+      "label": "Membership — intro paragraph",
+      "maxLength": 700,
+      "fallback": "A bench of your own in a fully equipped ceramic centre — four levels, from a shared work-table to a private studio. Every level includes round-the-clock access."
+    },
+    {
+      "path": "/membership",
+      "key": "beforeYouApply.body",
+      "label": "Membership — Before you apply",
+      "maxLength": 900,
+      "fallback": "Member work areas don't include instruction, so membership needs an independent, intermediate-to-advanced grasp of the whole ceramic process — usually more than a year of consistent lessons — and a 3-month minimum commitment. Not there yet? That's common, and our instructors will guide you toward it. Students are first in line as spots open.",
+      "section": "apply"
+    },
+    {
+      "path": "/about",
+      "key": "hero.title",
+      "label": "About — hero heading",
+      "maxLength": 80,
+      "fallback": "About Clay Space"
+    },
+    {
+      "path": "/about",
+      "key": "story.heading",
+      "label": "About — story heading",
+      "maxLength": 80,
+      "fallback": "Our seeds take root",
+      "section": "story"
+    },
+    {
+      "path": "/about",
+      "key": "story.body",
+      "label": "About — story, first paragraph",
+      "maxLength": 900,
+      "fallback": "Originally named Clay Space 1205 in GMDC’s Manhattan Avenue building, Clay Space planted its first communal clay studio in 2006. More than fifteen years later, a new location opened with a teaching component — keeping the same shared community values inside a reimagined industrial space.",
+      "section": "story"
+    },
+    {
+      "path": "/team",
+      "key": "hero.title",
+      "label": "Team — hero heading",
+      "maxLength": 80,
+      "fallback": "Meet the Team"
+    },
+    {
+      "path": "/team",
+      "key": "lede",
+      "label": "Team — intro paragraph",
+      "maxLength": 700,
+      "fallback": "Serving and nurturing a clay community is a team effort. We celebrate everyone who juggles delicate work, moves hundreds of ceramic pieces through each process, and answers a million questions daily — with warmth and a smile."
+    },
+    {
+      "path": "/cafe",
+      "key": "hero.title",
+      "label": "Café — hero heading",
+      "maxLength": 80,
+      "fallback": "The Clay Space Café"
+    },
+    {
+      "path": "/contact",
+      "key": "hero.title",
+      "label": "Contact — hero heading",
+      "maxLength": 80,
+      "fallback": "Contact us"
+    },
+    {
+      "path": "/contact",
+      "key": "visit.heading",
+      "label": "Contact — visit heading",
+      "maxLength": 80,
+      "fallback": "Visit the studio"
+    },
+    {
+      "path": "/shop",
+      "key": "hero.title",
+      "label": "Shop — heading",
+      "maxLength": 80,
+      "fallback": "Shop"
+    },
+    {
+      "path": "/shop",
+      "key": "lede",
+      "label": "Shop — intro line",
+      "maxLength": 300,
+      "fallback": "Clay, tools and finished ceramics from the Clay Space studio in Greenpoint, Brooklyn."
+    }
+  ],
+  "seo": {
+    "limits": {
+      "title": 70,
+      "description": 160,
+      "imageAlt": 300
+    },
+    "pages": [
+      {
+        "path": "/",
+        "label": "Home",
+        "fallback": {
+          "title": "Clay Space — Ceramic Center in Greenpoint, Brooklyn",
+          "description": "A ceramic center in Greenpoint offering memberships, classes and community events for clay artists at every level. 275 Calyer Street, Brooklyn."
+        }
+      },
+      {
+        "path": "/classes",
+        "label": "Classes",
+        "fallback": {
+          "title": "Clay Space — Semester Classes",
+          "description": "Fall 2026 semester ceramics classes for adults in Greenpoint: wheel throwing and handbuilding from beginner to advanced, plus TryNights and private lessons."
+        }
+      },
+      {
+        "path": "/workshops",
+        "label": "Workshops",
+        "fallback": {
+          "title": "Clay Space — Workshops",
+          "description": "Single-topic ceramics workshops for adults in 2026, led by visiting artists and studio experts: mold-making, slip casting, glaze chemistry and more."
+        }
+      },
+      {
+        "path": "/clay-camp",
+        "label": "Clay Camp",
+        "fallback": {
+          "title": "Clay Space — Clay Camp",
+          "description": "Clay Camp: one-week summer 2026 ceramics camps for ages 6–12 in Greenpoint, Monday to Thursday 9am–1:30pm, with four themed sessions in July and August."
+        }
+      },
+      {
+        "path": "/after-school-program",
+        "label": "After School",
+        "fallback": {
+          "title": "Clay Space — Clay Play After School Program",
+          "description": "Clay Play After School: a fall 2026 handbuilding program for grades K–5, Sept 14 – Dec 17, 3–5pm, nine students per class, with school pick-up."
+        }
+      },
+      {
+        "path": "/events",
+        "label": "Events",
+        "fallback": {
+          "title": "Clay Space — Events",
+          "description": "Markets, open studios and community events at 275 Calyer: the Great Brooklyn Throw Down, Greenpoint Open Studios and the Members' Holiday Market."
+        }
+      },
+      {
+        "path": "/membership",
+        "label": "Membership",
+        "fallback": {
+          "title": "Clay Space — Membership",
+          "description": "24/7 studio access in Greenpoint, from a shared work-table to a private studio. Four levels, $210–$650 a month."
+        }
+      },
+      {
+        "path": "/about",
+        "label": "About",
+        "fallback": {
+          "title": "Clay Space — About",
+          "description": "Clay Space is a community ceramic center in Greenpoint, Brooklyn, making clay communal since 2006: our story, team, amenities, six kilns, services, residency."
+        }
+      },
+      {
+        "path": "/team",
+        "label": "Team",
+        "fallback": {
+          "title": "Clay Space — Meet the Team",
+          "description": "Meet the Clay Space team: the admin team, instructors, specialty instructors, studio techs and support staff behind our ceramic center in Greenpoint."
+        }
+      },
+      {
+        "path": "/cafe",
+        "label": "Café",
+        "fallback": {
+          "title": "Clay Space — Café",
+          "description": "The Clay Space Café menu: drip coffee, cortados, lattes, cold brew, loose-leaf tea, matcha and chai, plus croissants, muffins, cookies and bagels."
+        }
+      },
+      {
+        "path": "/contact",
+        "label": "Contact",
+        "fallback": {
+          "title": "Clay Space — Contact",
+          "description": "Visit Clay Space at 275 Calyer Street, Greenpoint, Brooklyn, near the Greenpoint Ave G stop. Hours, who to email, and a form to send us a note."
+        }
+      },
+      {
+        "path": "/shop",
+        "label": "Shop",
+        "fallback": {
+          "title": "Clay Space — Shop",
+          "description": "Clay, tools and finished ceramics from the Clay Space studio at 275 Calyer Street in Greenpoint, Brooklyn."
+        }
+      }
+    ]
+  },
+  "footer": {
+    "maxGroups": 12,
+    "labelMaxLength": 40,
+    "note": "Groups are navItems whose children are the links (two levels; deeper children are ignored). Hrefs: a site path, optionally with #fragment, or an https URL (opens in a new tab). A link into a hidden section is dropped. Empty or absent means the built-in footer below.",
+    "builtin": [
+      {
+        "id": "studio",
+        "label": "STUDIO",
+        "href": "/",
+        "order": 1,
+        "children": [
+          {
+            "id": "home",
+            "label": "Home",
+            "href": "/",
+            "order": 1
+          },
+          {
+            "id": "about",
+            "label": "About",
+            "href": "/about",
+            "order": 2
+          },
+          {
+            "id": "membership",
+            "label": "Membership",
+            "href": "/membership",
+            "order": 3
+          },
+          {
+            "id": "journal",
+            "label": "Journal",
+            "href": "/journal",
+            "order": 4
+          },
+          {
+            "id": "contact",
+            "label": "Contact",
+            "href": "/contact",
+            "order": 5
+          }
+        ]
+      },
+      {
+        "id": "learn",
+        "label": "LEARN",
+        "href": "/classes",
+        "order": 2,
+        "children": [
+          {
+            "id": "classes",
+            "label": "Classes",
+            "href": "/classes",
+            "order": 1
+          },
+          {
+            "id": "workshops",
+            "label": "Workshops",
+            "href": "/workshops",
+            "order": 2
+          },
+          {
+            "id": "classes-for-kids",
+            "label": "Classes for Kids",
+            "href": "/camps",
+            "order": 3
+          },
+          {
+            "id": "clay-camp",
+            "label": "Clay Camp",
+            "href": "/clay-camp",
+            "order": 4
+          },
+          {
+            "id": "events",
+            "label": "Events",
+            "href": "/events",
+            "order": 5
+          }
+        ]
+      },
+      {
+        "id": "shop",
+        "label": "SHOP",
+        "href": "/shop",
+        "order": 3,
+        "children": [
+          {
+            "id": "ceramics",
+            "label": "Ceramics",
+            "href": "/ceramics",
+            "order": 1
+          },
+          {
+            "id": "cafe",
+            "label": "Café",
+            "href": "/cafe",
+            "order": 2
+          },
+          {
+            "id": "gift-cards",
+            "label": "Gift Cards",
+            "href": "/gift-cards",
+            "order": 3
+          },
+          {
+            "id": "tools-clay",
+            "label": "Tools & Clay",
+            "href": "/shop",
+            "order": 4
+          }
+        ]
+      },
+      {
+        "id": "help",
+        "label": "HELP",
+        "href": "/faq",
+        "order": 4,
+        "children": [
+          {
+            "id": "faq",
+            "label": "FAQ",
+            "href": "/faq",
+            "order": 1
+          },
+          {
+            "id": "rules-policies",
+            "label": "Rules & Policies",
+            "href": "/rules-policies",
+            "order": 2
+          },
+          {
+            "id": "careers",
+            "label": "Careers",
+            "href": "/careers",
+            "order": 3
+          },
+          {
+            "id": "outside-firing",
+            "label": "Outside Firing",
+            "href": "/firing-inquiry",
+            "order": 4
+          },
+          {
+            "id": "commissions",
+            "label": "Commissions",
+            "href": "/commissions",
+            "order": 5
+          },
+          {
+            "id": "centered-in-equity",
+            "label": "Centered in Equity",
+            "href": "/centered-in-equity",
+            "order": 6
+          },
+          {
+            "id": "member-portal",
+            "label": "Member Portal",
+            "href": "/member-portal",
+            "order": 7
+          }
+        ]
+      }
+    ]
+  },
+  "images": {
+    "maxVariants": 8,
+    "suggestedWidths": [
+      320,
+      640,
+      960,
+      1280
+    ],
+    "sizes": {
+      "tile": "(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 360px",
+      "teamPhoto": "96px"
+    },
+    "note": "Variants are the same picture resized (https). The site emits srcset from the variants plus the original (described by its width) and the slot's sizes; no variants renders src alone."
+  }
+}

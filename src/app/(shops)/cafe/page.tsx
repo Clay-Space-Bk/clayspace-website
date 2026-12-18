@@ -1,9 +1,13 @@
 import CafePageMain from '@/components/clayspace/CafePageMain';
-import { Metadata } from 'next';
+import { copyProps, getSnapshot, pageCopyFrom, pageMetadata, sectionOrder } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Café",
-    description: "The Clay Space Café menu: drip coffee, cortados, lattes, cold brew, loose-leaf tea, matcha and chai, plus croissants, muffins, cookies and bagels.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/cafe");
 
-export default function page() { return <CafePageMain />; }
+export default async function page() {
+    const snapshot = await getSnapshot();
+    // Passed only when the snapshot changes them (src/lib/content/sections.ts, copy.ts).
+    const sections = sectionOrder(snapshot, "/cafe")?.filter((k) => k !== "hero");
+    return <CafePageMain {...(sections ? { sections } : {})} {...copyProps(pageCopyFrom(snapshot, "/cafe"))} />;
+}

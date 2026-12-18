@@ -1,19 +1,19 @@
-import ProgramMain, { ProgramData } from '@/components/clayspace/ProgramMain';
-import { Metadata } from 'next';
+import ProgramMain from '@/components/clayspace/ProgramMain';
+import { getSnapshot, pageMetadata, programCopyFrom, programSectionsFrom, type ProgramPage } from '@/lib/content';
 
-export const metadata: Metadata = {
-    title: "Clay Space — Membership",
-    description: "24/7 studio access in Greenpoint, from a shared work-table to a private studio. Four levels, $210–$650 a month.",
-};
+// Title and description: SEO_PAGES in src/lib/content/slots.ts; a published
+// pages[].seo overrides them (src/lib/content/seo.ts).
+export const generateMetadata = () => pageMetadata("/membership");
 
-const data: ProgramData = {
+// Section keys are the catalog in src/lib/content/sections.ts ("/membership").
+const data: ProgramPage<"/membership"> = {
     kicker: "Membership · 24/7 access",
     title: "Membership",
     lede: "A bench of your own in a fully equipped ceramic centre — four levels, from a shared work-table to a private studio. Every level includes round-the-clock access.",
     heroImg: "/assets/img/clayspace/studio/studio-two-potters-throwing.jpg",
     sections: [
         {
-            heading: "Levels & pricing", sub: "Monthly + tax · all levels include 24/7 access",
+            key: "levels", heading: "Levels & pricing", sub: "Monthly + tax · all levels include 24/7 access",
             items: [
                 {
                     title: "Communal", meta: "work-table", price: "$210 – $255 / mo",
@@ -40,7 +40,7 @@ const data: ProgramData = {
         // Every level in full: the workstation and storage each one comes
         // with. Dimensions are width x depth x height.
         {
-            heading: "Communal · work-table", sub: "Monthly + tax", tint: true,
+            key: "communal", heading: "Communal · work-table", sub: "Monthly + tax", tint: true,
             body: "Shared use of the two large communal handbuilding tables in the Members' Area and the 10 communal wheels, plus the classrooms when classes aren't in session.",
             items: [
                 { title: "Work-Table 01", meta: "One 18″ d × 36″ w × 16″ h storage shelf", price: "$210 / mo" },
@@ -48,7 +48,7 @@ const data: ProgramData = {
             ],
         },
         {
-            heading: "Semi-Private · work-space", sub: "Monthly + tax · confirm your spot number before registering",
+            key: "semi-private", heading: "Semi-Private · work-space", sub: "Monthly + tax · confirm your spot number before registering",
             items: [
                 { title: "Work-Space 01", meta: "36″ w × 30″ d × 36″ h workstation", desc: "Single shelf below the table (36″ w × 18″ d).", price: "$310 / mo" },
                 { title: "Work-Space 02", meta: "36″ w × 30″ d × 36″ h workstation", desc: "Single shelf below the table (36″ w × 18″ d) and adjustable front wall shelving (36″ w × 12″ d).", price: "$350 / mo" },
@@ -57,7 +57,7 @@ const data: ProgramData = {
             ],
         },
         {
-            heading: "Annex · work-annex", sub: "Monthly + tax · confirm your spot number before registering", tint: true,
+            key: "annex", heading: "Annex · work-annex", sub: "Monthly + tax · confirm your spot number before registering", tint: true,
             body: "Room to spread out, produce, and store your work and inventory — with full access to Clay Space Ceramic Center, all its amenities and equipment, and our events.",
             items: [
                 { title: "Work-Annex 01 · Semi-Private", meta: "42″ w × 30″ d × 36″ h workstation", desc: "Adjustable front wall shelving (42″ w × 8″ d).", price: "$365 / mo" },
@@ -67,7 +67,7 @@ const data: ProgramData = {
             ],
         },
         {
-            heading: "Private · work-studio", sub: "Monthly + tax · confirm your spot number before registering",
+            key: "private", heading: "Private · work-studio", sub: "Monthly + tax · confirm your spot number before registering",
             items: [
                 { title: "Work-Studio 01", meta: "48″ w × 30″ d × 36″ h workstation", desc: "A private 6-shelf unit (48″ w × 18″ d × 7″ h).", price: "$485 / mo" },
                 { title: "Work-Studio 02", meta: "48″ w × 30″ d × 36″ h workstation", desc: "A private 6-shelf unit (48″ w × 18″ d × 7″ h) and adjustable front wall shelves (48″ w × 12″ d).", price: "$520 / mo" },
@@ -76,7 +76,7 @@ const data: ProgramData = {
             ],
         },
         {
-            heading: "Every level includes", tint: true,
+            key: "includes", heading: "Every level includes", tint: true,
             items: [
                 { title: "24/7 access", meta: "Members' work areas and equipment, any hour" },
                 { title: "Private entrance", meta: "And a members' kitchenette with fridge and microwave" },
@@ -85,7 +85,7 @@ const data: ProgramData = {
             ],
         },
         {
-            heading: "How it works",
+            key: "how", heading: "How it works",
             items: [
                 { title: "01 · Apply", meta: "Tell us about your practice and what you need from a studio." },
                 { title: "02 · Hear back", meta: "Within 10 days — either an invitation to tour, or the class that gets you ready." },
@@ -93,11 +93,16 @@ const data: ProgramData = {
             ],
         },
         {
-            heading: "Before you apply", tint: true,
+            key: "apply", heading: "Before you apply", tint: true,
             body: "Member work areas don't include instruction, so membership needs an independent, intermediate-to-advanced grasp of the whole ceramic process — usually more than a year of consistent lessons — and a 3-month minimum commitment. Not there yet? That's common, and our instructors will guide you toward it. Students are first in line as spots open.",
             cta: { label: "Apply for membership", href: "/membership/apply" },
         },
     ],
 };
 
-export default function page() { return <ProgramMain data={data} />; }
+// Copy slots first, while sections still carry their catalog keys (copy.ts),
+// then the snapshot's section order (sections.ts).
+export default async function page() {
+    const snapshot = await getSnapshot();
+    return <ProgramMain data={programSectionsFrom(snapshot, "/membership", programCopyFrom(snapshot, "/membership", data))} />;
+}

@@ -6,12 +6,14 @@ import SearchArea from "@/components/search-area/SearchArea";
 import { useState } from "react";
 import useGlobalContext from "@/hooks/useContext";
 import CafeIcon, { CafeIconName } from "./CafeIcons";
+import { builtinKeys, type SectionKey } from "@/lib/content/sections";
+import { slotText, type PageCopy } from "@/lib/content/slot-text";
 
 // Café photography is not shot yet. Each item shows a line drawing of itself
 // instead (CafeIcons). When real photos exist, add an `img` per item and render
 // it in place of the icon.
 type CafeItem = { id: number; title: string; price: number; icon: CafeIconName; desc?: string };
-type CafeSection = { key: string; heading: string; emoji: string; tint?: boolean; items: CafeItem[] };
+type CafeSection = { key: SectionKey<"/cafe">; heading: string; emoji: string; tint?: boolean; items: CafeItem[] };
 
 // café items live in their own id namespace (9000+) so they never collide with shop products
 const menu: CafeSection[] = [
@@ -50,7 +52,9 @@ const wrap: React.CSSProperties = { maxWidth: 1500, margin: 0, padding: 0 };
 const secPad = (bg: string): React.CSSProperties => ({ padding: "60px clamp(24px, 8vw, 90px)", background: bg, scrollMarginTop: 84 });
 
 // Clicking an item adds it to the cart (pay at pickup, like the rest of the shop).
-const CafePageMain = () => {
+// `copy`: published page copy for /cafe (slots.ts); absent when none.
+const CafePageMain = ({ sections, copy }: { sections?: SectionKey<"/cafe">[]; copy?: PageCopy }) => {
+    const t = slotText(copy);
     const { addToCart } = useGlobalContext();
     const [added, setAdded] = useState<number | null>(null);
     const add = (it: CafeItem) => {
@@ -71,13 +75,14 @@ const CafePageMain = () => {
                     backgroundSize: "cover", backgroundPosition: "center" }}>
                     <div style={{ ...wrap, padding: "0 48px 60px clamp(24px, 8vw, 90px)" }}>
                         <h1 style={{ color: "#fff", fontSize: "var(--cs-size-display-l)", margin: 0, lineHeight: 1.03, letterSpacing: "-.02em" }}>
-                            The Clay Space Café
+                            {t("hero.title", "The Clay Space Café")}
                         </h1>
                     </div>
                 </section>
 
                 {/* product grids — shop layout; each card adds the item to the cart */}
-                {menu.map((s) => (
+                {/* Menu sections in snapshot order (src/lib/content/sections.ts, "/cafe"); the hero above is locked. */}
+                {(sections ?? builtinKeys("/cafe")).flatMap((k) => menu.filter((m) => m.key === k)).map((s) => (
                     <section key={s.key} id={s.key} style={secPad(s.tint ? "var(--cs-classes-ground)" : "var(--cs-cream)")}>
                         <div style={wrap}>
                             <h2 style={{ fontSize: "var(--cs-size-heading)", letterSpacing: "-.02em", margin: "0 0 28px" }}>{s.heading}</h2>

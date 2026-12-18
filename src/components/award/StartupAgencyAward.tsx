@@ -1,6 +1,6 @@
 import { startupAwardsData } from '@/data/awardsData';
 import { useState } from 'react';
-import Image from 'next/image';
+import StaticImage from '@/components/clayspace/StaticImage';
 
 const StartupAgencyAward = () => {
     const [activeAward, setActiveAward] = useState(1);
@@ -39,7 +39,8 @@ const StartupAgencyAward = () => {
                             <div id="st-award-thumb" className={`st-award-list-thumb-${activeAward}`}>
                                 {startupAwardsData.map((award) => (
                                     award.image && award.title &&
-                                    <Image
+                                    <StaticImage
+                                        slot="workshop"
                                         key={award.id}
                                         className={`st-award-list-thumb-${award.id} ${award.id === activeAward ? 'active' : ''}`}
                                         src={award.image}

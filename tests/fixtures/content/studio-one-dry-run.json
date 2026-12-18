@@ -1,0 +1,968 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "20261217-022117-e404e2",
+  "publishedAt": "2026-12-17T02:21:17.604Z",
+  "publishedBy": "Janine",
+  "classes": [
+    {
+      "id": "00859d49-bd8e-49b9-919a-c13bb112d6b3",
+      "body": "Campers build their world in clay: a city street as a group project, plus their own room or building, neighbourhood animals, figurines and clay cars. They'll also draw the community they'd most like to live in.",
+      "slug": "camp-city-dwellers",
+      "order": 10,
+      "title": "Session I — City Dwellers",
+      "summary": "July 13–16",
+      "audience": "kids",
+      "category": "camp",
+      "priceLabel": "$525"
+    },
+    {
+      "id": "20f411e8-ceee-408e-8d77-127f46b688d5",
+      "slug": "ready-for-retail-ceramics-edition",
+      "order": 10,
+      "title": "Ready for Retail — Ceramics Edition",
+      "summary": "with Perri Salka, The WonderMart · Jun 12",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$185"
+    },
+    {
+      "id": "70a4924b-8346-4314-9ab0-f772352fc054",
+      "slug": "wheel-throwing-trynight",
+      "order": 10,
+      "title": "Wheel Throwing TryNight",
+      "summary": "2 hours · all levels",
+      "audience": "adult",
+      "category": "tryday",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules/appointments/c0a14013-b6c9-47a1-9ba6-6c33c64f2fc5/?access=public",
+      "priceLabel": "$90"
+    },
+    {
+      "id": "b2c80ba9-8fb8-438d-86c7-56f9d7062ca5",
+      "body": "No classes Sept 21 and Oct 12.",
+      "slug": "clay-play-mondays",
+      "order": 10,
+      "title": "Clay Play Mondays",
+      "summary": "Grades 1–4 (ages 6–9) · Ian Privett",
+      "audience": "kids",
+      "category": "class",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$650"
+    },
+    {
+      "id": "f8d93863-5aa3-48f4-8e14-110b77132977",
+      "slug": "exploring-ceramic-techniques",
+      "order": 10,
+      "title": "Exploring Ceramic Techniques E2E",
+      "summary": "Foundation · Beginner",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$760"
+    },
+    {
+      "id": "1d80d909-f483-45c7-a79b-79433024e6ae",
+      "slug": "small-batch-production",
+      "order": 20,
+      "title": "Small Batch Production: Design to Sale",
+      "summary": "with Joanne Lee, Sunday Studio · Fall 2026",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$225"
+    },
+    {
+      "id": "255469f5-0c51-4c48-b196-a0b129493559",
+      "slug": "handbuilding-trynight",
+      "order": 20,
+      "title": "Handbuilding TryNight",
+      "summary": "2 hours · all levels",
+      "audience": "adult",
+      "category": "tryday",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules/appointments/c0a14013-b6c9-47a1-9ba6-6c33c64f2fc5/?access=public",
+      "priceLabel": "$90"
+    },
+    {
+      "id": "5fb8827f-0395-490f-95d4-5de0e30cc62b",
+      "body": "No pick-up Nov 3 — election day, remote learning.",
+      "slug": "clay-play-tuesdays",
+      "order": 20,
+      "title": "Clay Play Tuesdays",
+      "summary": "Grades K–2 (ages 5–7) · Olive Hock",
+      "audience": "kids",
+      "category": "class",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$650"
+    },
+    {
+      "id": "c4c6604c-d843-45f0-ae98-2f2388d76c8c",
+      "slug": "center-and-throw",
+      "order": 20,
+      "title": "Center & Throw",
+      "summary": "Wheel · Beginner–Intermediate",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$760"
+    },
+    {
+      "id": "e0838196-3839-4162-bcac-64339cff9a82",
+      "body": "Pushing what clay can be — buttons, pins, wands and fantasy objects, with wire loops embedded for jewellery, keychains and masks. Everyone leaves with fresh clay bling.",
+      "slug": "camp-wearable-clay",
+      "order": 20,
+      "title": "Session II — Wearable Clay",
+      "summary": "July 27–31",
+      "audience": "kids",
+      "category": "camp",
+      "priceLabel": "$525"
+    },
+    {
+      "id": "1dc4c604-b484-43cb-83ac-5fb9ebdc6f4c",
+      "body": "Ceramic artists in the ancient world. Before plastic, clay made toys, storage vessels and decoration for tombs and temples. Projects include writing stamps, tile decoration, figurines and jars drawn from ancient cultures.",
+      "slug": "camp-art-and-archeology",
+      "order": 30,
+      "title": "Session III — Art & Archeology",
+      "summary": "August 10–13",
+      "audience": "kids",
+      "category": "camp",
+      "priceLabel": "$525"
+    },
+    {
+      "id": "3de81da0-1544-476a-b81a-70268687c65b",
+      "slug": "wheel-throwing-and-handbuilding-for-all",
+      "order": 30,
+      "title": "Wheel Throwing & Handbuilding for All",
+      "summary": "Beginner–Intermediate",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$760"
+    },
+    {
+      "id": "876060e3-12d9-4a69-af6c-2baeb9238b41",
+      "slug": "make-your-own-mold",
+      "order": 30,
+      "title": "Make Your Own Mold!",
+      "summary": "with Catalina Parra, Base Ceramics · Jun 20–21",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$265"
+    },
+    {
+      "id": "a2659a8c-5676-4016-bc00-1ee65ae440ea",
+      "body": "No classes Nov 11.",
+      "slug": "clay-play-wednesdays",
+      "order": 30,
+      "title": "Clay Play Wednesdays",
+      "summary": "Grades 2–5 (ages 7–10) · Jacob Reinstein",
+      "audience": "kids",
+      "category": "class",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$650"
+    },
+    {
+      "id": "3fffce9a-98c0-437e-924d-452d132be65b",
+      "slug": "mold-making-101",
+      "order": 40,
+      "title": "Mold Making 101",
+      "summary": "with Catalina Parra · Fall 2026",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$225"
+    },
+    {
+      "id": "5d7de3e7-6d68-4a56-9b63-149feb65c62f",
+      "body": "No classes Nov 26 and Dec 24. Early dismissal, no pick-up Nov 5.",
+      "slug": "clay-play-thursdays",
+      "order": 40,
+      "title": "Clay Play Thursdays",
+      "summary": "Grades 2–5 (ages 6–9) · Amanda Gale",
+      "audience": "kids",
+      "category": "class",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$650"
+    },
+    {
+      "id": "8d4fc355-e3fe-439d-9af9-e4d7df03aace",
+      "body": "Clay's relationship with plant life and the earth — coil-pot planters, seed sculptures and plant figurines, plus a field trip to the Newtown Creek Alliance's Kingsland Wildflower space.",
+      "slug": "camp-art-and-environment",
+      "order": 40,
+      "title": "Session IV — Art & Environment",
+      "summary": "August 17–20",
+      "audience": "kids",
+      "category": "camp",
+      "priceLabel": "$525"
+    },
+    {
+      "id": "f514dd76-7e0b-44ef-aad7-c86556f65700",
+      "slug": "leveling-up-handbuilding",
+      "order": 40,
+      "title": "Leveling Up Handbuilding",
+      "summary": "Intermediate–Advanced",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$760"
+    },
+    {
+      "id": "d1d69565-9fd0-4876-880b-5ed42f1780d2",
+      "slug": "slip-casting-for-beginners",
+      "order": 50,
+      "title": "Slip Casting for Beginners",
+      "summary": "with Catalina Parra · Fall 2026",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$225"
+    },
+    {
+      "id": "ee1dce8d-92e4-4eaf-a346-fc5725b8399e",
+      "slug": "coil-and-slab",
+      "order": 50,
+      "title": "Coil & Slab",
+      "summary": "Handbuilding · Beginner–Intermediate",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$760"
+    },
+    {
+      "id": "4343b7a6-1aa0-4a08-abbc-420fb9326249",
+      "slug": "handbuilding-tableware",
+      "order": 60,
+      "title": "Handbuilding Tableware",
+      "summary": "Beginner–Intermediate",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$760"
+    },
+    {
+      "id": "a6bae963-b47c-4b13-ad24-2a5d417402ca",
+      "slug": "on-the-surface",
+      "order": 60,
+      "title": "On the Surface: Decorative Techniques",
+      "summary": "with Nina Berinstein · Jul 10–31 (4 weeks)",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$340"
+    },
+    {
+      "id": "083e3e51-1ffb-445d-99cd-18c277f065f6",
+      "slug": "next-level",
+      "order": 70,
+      "title": "Next Level",
+      "summary": "Wheel · Intermediate–Advanced",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$760"
+    },
+    {
+      "id": "928ff994-7504-49e3-8f85-974b81e01996",
+      "slug": "nerikomi-and-neriage",
+      "order": 70,
+      "title": "Nerikomi & Neriage",
+      "summary": "with a/d gayle · Jul 18–19",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$265"
+    },
+    {
+      "id": "b5a5cd71-1816-4700-adfd-4ec17fa941ae",
+      "slug": "independent-study-ceramics",
+      "order": 80,
+      "title": "Independent Study Ceramics",
+      "summary": "Intermediate–Advanced · prerequisite",
+      "audience": "adult",
+      "category": "class",
+      "priceLabel": "$900"
+    },
+    {
+      "id": "c74fd75c-acc3-40ea-b3d7-4ddd8515663d",
+      "slug": "glaze-chemistry-and-application",
+      "order": 80,
+      "title": "Glaze Chemistry & Application",
+      "summary": "with Michael Gundlach · Aug 29–30 + Sep 2",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$295"
+    },
+    {
+      "id": "e127c3db-ef35-4015-98a6-89af8fdddcb5",
+      "slug": "body-mechanics",
+      "order": 90,
+      "title": "Body Mechanics",
+      "summary": "with HanaKyle Moranz · dates tba",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$95"
+    },
+    {
+      "id": "d402e874-5bef-40be-875c-7fe5cc4b8825",
+      "slug": "teapots",
+      "order": 100,
+      "title": "Teapots!",
+      "summary": "with Ian Privett",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$185"
+    },
+    {
+      "id": "3b7308b8-e43e-4a6c-ad6a-0c90822de270",
+      "slug": "get-a-handle-on-mugs",
+      "order": 110,
+      "title": "Get a Handle on Mugs",
+      "summary": "with Barbara Stone",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$150"
+    },
+    {
+      "id": "2a89ce92-20ec-483c-8020-af384d3e17d7",
+      "slug": "get-lit-lamp-making",
+      "order": 120,
+      "title": "Get Lit: Lamp Making",
+      "summary": "with TBD",
+      "audience": "adult",
+      "category": "workshop",
+      "bookingUrl": "https://www.hisawyer.com/clay-space-llc/schedules",
+      "priceLabel": "$185"
+    }
+  ],
+  "events": [
+    {
+      "id": "8bc725ac-f1bc-402a-9542-f764bb98bcd6",
+      "slug": "e2e-glaze-night",
+      "image": {
+        "alt": "E2E glaze night photo",
+        "url": "https://cdn.example.test/e2e-glaze.jpg",
+        "width": 1200,
+        "height": 800
+      },
+      "title": "E2E Glaze Night",
+      "summary": "E2E event summary text.",
+      "location": "Main studio",
+      "startsAt": "2027-03-05T23:00:00Z",
+      "ticketUrl": "https://tickets.example.test/glaze",
+      "whenLabel": "Every Friday, 7pm"
+    }
+  ],
+  "team": [
+    {
+      "id": "5fb3a767-9221-46b9-8031-5574496d6cd1",
+      "name": "Janine Sopp",
+      "role": "Founding Director, Owner",
+      "group": "Admin Team",
+      "order": 10,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "532e1a32-ae3b-40a8-a23d-7994b0fcb02d",
+      "name": "Olivia Hock",
+      "role": "Admin Assistant, Youth Coordinator, Social Media",
+      "group": "Admin Team",
+      "order": 20,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "0ce2077d-aaaa-4ce7-b8b5-28a3534cb137",
+      "name": "Michael Gundlach",
+      "role": "Studio Manager",
+      "group": "Admin Team",
+      "order": 30,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "1fb98bd1-9849-42d5-b4d0-1bf8b0c1f3f1",
+      "name": "Gabrielle Tang",
+      "role": "Director of Education",
+      "group": "Admin Team",
+      "order": 40,
+      "pronouns": "she/they"
+    },
+    {
+      "id": "9e5c8f1d-0b6c-4bac-8f99-c3b9d1088974",
+      "name": "Liam Kelly",
+      "role": "Events Coordinator, Social Media",
+      "group": "Admin Team",
+      "order": 50,
+      "pronouns": "they/them"
+    },
+    {
+      "id": "c5cbd522-53f0-4655-8705-99d65051d22c",
+      "name": "Amanda Gayle",
+      "role": "Youth Instructor",
+      "group": "Instructors",
+      "order": 60,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "acc37b93-fd3c-49de-8e95-4625595c7d4e",
+      "name": "Atlas Thomas",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 70,
+      "pronouns": "he/they"
+    },
+    {
+      "id": "6742599b-37bb-4db1-99d8-b89daafe09ba",
+      "name": "Barbara Stone",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 80,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "e23571de-63c7-4478-afe9-9c01ad10968a",
+      "name": "Dalia Tomilchiki",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 90,
+      "pronouns": "they/them"
+    },
+    {
+      "id": "c3d26d4a-79c7-4048-9477-24b491a3a5ea",
+      "name": "Carmen Cespedes",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 100,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "0a30eac3-3d96-4e65-84a5-e4d1143ba997",
+      "name": "Jacob Reinstein",
+      "role": "Adult + Youth Instructor",
+      "group": "Instructors",
+      "order": 110,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "50961b6e-4567-4c02-a8b6-cf5e26c2f000",
+      "name": "Jessica Thompson-Lee",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 120,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "d4badc35-521e-48fa-a655-16b414dbd68c",
+      "name": "Joanne Lee",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 130,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "1b48382b-8d47-459d-afa4-be7bc5ece647",
+      "name": "Johnathan Huang",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 140,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "033c9f3d-f5d7-4a96-bc9a-e4291158d609",
+      "name": "Ian Privett",
+      "role": "Adult + Youth Instructor",
+      "group": "Instructors",
+      "order": 150,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "1c6928df-4eaa-4b04-ab42-fadb898d7f9c",
+      "name": "Nina Berinstein",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 160,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "109ee94b-6dd6-431b-b31b-8b3f84a2d700",
+      "name": "Shauna Fahley",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 170,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "f3ae2d8c-e2e6-48b6-acdd-7133bd4b285b",
+      "name": "Minkyung Choi",
+      "role": "Adult Instructor",
+      "group": "Instructors",
+      "order": 180,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "c579be2d-7217-4c5f-98cd-5d8a7e4f937f",
+      "name": "Hannah Groff",
+      "role": "TryNights, Private Lessons",
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "order": 190,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "3de4e2a2-29dd-4955-9564-7440faf1e6ea",
+      "name": "Kat Lee",
+      "role": "TryNights, Private Lessons",
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "order": 200,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "02f11ee5-8770-481d-bd2c-844f259a547d",
+      "name": "Maya Blair",
+      "role": "Private Lessons",
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "order": 210,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "17c4e5ec-1150-446d-9783-a5fc7d826d3e",
+      "name": "Nikki Brown",
+      "role": "TryNights, Private Lessons",
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "order": 220,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "b980ecb1-4b4d-4db3-9501-a85cb29690e7",
+      "name": "Ryan Chang",
+      "role": "TryNights, Private Lessons",
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "order": 230,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "2c2d9ddd-87a1-4353-9e50-3535422b58d0",
+      "name": "Senia Cade",
+      "role": "Private Lessons",
+      "group": "Specialty Instructors · TryNights & Private Lessons",
+      "order": 240,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "c7470bfc-9418-45ee-a244-eb60cdb8c260",
+      "name": "Caroline Vieregge",
+      "role": "Studio Tech",
+      "group": "Tech Team",
+      "order": 250,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "51e05676-405b-45d0-8ee9-41081212fb04",
+      "name": "Ian Privett",
+      "role": "Assistant Studio Manager",
+      "group": "Tech Team",
+      "order": 260,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "51c49239-cdd1-46fd-b040-a205e75f478d",
+      "name": "Haley Kay",
+      "role": "Assistant Studio Manager",
+      "group": "Tech Team",
+      "order": 270,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "ef92032b-12c5-4207-9284-c6870ab9d096",
+      "name": "Holland Meyer",
+      "role": "Studio Tech",
+      "group": "Tech Team",
+      "order": 280,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "5256f587-bff1-4006-8eeb-bce7540a9a53",
+      "name": "Monty Mattison",
+      "role": "Studio Tech, Maintenance",
+      "group": "Tech Team",
+      "order": 290,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "aff18535-b109-47ac-8035-ac103a94be31",
+      "name": "Siri Burt",
+      "role": "Studio Tech",
+      "group": "Tech Team",
+      "order": 300,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "48459879-3e8f-4d73-98ae-0f010175b9fc",
+      "name": "Dalia Tomilchik",
+      "role": "Studio Tech",
+      "group": "Tech Team",
+      "order": 310,
+      "pronouns": "any"
+    },
+    {
+      "id": "00a2085e-122f-483f-bc04-428c19a411ea",
+      "name": "Elly Cimperman",
+      "role": "Kids' Class Assistant",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 320,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "44fd9251-b267-484f-bd73-cecb9e357c2d",
+      "name": "Elsa Zanandrea-Stern",
+      "role": "Clay Operations",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 330,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "1f934cfe-a1bf-4848-9109-883050ebc865",
+      "name": "Emily Brodrick",
+      "role": "Kids' Class Assistant",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 340,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "075a503c-19a3-4ecd-9290-612c3105c932",
+      "name": "Ivonne Tejada",
+      "role": "Studio Monitor",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 350,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "4a8e02d5-6450-4729-8cb0-e8b97a26216a",
+      "name": "Melina Minaya",
+      "role": "Studio Monitor",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 360,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "6b77ff4f-f320-4359-aaa2-fff60a8a0507",
+      "name": "Nazuk Kochhar",
+      "role": "Studio Monitor",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 370,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "1f40121c-2c6a-4d6a-8423-993d4fce5eba",
+      "name": "Nicky Fuganjananon",
+      "role": "Studio Monitor",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 380,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "8b45bc78-3448-4d37-9970-f24a66a991e7",
+      "name": "Odile Henriques",
+      "role": "Clay Operations",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 390,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "07bc498c-5b63-4431-8797-47e4612dbb7c",
+      "name": "Peter Carmine",
+      "role": "Studio Monitor",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 400,
+      "pronouns": "he/him"
+    },
+    {
+      "id": "826edb1f-37f3-47d3-a580-3e16c9ee75f7",
+      "name": "Sahiba Johar",
+      "role": "Clay Operations",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 410,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "96446104-8b0c-45ed-886e-376c21eb58f3",
+      "name": "Seyeon K Seon",
+      "role": "Clay Operations",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 420,
+      "pronouns": "she/her"
+    },
+    {
+      "id": "acc36451-545d-4a3f-b516-de2340895a39",
+      "name": "Spinks",
+      "role": "Studio Monitor",
+      "group": "Support Staff · Clay Ops, Monitors & Assistants",
+      "order": 430,
+      "pronouns": "she/her"
+    }
+  ],
+  "nav": [
+    {
+      "id": "5c4b1e06-a772-4a1f-970d-98addab66aba",
+      "href": "/membership",
+      "label": "Membership",
+      "order": 10,
+      "children": [
+        {
+          "id": "b4dc5654-170a-4258-a91d-d8e0204113c3",
+          "href": "/membership",
+          "label": "Levels & Pricing",
+          "order": 10
+        },
+        {
+          "id": "6df16539-b130-456e-bfcd-5fc5afd03d11",
+          "href": "/membership/apply",
+          "label": "Apply for Membership",
+          "order": 20
+        },
+        {
+          "id": "c18d6a9d-90cb-4fe3-adbf-87b8e881f605",
+          "href": "/about#amenities",
+          "label": "Amenities & Perks",
+          "order": 30
+        },
+        {
+          "id": "23673a4c-28f0-4698-a4b4-a029694141a2",
+          "href": "/member-portal",
+          "label": "Member Portal",
+          "order": 40
+        }
+      ]
+    },
+    {
+      "id": "d487199f-7eb2-460f-b1d5-8c68fe9fc87f",
+      "href": "/classes",
+      "label": "Classes",
+      "order": 20,
+      "children": [
+        {
+          "id": "6dfa8e38-086b-42e2-9c1e-83be0de5212c",
+          "href": "/classes",
+          "label": "Semester Classes",
+          "order": 10
+        },
+        {
+          "id": "638cea29-0e48-4514-a043-412e1b28dacc",
+          "href": "/classes",
+          "label": "TryNight & ClayDate",
+          "order": 20
+        },
+        {
+          "id": "3ddd8d6f-d4a9-4177-8d68-ca4e78507cf9",
+          "href": "/workshops",
+          "label": "Workshops",
+          "order": 30
+        },
+        {
+          "id": "08acb603-cda8-4880-ae85-017782e8e522",
+          "href": "/student-portal",
+          "label": "Student Portal",
+          "order": 40
+        }
+      ]
+    },
+    {
+      "id": "50fcc951-72a7-4e5e-9c48-488ba4005bc5",
+      "href": "/camps",
+      "label": "Kid Camps",
+      "order": 30,
+      "children": [
+        {
+          "id": "bc714aa9-4e16-4bbe-8763-0a38dd30fac9",
+          "href": "/camps",
+          "label": "All Kids Classes",
+          "order": 10
+        },
+        {
+          "id": "d0723491-fbb0-4cf8-b87b-4d9f85a1f25f",
+          "href": "/after-school-program",
+          "label": "Clay Play After School",
+          "order": 20
+        },
+        {
+          "id": "9400eb5f-e41b-4374-8152-cf1ccfbbda40",
+          "href": "/trydays",
+          "label": "TryDays & Kids Workshops",
+          "order": 30
+        },
+        {
+          "id": "4d38bcdb-204c-412c-abcc-ddbc584dc362",
+          "href": "/clay-camp",
+          "label": "Clay Camp",
+          "order": 40
+        },
+        {
+          "id": "94e634c8-f77d-4b65-890c-9a4473124815",
+          "href": "/clay-date",
+          "label": "Clay Date",
+          "order": 50
+        },
+        {
+          "id": "8151b223-86c4-4c2b-ab80-34e388d8f6f4",
+          "href": "/private-lessons-events-kids",
+          "label": "Private Lessons & Parties",
+          "order": 60
+        }
+      ]
+    },
+    {
+      "id": "82deaae9-b7b6-4104-8a8c-cdcf52483093",
+      "href": "/shop",
+      "label": "Shop",
+      "order": 40,
+      "children": [
+        {
+          "id": "8ed30185-4931-4867-b79c-e5cab375c11f",
+          "href": "/shop",
+          "label": "Shop All",
+          "order": 10
+        },
+        {
+          "id": "f1b7a5c6-b6b2-4d5f-b2de-4be8ed5e9d15",
+          "href": "/ceramics",
+          "label": "Ceramics",
+          "order": 20
+        },
+        {
+          "id": "be5955ee-cf1a-47ff-8061-bacfd82405b7",
+          "href": "/gift-cards",
+          "label": "Gift Cards",
+          "order": 30
+        },
+        {
+          "id": "1b719fca-3df0-4e0f-bce6-812d5f420e74",
+          "href": "/firing-inquiry",
+          "label": "Outside Firing",
+          "order": 40
+        },
+        {
+          "id": "6633e924-d1bf-435b-a885-6450998c0360",
+          "href": "/commissions",
+          "label": "Commissions",
+          "order": 50
+        }
+      ]
+    },
+    {
+      "id": "44cd55d8-90ae-4f9f-8574-66028213f5c8",
+      "href": "/events",
+      "label": "Events",
+      "order": 50,
+      "children": [
+        {
+          "id": "fb410dc1-f447-4d58-b026-1df3a1ff5a81",
+          "href": "/events",
+          "label": "Upcoming Events",
+          "order": 10
+        },
+        {
+          "id": "e4ad829d-85aa-4940-87ab-74ea5fe2a18f",
+          "href": "/journal",
+          "label": "Journal",
+          "order": 20
+        }
+      ]
+    },
+    {
+      "id": "08581d69-aac9-4af7-a9c3-377eced12e75",
+      "href": "/cafe",
+      "label": "Café",
+      "order": 60,
+      "children": [
+        {
+          "id": "e0e519f9-fb31-4406-a632-3661c442df95",
+          "href": "/cafe#coffee",
+          "label": "Coffee",
+          "order": 10
+        },
+        {
+          "id": "c45ebf63-8e7e-4ccd-ace6-5e4e05b44d0c",
+          "href": "/cafe#tea",
+          "label": "Tea & More",
+          "order": 20
+        },
+        {
+          "id": "11f32423-52ac-4e4e-b7ed-c698784c4121",
+          "href": "/cafe#bites",
+          "label": "Pastries & Bites",
+          "order": 30
+        }
+      ]
+    },
+    {
+      "id": "257e7931-deec-41c4-8016-f9ebd50413eb",
+      "href": "/about#story",
+      "label": "About",
+      "order": 70,
+      "children": [
+        {
+          "id": "b16084f5-52f0-4e38-85fb-d8275748bedf",
+          "href": "/about#story",
+          "label": "Our Story",
+          "order": 10
+        },
+        {
+          "id": "f27de448-2daf-4208-91e7-ebae5e3f4fdd",
+          "href": "/about#team",
+          "label": "Meet the Team",
+          "order": 20
+        },
+        {
+          "id": "7e2ebeb0-d9ab-4d6d-91de-78a40519205a",
+          "href": "/studio-map",
+          "label": "Studio Map",
+          "order": 30
+        },
+        {
+          "id": "5cf3e298-9456-4563-9ada-8727e518de0d",
+          "href": "/about#services",
+          "label": "Services & Firing",
+          "order": 40
+        },
+        {
+          "id": "59d8783b-1646-4ea4-8aba-863ac2956389",
+          "href": "/centered-in-equity",
+          "label": "Centered in Equity",
+          "order": 50
+        },
+        {
+          "id": "5f599cc8-b729-41e8-845f-a5c578bcf252",
+          "href": "/about#faq",
+          "label": "FAQ",
+          "order": 60
+        },
+        {
+          "id": "92535515-3cc3-483a-bffb-3e3c974bd872",
+          "href": "/rules-policies",
+          "label": "Rules & Policies",
+          "order": 70
+        },
+        {
+          "id": "01ff3cef-0b6f-43a2-8672-ce02c8c1c4ef",
+          "href": "/careers",
+          "label": "Careers",
+          "order": 80
+        },
+        {
+          "id": "6dc45c43-b37d-437c-82cb-80df47f851c9",
+          "href": "/contact",
+          "label": "Contact us",
+          "order": 90
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "path": "/",
+      "blocks": {
+        "hero.title": "E2E HERO TITLE"
+      }
+    },
+    {
+      "path": "/classes",
+      "blocks": {
+        "lede": "E2E CLASSES LEDE"
+      }
+    }
+  ]
+}

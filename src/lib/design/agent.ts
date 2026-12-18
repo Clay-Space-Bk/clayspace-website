@@ -17,6 +17,11 @@ import { leaves, safeValue, type TokenSource } from "./tokens";
    Each uses the key the designer entered for this session (sent in the
    x-agent-key header, used for that one call, never stored here), or else
    the host's ANTHROPIC_API_KEY / OPENAI_API_KEY. Never NEXT_PUBLIC_.
+
+   The proxy passes the signed-in admin's username (from the verified session
+   cookie). It is used for one log line per request — who, which provider,
+   whose key, how many edits — and nothing else. Prompts and keys are never
+   logged.
    -------------------------------------------------------------------------- */
 
 const MODEL = "claude-opus-5-5";
@@ -66,7 +71,7 @@ export type AgentResult = { reply: string; changes: { token: string; value: stri
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
-export async function designAgent(req: Request): Promise<Response> {
+export async function designAgent(req: Request, requestedBy: string | null = null): Promise<Response> {
     let prompt: string, tokens: TokenSource, history: Turn[], provider: Provider;
     try {
         const body = await req.json();
@@ -97,7 +102,11 @@ export async function designAgent(req: Request): Promise<Response> {
     const request = `Current tokens:\n${list}\n\nRequest: ${prompt}`;
 
     const answer = provider === "codex" ? await askCodex(key, turns, request) : await askClaude(key, turns, request);
-    if (answer instanceof Response) return answer;
+    const who = `[design-agent] user=${requestedBy ?? "unknown"} provider=${provider} key=${typed ? "typed" : "host"}`;
+    if (answer instanceof Response) {
+        console.info(`${who} status=${answer.status}`);
+        return answer;
+    }
 
     let out: AgentResult;
     try {
@@ -109,6 +118,7 @@ export async function designAgent(req: Request): Promise<Response> {
     // Only real tokens and stylesheet-safe values get through.
     const known = new Set(leaves(tokens).map(([p]) => p));
     const changes = (out.changes ?? []).filter((c) => known.has(c.token) && typeof c.value === "string" && safeValue(c.value));
+    console.info(`${who} status=200 changes=${changes.length}`);
     return json({ reply: String(out.reply ?? ""), changes, dropped: (out.changes?.length ?? 0) - changes.length, provider });
 }
 

@@ -1,0 +1,274 @@
+[
+  {
+    "path": "/",
+    "key": "hero",
+    "label": "Hero — page heading",
+    "locked": true,
+    "note": "Holds the page's only <h1>; always shown, always first."
+  },
+  {
+    "path": "/",
+    "key": "quote",
+    "label": "Founder quote and studio video",
+    "locked": false
+  },
+  {
+    "path": "/",
+    "key": "programs",
+    "label": "Classes & Memberships cards",
+    "locked": false
+  },
+  {
+    "path": "/",
+    "key": "work",
+    "label": "Made by our members & students",
+    "locked": false
+  },
+  {
+    "path": "/",
+    "key": "workshops",
+    "label": "Workshops & events",
+    "locked": false
+  },
+  {
+    "path": "/",
+    "key": "amenities",
+    "label": "Amenities & perks",
+    "locked": false
+  },
+  {
+    "path": "/",
+    "key": "numbers",
+    "label": "The studio in numbers",
+    "locked": false
+  },
+  {
+    "path": "/",
+    "key": "news",
+    "label": "From the studio",
+    "locked": false
+  },
+  {
+    "path": "/",
+    "key": "cta",
+    "label": "Come make something",
+    "locked": false
+  },
+  {
+    "path": "/classes",
+    "key": "hero",
+    "label": "Hero — page heading and intro",
+    "locked": true,
+    "note": "Holds the page's only <h1>; always shown, always first."
+  },
+  {
+    "path": "/classes",
+    "key": "classes",
+    "label": "Semester classes",
+    "locked": false
+  },
+  {
+    "path": "/classes",
+    "key": "book",
+    "label": "Book a class — live Sawyer schedule",
+    "locked": true,
+    "anchor": "book",
+    "note": "Every class card without its own booking link points at #book."
+  },
+  {
+    "path": "/classes",
+    "key": "try",
+    "label": "Try it first",
+    "locked": false
+  },
+  {
+    "path": "/classes",
+    "key": "private",
+    "label": "Private lessons",
+    "locked": false
+  },
+  {
+    "path": "/classes",
+    "key": "notes",
+    "label": "Fees, bench time and hours",
+    "locked": false
+  },
+  {
+    "path": "/about",
+    "key": "hero",
+    "label": "Hero — page heading",
+    "locked": true,
+    "note": "Holds the page's only <h1>; always shown, always first."
+  },
+  {
+    "path": "/about",
+    "key": "story",
+    "label": "Our story",
+    "locked": false,
+    "anchor": "story",
+    "note": "Nav links to /about#story; hidden, the nav drops that link."
+  },
+  {
+    "path": "/about",
+    "key": "values",
+    "label": "Our values",
+    "locked": false
+  },
+  {
+    "path": "/about",
+    "key": "team",
+    "label": "A team effort",
+    "locked": false,
+    "anchor": "team",
+    "note": "Nav links to /about#team; hidden, the nav drops that link."
+  },
+  {
+    "path": "/about",
+    "key": "amenities",
+    "label": "Amenities & perks",
+    "locked": false,
+    "anchor": "amenities",
+    "note": "Nav links to /about#amenities; hidden, the nav drops that link."
+  },
+  {
+    "path": "/about",
+    "key": "studio-map",
+    "label": "Studio map callout",
+    "locked": false,
+    "anchor": "studio-map"
+  },
+  {
+    "path": "/about",
+    "key": "services",
+    "label": "Services",
+    "locked": false,
+    "anchor": "services",
+    "note": "Nav links to /about#services; hidden, the nav drops that link."
+  },
+  {
+    "path": "/about",
+    "key": "equity",
+    "label": "Residency program",
+    "locked": false,
+    "anchor": "equity"
+  },
+  {
+    "path": "/about",
+    "key": "faq",
+    "label": "Frequently asked questions",
+    "locked": false,
+    "anchor": "faq",
+    "note": "Nav links to /about#faq; hidden, the nav drops that link."
+  },
+  {
+    "path": "/membership",
+    "key": "hero",
+    "label": "Hero — page heading and intro",
+    "locked": true,
+    "note": "Holds the page's only <h1>; always shown, always first."
+  },
+  {
+    "path": "/membership",
+    "key": "levels",
+    "label": "Levels & pricing",
+    "locked": false
+  },
+  {
+    "path": "/membership",
+    "key": "communal",
+    "label": "Communal · work-table",
+    "locked": false
+  },
+  {
+    "path": "/membership",
+    "key": "semi-private",
+    "label": "Semi-Private · work-space",
+    "locked": false
+  },
+  {
+    "path": "/membership",
+    "key": "annex",
+    "label": "Annex · work-annex",
+    "locked": false
+  },
+  {
+    "path": "/membership",
+    "key": "private",
+    "label": "Private · work-studio",
+    "locked": false
+  },
+  {
+    "path": "/membership",
+    "key": "includes",
+    "label": "Every level includes",
+    "locked": false
+  },
+  {
+    "path": "/membership",
+    "key": "how",
+    "label": "How it works",
+    "locked": false
+  },
+  {
+    "path": "/membership",
+    "key": "apply",
+    "label": "Before you apply",
+    "locked": false
+  },
+  {
+    "path": "/events",
+    "key": "hero",
+    "label": "Hero — page heading and intro",
+    "locked": true,
+    "note": "Holds the page's only <h1>; always shown, always first."
+  },
+  {
+    "path": "/events",
+    "key": "upcoming",
+    "label": "Upcoming (dated events; shown only when there are some)",
+    "locked": false
+  },
+  {
+    "path": "/events",
+    "key": "recurring",
+    "label": "Annual & recurring",
+    "locked": false
+  },
+  {
+    "path": "/events",
+    "key": "host",
+    "label": "Host with us",
+    "locked": false
+  },
+  {
+    "path": "/cafe",
+    "key": "hero",
+    "label": "Hero — page heading",
+    "locked": true,
+    "note": "Holds the page's only <h1>; always shown, always first."
+  },
+  {
+    "path": "/cafe",
+    "key": "coffee",
+    "label": "Coffee",
+    "locked": false,
+    "anchor": "coffee",
+    "note": "Nav links to /cafe#coffee; hidden, the nav drops that link."
+  },
+  {
+    "path": "/cafe",
+    "key": "tea",
+    "label": "Tea & more",
+    "locked": false,
+    "anchor": "tea",
+    "note": "Nav links to /cafe#tea; hidden, the nav drops that link."
+  },
+  {
+    "path": "/cafe",
+    "key": "bites",
+    "label": "Pastries & bites",
+    "locked": false,
+    "anchor": "bites",
+    "note": "Nav links to /cafe#bites; hidden, the nav drops that link."
+  }
+]
