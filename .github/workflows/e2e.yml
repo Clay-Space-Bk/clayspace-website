@@ -9,8 +9,15 @@ name: e2e
 #   Repository access: only cmangun/clayspace-studio-one
 #   Repository permissions: Contents → Read-only (Metadata → Read-only is implied)
 # Set it under Settings → Secrets and variables → Actions → Repository secrets.
-# Without it — not set yet, or a pull request from a fork, which never gets
-# secrets — the job skips with a notice instead of failing.
+#
+# A skip must never look like a pass (review 4, D1): the job FAILS, with an
+# error saying what to fix, when
+#   - STUDIO_ONE_READ_TOKEN is missing on a push or on a pull request from a
+#     branch of THIS repository, or
+#   - the Studio ONE ref has no website module.
+# The one skip left is a pull request from a fork: forks never get secrets, so
+# it cannot run there. That job succeeds with a notice; the eval runs again
+# when the change lands on a branch here.
 #
 # The trigger is `pull_request`, never `pull_request_target`: fork PRs run
 # without secrets, so their code never sees the token. The token is used only
@@ -20,7 +27,9 @@ name: e2e
 # Which Studio ONE ref: the `studio_one_ref` input on a manual run, else the
 # repository variable STUDIO_ONE_REF, else `main`. The harness needs the
 # website module there (Studio ONE `website-review-fixes` or later; 62 checks
-# from `website-80` on); if the ref lacks it, the job skips with a warning.
+# from `website-80` on, 68 from `website-90`); if the ref lacks it, the job
+# fails. Until Studio ONE's `main` has the module, set STUDIO_ONE_REF to a
+# branch that does.
 
 on:
   pull_request:
@@ -66,18 +75,26 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       # Secrets cannot appear in `if:` directly; expose only whether it is set.
+      # Missing token: a fork PR skips (it can never have secrets); anything
+      # else fails, so a green `e2e` always means the eval ran and passed.
       - name: Studio ONE token available?
         id: token
         env:
           HAS_TOKEN: ${{ secrets.STUDIO_ONE_READ_TOKEN != '' }}
+          FROM_FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           if [ "$HAS_TOKEN" = true ]; then
             echo "present=true" >>"$GITHUB_OUTPUT"
-          else
+          elif [ "$FROM_FORK" = true ]; then
             echo "present=false" >>"$GITHUB_OUTPUT"
-            msg="STUDIO_ONE_READ_TOKEN is not available (not set on this repository, or this is a pull request from a fork), so the end-to-end eval was skipped. To enable it, add a fine-grained token with Contents: Read-only on cmangun/clayspace-studio-one as the repository secret STUDIO_ONE_READ_TOKEN (documents/admin-control/eval/README.md, \"CI\")."
-            echo "::notice title=e2e skipped::$msg"
-            { echo "### End-to-end eval: skipped"; echo; echo "$msg"; } >>"$GITHUB_STEP_SUMMARY"
+            msg="This pull request comes from a fork, which never receives secrets, so the end-to-end eval cannot check out the private Studio ONE repo here and was skipped. It runs when the change is pushed to a branch of this repository."
+            echo "::notice title=e2e skipped (fork)::$msg"
+            { echo "### End-to-end eval: skipped (fork)"; echo; echo "$msg"; } >>"$GITHUB_STEP_SUMMARY"
+          else
+            msg="STUDIO_ONE_READ_TOKEN is not set on this repository, so the end-to-end eval cannot check out cmangun/clayspace-studio-one. Add a fine-grained token with Contents: Read-only on that repository as the repository secret STUDIO_ONE_READ_TOKEN (documents/admin-control/eval/README.md, \"CI\"). This job fails rather than skips so that a green e2e always means the eval ran."
+            echo "::error title=e2e cannot run::$msg"
+            { echo "### End-to-end eval: FAILED — no token"; echo; echo "$msg"; } >>"$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
 
       - name: Checkout website
@@ -103,10 +120,10 @@ jobs:
           if [ -f studio-one/docs/website-module/website_v1_1.up.sql ]; then
             echo "present=true" >>"$GITHUB_OUTPUT"
           else
-            echo "present=false" >>"$GITHUB_OUTPUT"
-            msg="clayspace-studio-one@$STUDIO_ONE_REF has no website module (docs/website-module/website_v1_1.up.sql), so the end-to-end eval was skipped. Point the STUDIO_ONE_REF repository variable (or the studio_one_ref input) at a Studio ONE ref that has it."
-            echo "::warning title=e2e skipped::$msg"
-            { echo "### End-to-end eval: skipped"; echo; echo "$msg"; } >>"$GITHUB_STEP_SUMMARY"
+            msg="clayspace-studio-one@$STUDIO_ONE_REF has no website module (docs/website-module/website_v1_1.up.sql), so the end-to-end eval cannot run. Point the STUDIO_ONE_REF repository variable (or the studio_one_ref input) at a Studio ONE ref that has it — until Studio ONE's main has the module, its working branch. This job fails rather than skips so that a green e2e always means the eval ran."
+            echo "::error title=e2e cannot run::$msg"
+            { echo "### End-to-end eval: FAILED — no website module"; echo; echo "$msg"; } >>"$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
 
       - uses: actions/setup-node@v5

@@ -157,7 +157,9 @@ CI does not deploy. Publishing is manual, by the steps above.
 eval (`documents/admin-control/eval/run-e2e.sh`) on every PR and push to
 `main`, against a checkout of Studio ONE. Studio ONE is private, so it needs
 the repository secret `STUDIO_ONE_READ_TOKEN` (fine-grained, that one repo,
-Contents: Read-only); without it the job skips with a notice. Setup and the
+Contents: Read-only); without it the job **fails** (only a pull request from
+a fork, which never gets secrets, skips with a notice), and so does a Studio
+ONE ref without the website module — a green `e2e` always means the eval ran. Setup and the
 ref variables: `documents/admin-control/eval/README.md`, "CI".
 
 **Daily rebuild.** `.github/workflows/daily-rebuild.yml` (separate from CI)
