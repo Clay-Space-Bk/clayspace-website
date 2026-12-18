@@ -184,6 +184,20 @@ requester, the PR's author and anyone who pushed to it
   width, ascending, and `sizes` per slot (`IMAGE_SIZES`: tile, teamPhoto).
   `images.unoptimized` stays. No variants → `src` alone, byte-identical to
   before. `pages[].seo.image` stays a single `og:image`.
+- **The site's own images (Y14, Dec 18):** the home page's static photos get
+  the same treatment. `npm run images:responsive`
+  (`scripts/images/responsive.mjs`, sharp from Next's install) writes
+  `<stem>-<w>w.jpg` copies next to the originals and
+  `src/data/responsive-images.json`; both are **committed**, so the build and
+  CI never resize anything (`npm run check:images` says whether they are
+  current; `tests/static-images.test.ts` checks sizes and names).
+  `StaticImage` (`src/components/clayspace/StaticImage.tsx`) renders what
+  next/image would (`getImageProps`) plus `srcset` and a per-slot `sizes`
+  (`STATIC_SIZES` in `src/lib/staticImages.ts`), keeping the original's
+  aspect ratio; the hero is a CSS background, so `clayspace-brand.scss` picks
+  a copy by media query with `image-set()` (originals at 2x). Every home image
+  below the hero is `loading="lazy"` (the wheel-room photo lost `priority`).
+  Measured: EVAL §3 (Dec 18).
 - **Footer (v1.3, task 34):** `src/lib/content/footer.ts` resolves the
   snapshot's groups by the nav's rules — sorted by `order`, paths (with
   `#fragment`) via `next/link`, https URLs in a new tab, links into hidden
@@ -234,7 +248,7 @@ from the note below, §2–§4 above describe what was built.
 | Fail loud (R12) | When `CONTENT_SNAPSHOT_URL` is set and the fetch or validation fails, the build exits non-zero; the site renders `<meta name="content-snapshot" content="<id>">` and Studio ONE reads it back to show which snapshot is live |
 | Two-person design release (R3) | `ADMIN_USERS` entries gain `github=<login>` and permissions; CODEOWNERS on clayspace-tokens; a check fails when the approver equals `meta.release.requestedBy`'s GitHub login |
 | Branch protection (R13) | Rulesets on all three repos: PR required, 1 approval, required CI checks, no force-push or deletion |
-| Cross-repo eval in CI (Y16) | `e2e` workflow in both repos: Postgres 16 service container, both checkouts side by side, `eval/run-e2e.sh --s1 studio-one --web website --db … --out eval-out`; the website job reads private Studio ONE with `STUDIO_ONE_READ_TOKEN` (fine-grained, Contents: Read-only) on `pull_request` only, and skips with a notice without it; the other repo's ref is `main` unless the `WEBSITE_REF` / `STUDIO_ONE_REF` variable says otherwise. Required check via the R13 rulesets. `eval/README.md`, "CI" |
+| Cross-repo eval in CI (Y16) | `e2e` workflow in both repos: Postgres 16 service container, both checkouts side by side, `eval/run-e2e.sh --s1 studio-one --web website --db … --out eval-out`; the website job reads private Studio ONE with `STUDIO_ONE_READ_TOKEN` (fine-grained, Contents: Read-only) on `pull_request` only. A missing token (except on a pull request from a fork, which skips with a notice) or a Studio ONE ref without the website module **fails** the job, so a green `e2e` always means the eval ran (review 4, D1); the other repo's ref is `main` unless the `WEBSITE_REF` / `STUDIO_ONE_REF` variable says otherwise. Required check via the R13 rulesets. `eval/README.md`, "CI" |
 | Page sections (R14) | Contract v1.2 adds optional `pages[].sections[{key, visible, order}]`; keys are the sections each page component already renders |
 | Scheduling (R15) | `publishAt` on items; Studio ONE publishes future items early marked hidden-until; the site filters by build time; a Vercel cron redeploys daily |
 | SEO (R16) | `pages[].seo{title, description, image}`; length checks in Studio ONE; site `generateMetadata` reads it |

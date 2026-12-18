@@ -4,7 +4,7 @@ All estimates are in **hours**. Points are the rubric in [EVAL](EVAL.md).
 Live tracker: the Google Sheet *Clay Space admin — path to 72* (status, owners,
 reviewed points). This file is the plan; the sheet is the day-to-day status.
 
-Score: **20** (Dec 16) → **64** reviewed (Dec 17) → **72** (Step 1) → **80** (Step 2).
+Score: **20** (Dec 16) → **64** reviewed (Dec 17) → **73.5** (review 3) → **83.5** (review 4, Dec 17: 73.5 on Steps 1–2 + 10 on Step 3). Plan: **80** (Steps 1–2) → **100** (Step 3, §5).
 
 ## 0. Done — phases 1 and 2 (reviewed Dec 17, 64 / 100)
 
@@ -204,40 +204,49 @@ tab "Path to 100".
 
 ### Part 2 — 80 → 100 (+20)
 
-| # | Task | Pts | Hours | Owner | Rubric |
-|---|---|---|---|---|---|
-| 19 | Launch on clayspacebk.com, `SITE_PUBLIC=1`, retire shared password | 2 | 2 | Chris + agents | Y1 |
-| 20 | Studio ONE backups + tested restore | 1 | 4 | Agents | Y2 |
-| 21 | Playwright tests of Studio ONE screens in CI | 2 | 10 | Agents | Y3 |
-| 22 | Accessibility audit + fixes (WCAG AA) | 1 | 6 | Agents | Y4 |
-| 23 | Approve button for two-person publish | 1 | 4 | Agents | Y5 |
-| 24 | Staff accounts; hand over roles | 1 | 1 | Chris | Y6 |
-| 25 | Staff guide + 30-minute training | 1 | 5 | Agents + Chris | Y7 |
-| 26 | One-click publish rollback | 1 | 5 | Agents | Y8 |
-| 27 | Media library: replace, where-used, unused, strip EXIF | 1 | 6 | Agents | Y9 |
-| 28 | Events from Sawyer | 2 | 10 | Agents | Y10 |
-| 29 | Classes from Sawyer | 1 | 8 | Agents | Y11 |
-| 30 | Vercel firewall rate limit on sign-in | — | 0.5 | Chris | — |
-| 31 | Deploy and stale-site alerts | 1 | 4 | Agents | Y12 |
-| 32 | Pre-publish link check | 1 | 4 | Agents | Y13 |
-| 33 | Responsive image sizes on upload | 1 | 6 | Agents | Y14 |
-| 34 | Footer and secondary nav editable | 1 | 5 | Agents | Y15 |
-| 35 | Audit log export + retention | 1 | 2 | Agents | Y17 |
-| 36 | Cross-repo CI runs the eval | 1 | 6 | Agents | Y16 |
-| | **Part 2** | **20** | **88.5** | | |
+Status as of Dec 18, from independent review 4 (Dec 17: Step 3 scored
+**10 / 20**, overall 83.5) plus the review-4 fixes on website `web-fix-90`.
+*Built* = code, tests and docs on a branch (Studio ONE `website-90`, website
+`admin-90` / `web-fix-90`), not merged or live. Review 4's points in brackets.
 
-**Task 36 status (Dec 17).** Built: `.github/workflows/e2e.yml` in both
+| # | Task | Pts | Hours | Owner | Rubric | Status |
+|---|---|---|---|---|---|---|
+| 19 | Launch on clayspacebk.com, `SITE_PUBLIC=1`, retire shared password | 2 | 2 | Chris + agents | Y1 | **Open** — needs DNS and Vercel env [0] |
+| 20 | Studio ONE backups + tested restore | 1 | 4 | Agents | Y2 | **Built** — backup → restore-test drill tested (`ops.test.ts`), RUNBOOK-ops §1. Left: schedule it nightly, off the machine (Chris) [0.5] |
+| 21 | Playwright tests of Studio ONE screens in CI | 2 | 10 | Agents | Y3 | **Built** — 34 tests (create, edit, upload, footer, approve + publish, broken link, rollback, restore, access), `ui-tests` job on the PR. Left: drive "Preview on site" [1.5] |
+| 22 | Accessibility audit + fixes (WCAG AA) | 1 | 6 | Agents | Y4 | **Done** — axe on every screen and dialog, keyboard-only edit → approve → publish; `ACCESSIBILITY.md` [1] |
+| 23 | Approve button for two-person publish | 1 | 4 | Agents | Y5 | **Done** — unit + UI tests; harness E2E-63 end to end [1] |
+| 24 | Staff accounts; hand over roles | 1 | 1 | Chris | Y6 | **Open** — live [0] |
+| 25 | Staff guide + 30-minute training | 1 | 5 | Agents + Chris | Y7 | **In progress** — guide drafted outside the repos; no staff change made yet [0.5] |
+| 26 | One-click publish rollback | 1 | 5 | Agents | Y8 | **Done** — tests incl. deploy hook and undo; harness E2E-64 [1] |
+| 27 | Media library: replace, where-used, unused, strip EXIF | 1 | 6 | Agents | Y9 | **Done** [1]. Review-4 D2 (media registered by URL from any host bypasses the pipeline) open in Studio ONE |
+| 28 | Events from Sawyer | 2 | 10 | Agents | Y10 | **Blocked** — Sawyer API docs [0] |
+| 29 | Classes from Sawyer | 1 | 8 | Agents | Y11 | **Blocked** — as 28 [0] |
+| 30 | Vercel firewall rate limit on sign-in | — | 0.5 | Chris | — | **Open** |
+| 31 | Deploy and stale-site alerts | 1 | 4 | Agents | Y12 | **Built** — forced failures alert (mocked). Left: `ALERT_WEBHOOK_URL`, schedule `check-live` (Chris) [0.5] |
+| 32 | Pre-publish link check | 1 | 4 | Agents | Y13 | **Partly** — dead internal links block publish (harness E2E-67), owner override audited. Left (review-4 D3): booking/ticket links only warn; image URLs not checked [0.5] |
+| 33 | Responsive image sizes on upload | 1 | 6 | Agents | Y14 | **Built** — upload variants → snapshot → `srcset` (harness E2E-66); the home page's own images responsive and lazy, image weight measured before/after (EVAL §3, Dec 18: 2.56 → 0.83 MB phone, 2.85 → 1.10 MB desktop) [0.5 before the home-page work] |
+| 34 | Footer and secondary nav editable | 1 | 5 | Agents | Y15 | **Done** — contract v1.3 both sides; harness E2E-65 [1] |
+| 35 | Audit log export + retention | 1 | 2 | Agents | Y17 | **Done** — harness E2E-68 (owner CSV, editor 403). Retention runs by hand; review-4 D5 (GUC) open [1] |
+| 36 | Cross-repo CI runs the eval | 1 | 6 | Agents | Y16 | **Built, not live** — see below [0] |
+| | **Part 2** | **20** | **88.5** | | | |
+
+**Task 36 status (Dec 18).** Built: `.github/workflows/e2e.yml` in both
 repos runs `eval/run-e2e.sh` on every PR and push to `main` (Postgres service
 container, both repos side by side, no secrets on the Studio ONE side); the
 harness takes `--s1/--web/--db/--out` and has no absolute paths
-([eval/README.md](eval/README.md), "CI"). Left for Chris, 0.25 h:
-(a) website repo secret **`STUDIO_ONE_READ_TOKEN`** — fine-grained token,
-only `cmangun/clayspace-studio-one`, Contents: Read-only; without it the
-website job skips with a notice; (b) until tasks 2–3 land, repository
-variables `WEBSITE_REF=admin-80` (Studio ONE) and `STUDIO_ONE_REF=website-80`
-(website), deleted after the merges — neither `main` has the other half yet,
-so with the defaults both jobs skip with a warning; (c) add the `e2e` check
-to the rulesets in tasks 4–5 so it gates merges (Y16 "must pass").
+([eval/README.md](eval/README.md), "CI"). Review-4 D1 fixed on the website
+side: a missing `STUDIO_ONE_READ_TOKEN` (except on a fork PR) or a Studio ONE
+ref without the website module now **fails** the job instead of passing with
+a notice. Studio ONE's own `e2e.yml` still skips with a warning when the
+website ref lacks the harness — the same change is needed there. Left for
+Chris, 0.5 h: (a) website repo secret **`STUDIO_ONE_READ_TOKEN`** —
+fine-grained token, only `cmangun/clayspace-studio-one`, Contents: Read-only;
+(b) until tasks 2–3 land, repository variables `WEBSITE_REF` (Studio ONE) and
+`STUDIO_ONE_REF=website-90` (website), deleted after the merges — without
+them the website job now fails, by design; (c) push this branch (it can't be
+pushed from the agents' sandbox); (d) add the `e2e` check to the rulesets in
+tasks 4–5 so it gates merges (Y16 "must pass").
 
 Blockers: Part 1 is almost all Chris's accounts. Tasks 28–29 need Sawyer's
 API documentation (the client's endpoints are still placeholders). Tasks

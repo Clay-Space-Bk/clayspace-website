@@ -66,7 +66,7 @@ tasks, hours and owners. *Live* rows need real accounts or real staff.
 | Y11 Classes from Sawyer | 1 | Same for class listings, keeping booking links in step. Depends on Sawyer's API |
 | Y12 Alerts | 1 | A failed deploy, or the live site behind the latest publish for over 30 minutes, notifies Chris; tested by forcing each |
 | Y13 Link check | 1 | Publish checks booking, ticket and image links and blocks broken ones with an item-level error |
-| Y14 Image sizes | 1 | Uploads produce responsive sizes; the site serves them with `srcset`; total image weight on the home page drops measurably |
+| Y14 Image sizes | 1 | Uploads produce responsive sizes; the site serves them with `srcset`; total image weight on the home page drops measurably (evidence: E2E-66; home page measured in §3, "Review 4 fixes") |
 | Y15 Footer and secondary nav | 1 | Footer and secondary links editable through an additive contract change, validated both sides; no-snapshot export unchanged |
 | Y16 Cross-repo CI | 1 | Every PR in either repo runs the end-to-end eval against the other repo's main and must pass |
 | Y17 Audit export and retention | 1 | Owners export the audit log as CSV for a date range; a documented retention rule is enforced without breaking append-only history |
@@ -86,6 +86,54 @@ support Y10/Y11, replace those 3 points with rows agreed in writing first.
 | Dec 17 | `eval/run-e2e.sh` on website `admin-80`, extended to 60 checks | **60 / 60** with Studio ONE `website-80` (52 s warm, 72 s cold); **37 / 37** with `website-review-fixes` (v1.2 checks skipped) | New E2E-38 … 60 drive Studio ONE's own store / publish / preview / settings / assist / live functions and check the built site: sections (X1), scheduling incl. DST (X2), SEO in `<head>` (X3), writing help with the model mocked (X4), two-person publish (X5), slot `maxLength` (N4), dry-run preview + `CONTENT_ALLOW_PREVIEW` (N2/U4), fail-loud + emergency fallback over a local HTTP server and live readback match / builtin / behind (N5/D5). No product defect found. Still manual: real Blob, real deploy and preview hooks, GitHub PRs, browser UI, branch protection. Score unchanged until review |
 | Dec 17 | Independent review 3 | **73.5** | See "Review 3" below |
 | Dec 17 | `eval/run-e2e.sh` on website `admin-80` after the review 3 fixes (E2E-24 scans every snapshot; E2E-61 nav order reaches the site; E2E-62 no piggybacking) | **62 / 62** with Studio ONE PR #17 head `240166f` (`s1-80`, 60 s); **38 / 38** with `website-review-fixes` (`s1-fix`, 28 s) | Negative control: the same Studio ONE with its two-person rule reverted to "sole editor" scores 61 / 62 — only E2E-62 fails ("piggyback publish was accepted"). Score unchanged until review |
+
+| Dec 17 | Independent review 4 (website `admin-90`, Studio ONE `website-90` @ `2c8b50a`) | **83.5** (73.5 + 10.0 on Step 3) | Steps 1–2 unchanged (Chris's accounts). Step 3 withheld: live rows Y1/Y6/Y7; Y10/Y11 blocked on Sawyer; Y16 `e2e` "green" was a skip (D1); Y14 home page not measured; Y13 booking/ticket links only warn (D3); harness had no Step 3 checks (D11). Report: `review4.md` (outside the repo) |
+| Dec 18 | Review-4 fixes on website `web-fix-90` (Y14, D11, D1/Y16) | **EVAL 68 / 68** with Studio ONE `website-90` (`s1-90`, 125 s); **62 / 62** with `website-80` (`s1-80`, 110 s; E2E-63 … 68 skipped) | E2E-63 … 68 check approve, rollback, footer, image variants → `srcset`, dead-link block and audit export end to end. Home-page image weight measured (below). `e2e.yml` fails instead of skipping. Score unchanged until review |
+
+### Review 4 fixes (Dec 18, website `web-fix-90`)
+
+**Y14 — home-page image weight.** Measured with
+`scripts/images/measure-page-weight.py` on `npm run build` output, served
+locally in headless Chromium (every non-local request aborted), image
+responses only, device pixel ratio 1:
+
+| `/` at | Before: on load | Before: scrolled to the end | After: on load | After: scrolled to the end | Change (scrolled) |
+|---|---|---|---|---|---|
+| 390 × 844 (phone) | 1,951,148 B (19 images) | 2,563,282 B (25) | 706,883 B (19) | 834,330 B (25) | **−67 %** |
+| 1440 × 900 (desktop) | 2,064,189 B (20) | 2,851,349 B (28) | 913,460 B (20) | 1,101,004 B (29) | **−61 %** |
+
+What changed: resized copies of the 11 photos `/` uses (`npm run
+images:responsive`, committed), `srcset` + `sizes` on every home `<img>`
+except the SVG-masked class cards, a media-query `image-set()` for the hero
+background, and the wheel-room photo lazy instead of `priority`. The two
+2400px studio photos were 1.39 MB of the phone's 2.56 MB. Screenshots of each
+image section, before vs after, at both widths
+(`scripts/images/compare-shots.py`): same element sizes everywhere, mean pixel
+difference 0–2.6 of 255 (resampling only). Limits, honestly: at device pixel
+ratio 3 the phone saves 23 % (2.56 → 1.98 MB) and the desktop is flat
+(2.85 → 2.87 MB: the browser picks the originals, and the hero's 2x original
+is the same file as before); "on load" barely drops in image *count* because
+Chrome's lazy-load margin is larger than the hero; the four class-card photos
+(~380 KB) are SVG `<image>`s, which can't take `srcset`. The desktop's 29th
+image: `product-02` now arrives as two copies (160w for the 54px avatar, 480w
+for a workshop tile, 28 KB together) where one 113 KB original served both.
+
+**D11 — Step 3 in the harness.** E2E-63 approve (second approver, own approval
+refused, publish then succeeds), E2E-64 rollback (new `publishes` row,
+`rollback_of`, first snapshot restored, published copies re-pointed, drafts
+untouched, editor refused), E2E-65 footer (published, then rendered by a site
+build from that snapshot on `/`, `/classes`, `/about`), E2E-66 image variants
+(Studio ONE's real upload pipeline with Blob mocked → snapshot → `srcset` on
+`/team`), E2E-67 a dead internal link blocks publish, E2E-68 audit export
+(owner CSV, editor 403). Each runs only where the Studio ONE checkout has the
+feature; [eval/checks.md](eval/checks.md).
+
+**D1 / Y16 — a skipped `e2e` no longer passes** (website side).
+`.github/workflows/e2e.yml` fails with an error when `STUDIO_ONE_READ_TOKEN`
+is missing (unless the pull request is from a fork, which still skips with a
+notice) or when the Studio ONE ref has no website module. `actionlint` clean.
+Studio ONE's workflow still needs the same change, and Y16 needs the token,
+the ref variable and the rulesets (WBS §5, task 36).
 
 ### Review 3 (Dec 17) — 73.5
 
@@ -163,7 +211,9 @@ Three layers, cheapest first.
    the website from the snapshot and compares it with a no-snapshot build.
    With Studio ONE `website-80` or later it also exercises sections, slots,
    SEO, scheduling, writing help (model mocked), preview, fail-loud builds,
-   live readback and two-person publish (62 checks; 38 on older checkouts).
+   live readback and two-person publish (62 checks; 38 on older checkouts),
+   and with `website-90` the Step 3 features — approve, rollback, footer,
+   image variants, link check, audit export (68 checks).
    Prints `PASS/FAIL E2E-nn …` per check and `EVAL passed/total`.
    Check list and row mapping: [eval/checks.md](eval/checks.md).
    Usage: [eval/README.md](eval/README.md).
