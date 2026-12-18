@@ -4,15 +4,18 @@ Run by [`run-e2e.sh`](run-e2e.sh); E2E-08 … E2E-22 run inside
 [`seed.mts`](seed.mts) against Studio ONE's own library, E2E-38 … 47,
 58 … 60 and 62 inside [`seed-v12.mts`](seed-v12.mts), E2E-49 … 53 in
 [`check_v12.py`](check_v12.py), and the Studio ONE half of E2E-61 in
-[`seed-nav.mts`](seed-nav.mts). Ids are stable:
+[`seed-nav.mts`](seed-nav.mts); E2E-63, 64, 67, 68 and the Studio ONE half
+of E2E-65/66 in [`seed-step3.mts`](seed-step3.mts). Ids are stable:
 [EVAL.md](../EVAL.md) cites them. A check id that never prints (the harness
 stopped early) counts as failed in the `EVAL n/<total>` line. The total is
 **62** (E2E-01 … 62) when the Studio ONE checkout has the v1.2 work
 (`website_v1_2.up.sql` and `src/lib/website/{preview,live,settings,assist,catalog}.ts`,
 i.e. `website-80` and later) and the website has `src/lib/content/policy.ts`;
 otherwise E2E-38 … 60 and 62 are skipped and the total is **38** (E2E-01 … 37
-and 61). Until December 17, 2026 the totals were 60 and 37: E2E-61 and 62 were
-appended, nothing was renumbered.
+and 61). On top of the 62, each Step 3 check E2E-63 … 68 counts only where
+the checkout has its feature (README, "Step 3"): **68** against `website-90`.
+Until December 17, 2026 the totals were 60 and 37: E2E-61 and 62 were
+appended, nothing was renumbered; E2E-63 … 68 were appended on December 18.
 
 ## Checklist rows
 
@@ -43,6 +46,12 @@ The last column maps each check to the row of the scoring checklist in
 | X3 | SEO panel | 41, 47, 52 |
 | X4 | Writing help | 43, 44 |
 | X5 | Two-person publish | 46, 47, 62 |
+| Y5 | Approve button | 63 |
+| Y8 | Roll back a publish | 64 (dry run; the rebuild hook and live Blob are not covered) |
+| Y13 | Link check | 67 (internal links; external link checks are Studio ONE `test:website`) |
+| Y14 | Image sizes | 66 (upload → variants → snapshot → `srcset`); the home page's own images: `npm test` (`tests/static-images.test.ts`) and the page-weight measurement in EVAL.md |
+| Y15 | Footer | 65 |
+| Y17 | Audit export | 68 (export and gate; retention is Studio ONE `test:website`) |
 
 E2E-01 and E2E-02 are harness integrity (safe database, clean migrations)
 rather than a scored row.
@@ -113,3 +122,9 @@ rather than a scored row.
 | E2E-60 | … = the served export of the first publish | `behind` (a snapshot this Studio ONE published, not the latest) | D5 (N5) |
 | E2E-61 | **Every checkout**, last (it publishes): the editor moves the last top-level nav branch to the front (`reorderItems`), the approver publishes (dry run), the editor reorders back (drafts only); the site is built from that snapshot with `CONTENT_STRICT=1` | The published `nav` is in the new order, and the built `/`'s main menu (`nav.clay-top-nav`) shows the branches in that order, which differs from the built-in order | U3 |
 | E2E-62 | v1.2 only, after E2E-60: two-person publish on; the editor saves a class title, then the approver edits the same class; the approver publishes; then the editor saves again | The approver's publish is refused with `SecondPersonRequired` (409) naming the class, nothing written ("piggybacking" on the editor's earlier save doesn't count as a second person); after the editor's later save the class is no longer counted as the approver's solo edit; setting turned off again | X5 |
+| E2E-63 | Step 3 `approve`: two-person publish on; approver Janine edits class `coil-and-slab` alone and publishes; Janine tries to approve her own edit; a second approver (Kiln, added by the driver) approves every item the refusal named; Janine publishes (dry run) | Refused first (`SecondPersonRequired`, 409, naming the class); own approval refused (`ApprovalForbidden`, 403); the approval writes no version, leaves the draft alone and adds one `approve` audit row per item under Kiln; then the publish succeeds and the snapshot carries the approved summary | Y5, X5 |
+| E2E-64 | Step 3 `rollback`: `rollbackTo` the first publish (E2E-21) as the approver, dry run; then as the editor | A NEW `publishes` row with `rollback_of` = the first publish, now the latest; its snapshot's classes, events, team, nav, footer and pages equal the first publish's (no Step 3 footer group); published copies re-pointed (the class title is the first publish's again); drafts unchanged; one `rollback` audit row; the editor is refused (`RollbackForbidden`) | Y8 |
+| E2E-65 | Step 3 `footer`: the editor adds a footer group with two links; the Step 3 publish; `check:content` on it; the site built from it with `CONTENT_STRICT=1` | The snapshot's `footer` has the group and links in order; the `<footer>` of `/`, `/classes` and `/about` shows the group and each link as `<a href>`; the built-in build doesn't | Y15 |
+| E2E-66 | Step 3 `variants`: a 1000×667 PNG through Studio ONE's `storeUpload` (sharp re-encode, variants; Blob `put` mocked, https URLs), a media item with its variants as a team photo; the Step 3 publish and build | The upload made variants narrower than the original; the snapshot's team photo carries them (https, same widths); `/team`'s `<img>` with that alt has `srcset` = the variants plus the original, by width, ascending, and a `sizes` | Y14, U2 |
+| E2E-67 | Step 3 `links`: the editor adds a footer link to `/e2e-no-such-page-6305`; the approver publishes; the link is pointed at `/events`; publishes again | `LinksBlocked` (422) naming the href, with a problem on that footer item; no `publishes` row, no publish audit row, no snapshot file; after the fix the publish goes through | Y13 |
+| E2E-68 | Step 3 `export`: with `STUDIO_OWNER_EMAILS` = the approver, `ownerGate` (what the export route calls) then `exportAudit` for yesterday … tomorrow as CSV; `ownerGate` for the editor | CSV content type and filename; header = `CSV_COLUMNS`; one row per audit row in the range, including `publish`, `approve` and `rollback`; the export is audited (`audit_export`); the editor gets 403 | Y17 |

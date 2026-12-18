@@ -21,6 +21,9 @@
 #   --out / OUT_DIR      where logs, the snapshot and the exports go (default ./eval-out)
 #   KEEP_DB=1            keep the database afterwards (default: drop it)
 #
+# Checks: E2E-01 … 37 and 61 always; E2E-38 … 60 and 62 with Studio ONE's
+# v1.2 work; E2E-63 … 68 one by one where it has each Step 3 feature (68 in all
+# on website-90; see STEP3 below and README.md).
 # Prints `PASS E2E-nn …` / `FAIL E2E-nn …: detail` per check, then the summary
 # line `EVAL <passed>/<total>` (plus the failed ids, if any). Exit 0 only if
 # every check passed; 1 if any failed or did not run; 2 on bad usage.
@@ -74,6 +77,30 @@ done
 # base set is E2E-01 … 37 plus 61 (38 checks). E2E-62 (two-person: no
 # piggybacking on an editor's save) is v1.2: E2E-01 … 62 (62 checks).
 if [ "$V12_SUPPORTED" = 1 ]; then ALL_IDS=$(seq -f 'E2E-%02g' 1 62); else ALL_IDS="$(seq -f 'E2E-%02g' 1 37) E2E-61"; fi
+
+# E2E-63 … E2E-68 exercise Step 3 (EVAL.md Y5, Y8, Y13, Y14, Y15, Y17), each
+# only where both checkouts have the feature — detected like LATER below, by
+# migration and module presence — and only on top of v1.2:
+#   approve  E2E-63  website_v1_4 + approvals.ts
+#   rollback E2E-64  website_v1_4 + rollback.ts
+#   footer   E2E-65  website_v1_5 + the website's content/footer.ts
+#   variants E2E-66  website_v1_3 + images.ts (upload variants) + the website's content/media.ts
+#   links    E2E-67  links.ts (publish link check) + footer (the dead link is a footer link)
+#   export   E2E-68  auditExport.ts + website_v1_4 (retention) + ownerGate in staffGate.ts
+STEP3=""
+s1has() { local f; for f in "$@"; do [ -f "$S1_DIR/$f" ] || return 1; done; }
+M=docs/website-module L=src/lib/website
+if [ "$V12_SUPPORTED" = 1 ]; then
+	s1has $M/website_v1_4.up.sql $L/approvals.ts && STEP3+=" approve"
+	s1has $M/website_v1_4.up.sql $L/rollback.ts && STEP3+=" rollback"
+	s1has $M/website_v1_5.up.sql && [ -f "$WEB_DIR/src/lib/content/footer.ts" ] && STEP3+=" footer"
+	s1has $M/website_v1_3.up.sql $L/images.ts && [ -f "$WEB_DIR/src/lib/content/media.ts" ] && STEP3+=" variants"
+	s1has $L/links.ts && [[ "$STEP3" == *footer* ]] && STEP3+=" links"
+	s1has $M/website_v1_4.up.sql $L/auditExport.ts && grep -q 'export async function ownerGate' "$S1_DIR/src/lib/staffGate.ts" && STEP3+=" export"
+fi
+STEP3="${STEP3# }"
+step3_id() { case "$1" in approve) echo E2E-63 ;; rollback) echo E2E-64 ;; footer) echo E2E-65 ;; variants) echo E2E-66 ;; links) echo E2E-67 ;; export) echo E2E-68 ;; esac; }
+for f in $STEP3; do ALL_IDS+=" $(step3_id "$f")"; done
 
 say() { echo "$*" | tee -a "$LOG"; }
 pass() { say "PASS $1 $2"; }
@@ -593,6 +620,104 @@ print("; ".join(bad)); sys.exit(1 if bad else 0)' "$1" "$2" "$3"; }
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════
+# E2E-63 … E2E-68  Step 3, each only where the checkouts have it (STEP3)
+# ═════════════════════════════════════════════════════════════════════════════
+S3_DIR="$OUT_DIR/snapshot-step3"
+rm -rf "$S3_DIR" "$OUT_DIR/out-step3"
+if [ -z "$STEP3" ]; then
+	note "no Step 3 features in this Studio ONE checkout: E2E-63 … E2E-68 skipped"
+else
+	note "Step 3 features: $STEP3 ($(for f in $STEP3; do printf '%s ' "$(step3_id "$f")"; done | sed 's/ $//'))"
+	mkdir -p "$S3_DIR"
+	export E2E_S3_FOOTER_GROUP="E2E Visit 6301"
+	export E2E_S3_FOOTER_LINK_A="E2E Our story 6302"
+	export E2E_S3_FOOTER_LINK_B="E2E All classes 6303"
+	export E2E_S3_PHOTO_ALT="E2E responsive portrait 6304"
+	export E2E_S3_APPROVED_SUMMARY="E2E approved summary 6306: coil, slab and pinch over six weeks."
+	(
+		cd "$S1_DIR"
+		S1_DIR="$S1_DIR" E2E_STEP3_DIR="$S3_DIR" E2E_STEP3="$STEP3" E2E_APPROVER="$APPROVER" E2E_EDITOR="$EDITOR" \
+			E2E_FIRST_SNAPSHOT_ID="$SNAP_ID" TSX_TSCONFIG_PATH="$S1_DIR/tsconfig.json" WEBSITE_BLOB_TOKEN='' WEBSITE_DEPLOY_HOOK_URL='' \
+			WEBSITE_PREVIEW_DEPLOY_HOOK_URL='' WEBSITE_REQUIRE_SECOND_PERSON='' STUDIO_OWNER_EMAILS='' WEBSITE_ALERT_WEBHOOK_URL='' \
+			node_modules/.bin/tsx "$HERE/seed-step3.mts"
+	) 2>"$OUT_DIR/seed-step3.stderr" | tee -a "$LOG" || true
+	[ -s "$OUT_DIR/seed-step3.stderr" ] && note "seed-step3.mts stderr: $OUT_DIR/seed-step3.stderr ($(head -c 300 "$OUT_DIR/seed-step3.stderr" | tr '\n' ' '))"
+
+	# The website half of E2E-65 / E2E-66: build from the Step 3 snapshot.
+	if [[ " $STEP3 " == *" footer "* || " $STEP3 " == *" variants "* ]]; then
+		S3_SNAP="$S3_DIR/snapshot.json"
+		S3_WHY=""
+		if [ ! -f "$S3_SNAP" ] || [ ! -f "$S3_DIR/expected.json" ]; then
+			S3_WHY="no Step 3 snapshot was published (see seed-step3.stderr)"
+		elif ! (cd "$WEB_DIR" && npm run -s check:content -- "$S3_SNAP") >"$OUT_DIR/check-content-step3.log" 2>&1; then
+			S3_WHY="the Step 3 snapshot fails check:content: $(grep -iE 'fail|error' "$OUT_DIR/check-content-step3.log" | head -n 3 | tr '\n' ' ')"
+		elif ! (cd "$WEB_DIR" && env -u CONTENT_SNAPSHOT_URL -u CONTENT_ALLOW_PREVIEW -u CONTENT_ALLOW_FALLBACK CONTENT_SNAPSHOT_FILE="$S3_SNAP" CONTENT_STRICT=1 npm run -s build) >"$OUT_DIR/build-step3.log" 2>&1; then
+			S3_WHY="the Step 3 build failed: $(grep -E '\[content\]|rror' "$OUT_DIR/build-step3.log" | head -n 3 | tr '\n' ' ')"
+		else
+			rm -rf "$OUT_DIR/out-step3" && cp -a "$WEB_DIR/out" "$OUT_DIR/out-step3"
+		fi
+		step3_site() { # $1 = footer | variants; prints the detail, exit 0 if the build shows it
+			python3 - "$1" "$S3_SNAP" "$S3_DIR/expected.json" "$OUT_DIR/out-step3" "$OUT_DIR/out-builtin" <<'PY'
+import html, json, re, sys
+what, snap_path, exp_path, out, builtin = sys.argv[1:6]
+snap, exp = json.load(open(snap_path)), json.load(open(exp_path))
+page = lambda root, p: open(f"{root}/{p}", encoding="utf-8").read()
+bad = []
+if what == "footer":
+    e = exp["footer"]
+    g = next((g for g in snap.get("footer", []) if g.get("label") == e["group"]), None)
+    got = [[c.get("label"), c.get("href")] for c in sorted((g or {}).get("children", []), key=lambda c: c.get("order", 0))]
+    if got[: len(e["links"])] != e["links"]:
+        bad.append(f"snapshot footer {json.dumps(snap.get('footer'))[:200]}")
+    for p in ["index.html", "classes/index.html", "about/index.html"]:
+        foot = re.search(r"<footer\b.*?</footer>", page(out, p), re.S)
+        f = html.unescape(foot.group(0)) if foot else ""
+        if e["group"] not in f:
+            bad.append(f"/{p} footer lacks {e['group']!r}")
+        for label, href in e["links"]:
+            if not re.search(r'<a [^>]*href="%s/?"[^>]*>\s*%s\s*<' % (re.escape(href), re.escape(label)), f):
+                bad.append(f"/{p} footer lacks <a href={href}>{label}")
+    if e["group"] in page(builtin, "index.html"):
+        bad.append("the built-in build already has the group")
+    detail = f"group {e['group']!r} with {len(e['links'])} links in the snapshot and in the footer of /, /classes, /about"
+else:
+    e = exp["variants"]
+    person = next((t for t in snap.get("team", []) if t.get("id") == e["teamId"]), {})
+    photo = person.get("photo") or {}
+    vs = photo.get("variants") or []
+    if photo.get("url") != e["url"] or sorted(v["width"] for v in vs) != sorted(v["width"] for v in e["variants"]) or not all(v["url"].startswith("https://") for v in vs):
+        bad.append(f"snapshot photo {json.dumps(photo)[:300]}")
+    s = page(out, "team/index.html")
+    img = next((m for m in re.findall(r"<img\b[^>]*>", s) if f'alt="{e["alt"]}"' in html.unescape(m)), None)
+    if not img:
+        bad.append("/team has no <img> with the photo's alt")
+    else:
+        srcset = html.unescape((re.search(r'\bsrcset="([^"]*)"', img, re.I) or [None, ""])[1])
+        want = [f"{v['url']} {v['width']}w" for v in sorted(e["variants"], key=lambda v: v["width"])] + [f"{e['url']} {e['width']}w"]
+        if [c.strip() for c in srcset.split(",")] != want:
+            bad.append(f"srcset {srcset!r} ≠ {', '.join(want)!r}")
+        if not re.search(r'\bsizes="[^"]+"', img, re.I):
+            bad.append("no sizes")
+    detail = f"{len(vs)} variants ({', '.join(str(v['width']) + 'w' for v in vs)}) in the snapshot; /team <img srcset> lists them plus the original"
+print("; ".join(bad) if bad else detail)
+sys.exit(1 if bad else 0)
+PY
+		}
+		for f in footer variants; do
+			[[ " $STEP3 " == *" $f "* ]] || continue
+			id=$(step3_id "$f")
+			case $f in
+			footer) desc="footer published by Studio ONE (editor's groups and links, dry run) renders in the site built from that snapshot" ;;
+			variants) desc="an upload's image variants are in the published snapshot and the built page's <img> carries them as srcset + sizes" ;;
+			esac
+			if [ -n "$S3_WHY" ]; then fail "$id" "$desc" "$S3_WHY"
+			elif MSG=$(step3_site "$f" 2>&1); then pass "$id" "$desc ($MSG)"
+			else fail "$id" "$desc" "$MSG"; fi
+		done
+	fi
+fi
+
+# ═════════════════════════════════════════════════════════════════════════════
 # E2E-61  a changed nav order reaches the site (every checkout; runs last,
 # because it publishes)
 # ═════════════════════════════════════════════════════════════════════════════
@@ -633,7 +758,7 @@ else
 	fail E2E-61 "a reordered nav is published" "$(tail -n 3 "$OUT_DIR/seed-nav.log" | tr '\n' ' ')"
 fi
 
-# E2E-24 over every snapshot written: first, v1.2, preview, nav.
-no_at "$SNAP_DIR" "$OUT_DIR/snapshot-v12" "$NAV_DIR"
+# E2E-24 over every snapshot written: first, v1.2, preview, Step 3 (incl. rollback), nav.
+no_at "$SNAP_DIR" "$OUT_DIR/snapshot-v12" "$S3_DIR" "$NAV_DIR"
 
 summary
