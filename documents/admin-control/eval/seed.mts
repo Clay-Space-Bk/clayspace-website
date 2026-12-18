@@ -155,7 +155,7 @@ await check('E2E-08', 'editor edits a class title: new version and one audit row
 // ── E2E-09  media with alt + event with whenLabel, body and image ──
 await check('E2E-09', 'event created with whenLabel, body and an https image with alt text', async () => {
 	const img = await store.createItem(editor, 'media', {
-		draft: { url: 'https://cdn.example.test/e2e/glaze-night.jpg', alt: T.eventAlt, width: 1200, height: 800 }
+		draft: { url: 'https://e2e.public.blob.vercel-storage.com/website/media/e2e-glaze-night.jpg', alt: T.eventAlt, width: 1200, height: 800 }
 	});
 	S.eventImg = img.id;
 	const ev = await store.createItem(editor, 'events', {
@@ -185,7 +185,7 @@ await check('E2E-10', 'team member gets a photo (alt text) and a bio', async () 
 	assert(p, `team key ${T.teamId} not found`);
 	S.teamUuid = p.id;
 	const img = await store.createItem(editor, 'media', {
-		draft: { url: 'https://cdn.example.test/e2e/portrait.jpg', alt: T.teamAlt, width: 600, height: 600 }
+		draft: { url: 'https://e2e.public.blob.vercel-storage.com/website/media/e2e-portrait.jpg', alt: T.teamAlt, width: 600, height: 600 }
 	});
 	S.teamImg = img.id;
 	const u = await store.updateItem(editor, 'team', p.id, { draft: { photoId: img.id, bio: T.teamBio }, expectedRev: p.draftRev });
@@ -247,7 +247,7 @@ const ZW = ['\u200b\u200b\u200b', ' \u200b\u200c\u200d ', '\u2060\ufeffa'];
 await check('E2E-13', 'alt text made of zero-width / invisible characters is rejected by the app', async () => {
 	for (const alt of ZW) {
 		await expectThrow(
-			() => store.createItem(editor, 'media', { draft: { url: 'https://cdn.example.test/e2e/zw.png', alt, width: 1, height: 1 } }),
+			() => store.createItem(editor, 'media', { draft: { url: 'https://e2e.public.blob.vercel-storage.com/website/media/e2e-zw.png', alt, width: 1, height: 1 } }),
 			/alt/i,
 			`alt ${JSON.stringify(alt)}`
 		);

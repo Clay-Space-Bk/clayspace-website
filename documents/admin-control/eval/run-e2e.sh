@@ -178,6 +178,9 @@ export STUDIOONE_DATABASE_URL="$EVAL_DB_URL"
 # hosts and the eval runs offline, so the probe is off (it still refuses
 # reserved .invalid hosts).
 export WEBSITE_LINK_CHECK=off
+# Studio ONE accepts image urls only from its own Blob store (review 4, D2);
+# the eval's images use this stand-in store host.
+export WEBSITE_MEDIA_HOST=e2e.public.blob.vercel-storage.com
 SNAP_DIR="$OUT_DIR/snapshot"
 MEDIA_DIR="$OUT_DIR/media"
 NAV_DIR="$OUT_DIR/snapshot-nav"
@@ -230,7 +233,7 @@ migrate() {
 		if [ -f "$S1_DIR/docs/website-module/$f" ]; then "${PSQL[@]}" "$EVAL_DB_URL" -f "$S1_DIR/docs/website-module/$f" || return 1; fi
 	done
 }
-LATER="website_v1_3.up.sql website_ops_v1.up.sql website_v1_4.up.sql website_v1_5.up.sql"
+LATER="website_v1_3.up.sql website_ops_v1.up.sql website_v1_4.up.sql website_v1_5.up.sql website_v1_6.up.sql"
 # Tables and keyed content tables each later migration adds.
 EXTRA_TABLES=0 EXTRA_KEYS=0 EXTRA_NAMES=""
 for f in $LATER; do
@@ -499,7 +502,7 @@ else
 	export E2E_V12_CAFE_SEO_TITLE="E2E Café search title 6104"
 	export E2E_V12_CAFE_SEO_DESC="E2E café description 6105 for search results and link previews."
 	export E2E_V12_CAFE_SEO_ALT="E2E sharing image: cups drying on the café shelf 6106"
-	export E2E_V12_CAFE_SEO_URL="https://cdn.example.test/e2e/cafe-share-6106.jpg"
+	export E2E_V12_CAFE_SEO_URL="https://e2e.public.blob.vercel-storage.com/website/media/e2e-cafe-share-6106.jpg"
 	export E2E_V12_ABOUT_SEO_TITLE="E2E About search title 6107"
 	export E2E_V12_FUTURE_CLASS="E2E Scheduled Class 6108"
 	export E2E_V12_PAST_CLASS="E2E Past-visible Class 6109"

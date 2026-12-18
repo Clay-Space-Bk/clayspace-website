@@ -146,7 +146,7 @@ try {
 			.composite([{ input: Buffer.from('<svg width="1000" height="667"><circle cx="500" cy="333" r="250" fill="#5D1509"/></svg>') }])
 			.png()
 			.toBuffer();
-		const blobPut = async (pathname: string) => ({ url: `https://e2e-store.public.blob.vercel-storage.com/${pathname}` });
+		const blobPut = async (pathname: string) => ({ url: `https://e2e.public.blob.vercel-storage.com/${pathname}` });
 		const up = await upload.storeUpload(
 			{ type: 'image/png', size: png.length, arrayBuffer: async () => png.buffer.slice(png.byteOffset, png.byteOffset + png.length) },
 			'http://localhost:3000',
